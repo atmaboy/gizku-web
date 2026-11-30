@@ -123,6 +123,16 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.18.1',
+      date: '2026-11-30',
+      note: 'Tidak ada perubahan perilaku selama STORAGE_DRIVER tidak diisi (default supabase). Uji upload/hapus hero image, lampiran laporan, dan blast dengan gambar di preview sebelum merge ke main.',
+      changes: [
+        { type: 'chore', text: 'Persiapan pindah hosting ke Biznet Gio + Coolify: upload gambar dan lampiran bisa memakai S3-compatible storage (NEO Object Storage) lewat STORAGE_DRIVER=s3, dengan path file yang sama seperti sebelumnya.' },
+        { type: 'chore', text: 'Vercel Analytics dan Speed Insights dihapus; Google Analytics tetap jalan.' },
+        { type: 'chore', text: 'Label environment di banner staging dan backoffice bisa diatur lewat NEXT_PUBLIC_INFRA_LABEL, dan halaman Releases membaca commit dari SOURCE_COMMIT (Coolify) atau Vercel.' },
+      ],
+    },
+    {
       version: '1.18.0',
       date: '2026-11-24',
       note: 'Tidak ada migrasi SQL. Mobile tidak terpengaruh.',

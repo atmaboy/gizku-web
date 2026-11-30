@@ -9,7 +9,10 @@ const nextConfig: NextConfig = {
   compress: true,
 
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: '**.supabase.co' }],
+    remotePatterns: [
+      { protocol: 'https', hostname: '**.supabase.co' },
+      { protocol: 'https', hostname: '*.nos.wjv-1.neo.id' },
+    ],
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [390, 480, 750, 1080],
     imageSizes: [64, 128, 256, 384],

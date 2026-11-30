@@ -156,7 +156,7 @@ gizku-web/
 │   ├── auth.ts                       # JWT sign/verify, hashPassword, extractToken
 │   ├── admin.ts                      # Helper admin — requireAdmin guard, getCfg/setCfg (admin_config)
 │   ├── db.ts                         # Drizzle client (koneksi ke Supabase PostgreSQL)
-│   ├── supabase-storage.ts           # Upload & delete file via Supabase Storage (service_role)
+│   ├── storage.ts                    # Upload & delete file: Supabase Storage atau S3 (STORAGE_DRIVER)
 │   ├── maintenance.ts                # Cek status maintenance (cached 10 detik)
 │   ├── limit.ts                      # Helper "Request Kenaikan Limit" — tier, kode unik, bank config
 │   ├── limitLedger.ts                # Algoritma ledger limit (usage/reset) — sumber tunggal, dipakai user & admin

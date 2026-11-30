@@ -2,7 +2,7 @@
 
 ## Release notes wajib di setiap merge ke `main` / deploy production
 
-Merge ke `main` = deploy production (Vercel otomatis). Setiap merge ke `main` WAJIB, dalam
+Merge ke `main` = deploy production (Vercel dan Coolify otomatis; setelah cutover hanya Coolify). Setiap merge ke `main` WAJIB, dalam
 perubahan yang sama (PR / commit yang sama):
 
 1. **Tambah entry baru** di `RELEASES.web` pada `lib/releaseNotes.ts` (terbaru di paling atas):
@@ -20,6 +20,13 @@ perubahan yang sama (PR / commit yang sama):
    versi dengan `package.json`.
 6. Perubahan DB yang butuh migrasi SQL manual (`sql/NNN_*.sql`) disebut di entry release notes
    ("jalankan sql/NNN sebelum deploy").
+
+## Freeze migrasi SQL selama pindah ke Biznet Gio + Coolify
+
+**Tidak boleh ada migrasi SQL baru** (`sql/NNN_*.sql`) mulai Tahap 2 migrasi (salin database ke
+server baru) sampai H+14 setelah cutover (akhir jendela rollback). Database lama dan baru harus
+tetap punya schema yang sama supaya rollback ke Supabase/Vercel aman. Perubahan yang butuh
+migrasi SQL ditunda sampai freeze berakhir.
 
 Release notes **mobile** juga dikelola di file yang sama (`RELEASES.mobile`, `FEATURES.mobile`) dan
 tampil di backoffice `/admin/releases`. Aturan lengkap sisi mobile ada di `CLAUDE.md` repo gizku-mobile.

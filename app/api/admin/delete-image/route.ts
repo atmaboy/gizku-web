@@ -8,7 +8,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin }              from '@/lib/admin'
-import { deleteHeroImage, extractPathFromUrl } from '@/lib/supabase-storage'
+import { deleteHeroImage, extractPathFromUrl } from '@/lib/storage'
 
 export async function DELETE(req: NextRequest) {
   const authError = await requireAdmin(req)

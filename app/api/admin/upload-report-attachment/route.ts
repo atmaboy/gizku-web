@@ -13,7 +13,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin }              from '@/lib/admin'
-import { uploadReportAttachment }    from '@/lib/supabase-storage'
+import { uploadReportAttachment }    from '@/lib/storage'
 
 const MAX_SIZE      = 5 * 1024 * 1024 // 5MB
 const ALLOWED_IMAGE = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']
