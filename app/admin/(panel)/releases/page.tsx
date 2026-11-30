@@ -12,7 +12,7 @@ export default function ReleasesPage() {
           web: { features: FEATURES.web, releases: RELEASES.web },
           mobile: { features: FEATURES.mobile, releases: RELEASES.mobile },
         }}
-        deployedSha={process.env.VERCEL_GIT_COMMIT_SHA ?? null}
+        deployedSha={process.env.SOURCE_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? null}
       />
     </AdminPage>
   )

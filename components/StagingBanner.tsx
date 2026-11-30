@@ -33,7 +33,9 @@ export default function StagingBanner() {
   if (!visible) return null
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
-  const projectRef = supabaseUrl.match(/https:\/\/([a-z0-9]+)\.supabase\.co/)?.[1] ?? 'unknown'
+  const projectRef = process.env.NEXT_PUBLIC_INFRA_LABEL
+    ?? supabaseUrl.match(/https:\/\/([a-z0-9]+)\.supabase\.co/)?.[1]
+    ?? 'unknown'
 
   return (
     <div

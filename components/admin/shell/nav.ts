@@ -34,7 +34,7 @@ export function getEnvInfo(): { label: string; tone: 'production' | 'staging' } 
   const env = process.env.NEXT_PUBLIC_APP_ENV
   if (env === 'staging' || env === 'preview') {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
-    const ref = url.match(/https:\/\/([a-z0-9]+)\.supabase\.co/)?.[1]
+    const ref = process.env.NEXT_PUBLIC_INFRA_LABEL ?? url.match(/https:\/\/([a-z0-9]+)\.supabase\.co/)?.[1]
     return { label: ref ? `Staging · ${ref}` : 'Staging', tone: 'staging' }
   }
   if (env === 'production') return { label: 'Production', tone: 'production' }
