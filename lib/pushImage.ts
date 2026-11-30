@@ -11,10 +11,13 @@ export const BANNER_HEIGHT = 512
 export const fmtMB = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`
 
 /** Hanya URL di storage Supabase kita yang boleh di-HEAD server (cegah SSRF ke host lain). */
-export function isOwnStorageUrl(raw: string, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL): boolean {
+export function isOwnStorageUrl(
+  raw: string,
+  storageBase = process.env.NEXT_PUBLIC_STORAGE_PUBLIC_URL || process.env.NEXT_PUBLIC_SUPABASE_URL,
+): boolean {
   try {
-    if (!supabaseUrl) return false
+    if (!storageBase) return false
     const u = new URL(raw)
-    return u.protocol === 'https:' && u.hostname === new URL(supabaseUrl).hostname
+    return u.protocol === 'https:' && u.hostname === new URL(storageBase).hostname
   } catch { return false }
 }

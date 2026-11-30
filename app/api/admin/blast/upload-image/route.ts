@@ -11,7 +11,7 @@
  * Tidak ada penghapusan gambar lama seperti /api/admin/upload-image — satu
  * body email blast bisa berisi beberapa gambar, dan gambar yang sudah pernah
  * terkirim harus tetap bisa dimuat kalau penerima membuka emailnya belakangan.
- * Pakai bucket hero-images yang sama (lewat lib/supabase-storage.ts), cuma
+ * Pakai bucket hero-images yang sama (lewat lib/storage.ts), cuma
  * beda prefix path ("blast/" bukan "hero/").
  *
  * Akses dilindungi: hanya admin (dicek via lib/admin.ts)
@@ -19,7 +19,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin }              from '@/lib/admin'
-import { uploadHeroImage } from '@/lib/supabase-storage'
+import { uploadHeroImage } from '@/lib/storage'
 
 const MAX_SIZE      = 5 * 1024 * 1024  // 5MB
 const ALLOWED_TYPES  = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']

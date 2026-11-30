@@ -136,13 +136,23 @@ export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
       version: '1.19.0',
-      date: '2026-11-24',
+      date: '2026-11-30',
       note: 'Jalankan sql/025 sebelum deploy (staging dulu, lalu production). Dibutuhkan app mobile ≥ 1.3.0 untuk fitur Progres; app lama tetap berjalan (semua field baru bersifat tambahan). Untuk QA Premium sebelum pembelian dibuka, isi manual: UPDATE users SET premium_until = now() + interval \'30 days\' WHERE username = \'...\'.',
       changes: [
         { type: 'feat', text: 'API Progres & target harian untuk app: ringkasan harian, mingguan (Senin–Minggu), dan bulanan (kalender + 7 minggu) dengan batas hari WIB dan meal terhapus diabaikan. Mingguan, bulanan, dan target makro bisa dikunci Premium (403 premium_required untuk user gratis).' },
         { type: 'feat', text: 'Profil user kini menyimpan gender dan tanggal lahir; rata-rata kalori terbakar dihitung server dari tabel AKG Kemenkes 2019. Target kalori & makro disimpan per user, dengan batas dan makro default yang diatur dari backoffice.' },
         { type: 'feat', text: 'Menu baru Goals & Tracker di backoffice (grup Pengguna): aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" dengan Export CSV. Setiap simpan wajib password admin.' },
         { type: 'feat', text: 'Detail User menampilkan Gender dan Tanggal lahir (disamarkan, ikon mata untuk membuka) dan kartu baru "Progres & Premium" (status Premium, minat Premium, target harian, makro).' },
+      ],
+    },
+    {
+      version: '1.18.1',
+      date: '2026-11-30',
+      note: 'Tidak ada perubahan perilaku selama STORAGE_DRIVER tidak diisi (default supabase). Uji upload/hapus hero image, lampiran laporan, dan blast dengan gambar di preview sebelum merge ke main.',
+      changes: [
+        { type: 'chore', text: 'Persiapan pindah hosting ke Biznet Gio + Coolify: upload gambar dan lampiran bisa memakai S3-compatible storage (NEO Object Storage) lewat STORAGE_DRIVER=s3, dengan path file yang sama seperti sebelumnya.' },
+        { type: 'chore', text: 'Vercel Analytics dan Speed Insights dihapus; Google Analytics tetap jalan.' },
+        { type: 'chore', text: 'Label environment di banner staging dan backoffice bisa diatur lewat NEXT_PUBLIC_INFRA_LABEL, dan halaman Releases membaca commit dari SOURCE_COMMIT (Coolify) atau Vercel.' },
       ],
     },
     {

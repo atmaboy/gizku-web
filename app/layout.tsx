@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { Toaster } from 'sonner'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import StagingBanner from '@/components/StagingBanner'
 import TopLoader from '@/components/ui/TopLoader'
@@ -122,8 +120,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }}
           />
         </LanguageProvider>
-        <Analytics />
-        <SpeedInsights />
         <GoogleAnalytics />
       </body>
     </html>
