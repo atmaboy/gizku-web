@@ -17,7 +17,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin }              from '@/lib/admin'
-import { uploadHeroImage, deleteHeroImage, extractPathFromUrl } from '@/lib/supabase-storage'
+import { uploadHeroImage, deleteHeroImage, extractPathFromUrl } from '@/lib/storage'
 
 const MAX_SIZE       = 5 * 1024 * 1024  // 5MB
 const ALLOWED_TYPES  = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']
