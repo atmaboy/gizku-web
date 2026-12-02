@@ -21,6 +21,18 @@ perubahan yang sama (PR / commit yang sama):
 6. Perubahan DB yang butuh migrasi SQL manual (`sql/NNN_*.sql`) disebut di entry release notes
    ("jalankan sql/NNN sebelum deploy").
 
+## Freeze merge ke `main` sampai cutover selesai
+
+**Jangan merge apa pun ke `main`** (PR, merge lokal, push langsung, termasuk merge `develop` ke
+`main`) sampai cutover production ke Biznet Gio + Coolify selesai dan dinyatakan stabil oleh Aji.
+Jadwal cutover Kamis 2026-12-04 22:00 WIB; freeze paling cepat dicabut H+1 (2026-12-05) setelah
+Aji mengonfirmasi. Merge ke `main` langsung men-deploy production di Vercel dan app uji di Coolify,
+jadi perubahan baru di masa ini bisa mengganggu cutover dan rollback.
+
+Selama freeze: kerja di branch fitur, merge ke `develop` (deploy ke staging.gizku.com) boleh.
+Hotfix production hanya dengan izin eksplisit Aji di percakapan. Bagian ini dihapus setelah
+freeze dicabut.
+
 ## Freeze migrasi SQL selama pindah ke Biznet Gio + Coolify
 
 **Tidak boleh ada migrasi SQL baru** (`sql/NNN_*.sql`) mulai Tahap 2 migrasi (salin database ke
