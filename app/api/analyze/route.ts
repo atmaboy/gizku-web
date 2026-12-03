@@ -10,6 +10,7 @@ import { ok, err, setCors, todayISO } from '@/lib/utils'
 import { checkMaintenance, maintenanceResponse } from '@/lib/maintenance'
 import { eq, and, sql, gte, desc } from 'drizzle-orm'
 import Anthropic from '@anthropic-ai/sdk'
+import { ANALYSIS_TOOLS, buildAnalysisPrompt, normalizeImageSource, sanitizeAiText } from '@/lib/analysisPrompt'
 
 // A duplicate submission of the exact same (user, image) pair inside this
 // window — e.g. a capture UI firing its file-picker `onChange` twice for one
@@ -30,16 +31,6 @@ type AnthropicError = {
   name?: string
   error?: { type?: string }
   response?: { error?: unknown }
-}
-
-// Guard against the model occasionally dumping leftover JSON-looking content
-// into a free-text field instead of using separate tool parameters — cut the
-// text off before any such leak and cap its length.
-function sanitizeAiText(value: unknown, maxLen = 300): string | undefined {
-  if (typeof value !== 'string') return undefined
-  const jsonLeakIndex = value.search(/"\s*,?\s*"[a-zA-Z]+"\s*:/)
-  const cleaned = jsonLeakIndex === -1 ? value : value.slice(0, jsonLeakIndex)
-  return cleaned.trim().slice(0, maxLen) || undefined
 }
 
 // Retry with exponential backoff for 529 Overloaded errors
@@ -179,23 +170,7 @@ export async function POST(req: NextRequest) {
   const modelId = await getCfg('anthropic_model') || 'claude-sonnet-5'
   console.info(`[analyze] Using model "${modelId}"`)
 
-  const basePrompt = `Kamu adalah analis nutrisi makanan. Tugasmu HANYA menganalisa gambar yang berisi makanan atau minuman.
-
-LANGKAH PERTAMA — validasi gambar:
-- Jika gambar TIDAK mengandung makanan atau minuman sama sekali (misalnya: pemandangan, orang, hewan, benda, teks, selfie, dll), panggil tool "report_non_food_image".
-- Jika gambar MENGANDUNG makanan atau minuman, lanjutkan ke analisa nutrisi.
-
-LANGKAH KEDUA — estimasi porsi:
-- Jika ada objek pembanding ukuran di foto (piring, mangkuk, gelas, sendok/garpu, tangan, dll), gunakan itu sebagai acuan estimasi porsi dan berat makanan.
-- Jika TIDAK ada objek pembanding sama sekali, gunakan asumsi ukuran piring makan standar (±24-26cm diameter) sebagai default, dan sebutkan di field "notes" bahwa estimasi porsi bersifat asumsi karena tidak ada pembanding ukuran di foto.
-
-LANGKAH KETIGA — panggil tool report_food_analysis untuk melaporkan hasil. Isi setiap parameter tool secara terpisah dan ringkas, JANGAN menulis jawabanmu sebagai teks/JSON biasa:
-- notes dan assessment: masing-masing HANYA 1-2 kalimat natural dalam Bahasa Indonesia, tanpa format JSON atau nama parameter lain di dalamnya.
-- notesEn dan assessmentEn: terjemahan natural (bukan literal) dari notes dan assessment ke Bahasa Inggris, juga HANYA 1-2 kalimat.`
-
-  const correctionPrompt = correction.trim()
-    ? `${basePrompt}\n\nKOREKSI DARI USER: "${correction.trim()}"\nGunakan informasi koreksi di atas sebagai prioritas utama untuk menentukan nama menu, bahan, dan porsi yang benar. Perbarui seluruh daftar dishes, total nutrisi, notes, notesEn, healthScore, assessment, dan assessmentEn berdasarkan koreksi tersebut.`
-    : basePrompt
+  const correctionPrompt = buildAnalysisPrompt(correction)
 
   type AnalysisResult = {
     dishes?: { name: string }[]
@@ -205,62 +180,9 @@ LANGKAH KETIGA — panggil tool report_food_analysis untuk melaporkan hasil. Isi
     healthScore?: number
     assessment?: string
     assessmentEn?: string
+    imageSource?: string
+    imageSourceReason?: string
   }
-
-  const dishSchema = {
-    type: 'object' as const,
-    properties: {
-      name:     { type: 'string' as const, description: 'Nama makanan' },
-      portion:  { type: 'string' as const, description: 'Estimasi porsi, misal: 1 piring, 200g' },
-      calories: { type: 'number' as const },
-      protein:  { type: 'number' as const },
-      carbs:    { type: 'number' as const },
-      fat:      { type: 'number' as const },
-    },
-    required: ['name', 'portion', 'calories', 'protein', 'carbs', 'fat'],
-  }
-
-  const nutritionTotalsSchema = {
-    type: 'object' as const,
-    properties: {
-      calories: { type: 'number' as const },
-      protein:  { type: 'number' as const },
-      carbs:    { type: 'number' as const },
-      fat:      { type: 'number' as const },
-    },
-    required: ['calories', 'protein', 'carbs', 'fat'],
-  }
-
-  const tools: Anthropic.Tool[] = [
-    {
-      name: 'report_non_food_image',
-      description: 'Laporkan bahwa gambar tidak mengandung makanan atau minuman sama sekali.',
-      input_schema: {
-        type: 'object',
-        properties: {
-          message: { type: 'string', description: 'Pesan singkat dalam Bahasa Indonesia yang menjelaskan bahwa gambar tidak mengandung makanan/minuman.' },
-        },
-        required: ['message'],
-      },
-    },
-    {
-      name: 'report_food_analysis',
-      description: 'Laporkan hasil analisa nutrisi lengkap dari makanan/minuman yang terdeteksi di gambar.',
-      input_schema: {
-        type: 'object',
-        properties: {
-          dishes:       { type: 'array', items: dishSchema },
-          total:        nutritionTotalsSchema,
-          notes:        { type: 'string', maxLength: 300, description: '1-2 kalimat natural dalam Bahasa Indonesia tentang nilai gizi. HANYA teks biasa — jangan sertakan format JSON, tanda kutip, atau nama parameter lain di dalamnya.' },
-          notesEn:      { type: 'string', maxLength: 300, description: 'Terjemahan natural (bukan literal) dari notes ke Bahasa Inggris, 1-2 kalimat, teks biasa saja.' },
-          healthScore:  { type: 'number', description: 'Skor kesehatan 1-10' },
-          assessment:   { type: 'string', maxLength: 300, description: '1-2 kalimat natural dalam Bahasa Indonesia berisi penilaian singkat. HANYA teks biasa — jangan sertakan format JSON, tanda kutip, atau nama parameter lain di dalamnya.' },
-          assessmentEn: { type: 'string', maxLength: 300, description: 'Terjemahan natural (bukan literal) dari assessment ke Bahasa Inggris, 1-2 kalimat, teks biasa saja.' },
-        },
-        required: ['dishes', 'total', 'notes', 'notesEn', 'healthScore', 'assessment', 'assessmentEn'],
-      },
-    },
-  ]
 
   let analysis: AnalysisResult
   try {
@@ -275,7 +197,7 @@ LANGKAH KETIGA — panggil tool report_food_analysis untuk melaporkan hasil. Isi
       // consistent than 0; that compared 0.2 against the *previous* default
       // of 1.0, not against 0 — going lower keeps helping.
       temperature: 0,
-      tools,
+      tools: ANALYSIS_TOOLS,
       tool_choice: { type: 'any', disable_parallel_tool_use: true },
       messages: [{
         role: 'user',
@@ -305,6 +227,10 @@ LANGKAH KETIGA — panggil tool report_food_analysis untuk melaporkan hasil. Isi
     analysis.notesEn      = sanitizeAiText(analysis.notesEn)
     analysis.assessment   = sanitizeAiText(analysis.assessment)
     analysis.assessmentEn = sanitizeAiText(analysis.assessmentEn)
+    normalizeImageSource(analysis)
+    if (analysis.imageSource && analysis.imageSource !== 'camera_photo') {
+      console.info(`[analyze] user ${payload.userId} image source "${analysis.imageSource}" (shadow, not blocked): ${analysis.imageSourceReason ?? '-'}`)
+    }
 
   } catch (e) {
     const error = e as AnthropicError
