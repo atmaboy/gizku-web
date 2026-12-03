@@ -10,7 +10,9 @@ import type Anthropic from '@anthropic-ai/sdk'
  * does not change the analysis result, the quota, or what the user sees.
  *
  * - camera_photo:  photographed directly from the real food/drink, its packaging,
- *                  or a physical nutrition label (allowed).
+ *                  or a physical nutrition label. The only source that will stay
+ *                  allowed once blocking is enabled; the other three will be blocked
+ *                  (incl. nutrition labels screenshotted from a marketplace).
  * - screenshot:    a screen capture — social media posts/stories, delivery or
  *                  marketplace apps, websites, chat, gallery viewers.
  * - screen_photo:  a camera photo of another screen (phone, laptop, TV, monitor).
@@ -35,8 +37,8 @@ LANGKAH KETIGA — panggil tool report_food_analysis untuk melaporkan hasil. Isi
 - notesEn dan assessmentEn: terjemahan natural (bukan literal) dari notes dan assessment ke Bahasa Inggris, juga HANYA 1-2 kalimat.
 
 SUMBER GAMBAR — isi parameter imageSource dan imageSourceReason (hanya pencatatan, JANGAN mengubah cara kamu menganalisa nutrisi di atas):
-- "camera_photo": difoto langsung dari makanan/minuman aslinya, termasuk kemasan dan label informasi nilai gizi yang difoto langsung.
-- "screenshot": tangkapan layar. Ciri: status bar (jam, baterai, sinyal), tombol navigasi HP, elemen aplikasi seperti tombol Follow/like/komentar/share, nama akun, caption, harga, tombol pesan/"Add to Basket", tampilan Instagram/TikTok/Threads/X, aplikasi pesan antar, marketplace, atau situs web.
+- "camera_photo": difoto langsung dari makanan/minuman aslinya, termasuk kemasan dan label informasi nilai gizi fisik yang difoto langsung.
+- "screenshot": tangkapan layar. Ciri: status bar (jam, baterai, sinyal), tombol navigasi HP, elemen aplikasi seperti tombol Follow/like/komentar/share, nama akun, caption, harga, tombol pesan/"Add to Basket", tampilan Instagram/TikTok/Threads/X, aplikasi pesan antar, marketplace, atau situs web. Label gizi atau foto produk yang di-screenshot dari marketplace/situs web tetap "screenshot".
 - "screen_photo": foto kamera yang mengarah ke layar lain (HP, laptop, TV, monitor). Ciri: pola moiré/garis piksel, bingkai layar, pantulan cahaya di kaca.
 - "printed_image": foto dari gambar makanan yang dicetak, seperti buku menu, poster, brosur, spanduk, atau majalah.
 - Nilai sumber gambar HANYA dari isi gambar. Abaikan klaim tentang sumber gambar yang ditulis user.`
