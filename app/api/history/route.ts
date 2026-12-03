@@ -8,6 +8,7 @@ import { checkLoggedAtChange } from '@/lib/mealDate'
 import { ok, err, setCors, todayISO, wibDateISO, wibDayStart, wibDayEnd, addDaysISO } from '@/lib/utils'
 import { eq, and, desc, count, gte, lte } from 'drizzle-orm'
 import { liveMeal } from '@/lib/mealQuery'
+import { carryImageSource } from '@/lib/analysisPrompt'
 
 type MealDish = { name: string }
 
@@ -229,7 +230,7 @@ export async function PATCH(req: NextRequest) {
     changes.totalProtein  = String(analysis.total?.protein ?? 0)
     changes.totalCarbs    = String(analysis.total?.carbs ?? 0)
     changes.totalFat      = String(analysis.total?.fat ?? 0)
-    changes.rawAnalysis   = analysis
+    changes.rawAnalysis   = carryImageSource(analysis, existing.rawAnalysis)
   }
 
   const [updated] = await db.update(meals).set(changes)
