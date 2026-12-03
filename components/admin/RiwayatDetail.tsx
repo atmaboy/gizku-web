@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { toast } from 'sonner'
 import {
-  CalendarRange, CalendarX, ChevronDown, ChevronUp, Clock, Download, Flame, Globe, ImageOff, Send, Smartphone, Trash2, X,
+  AlertTriangle, CalendarRange, CalendarX, ChevronDown, ChevronUp, Clock, Download, Flame, Globe, ImageOff, Send, Smartphone, Trash2, X,
   type LucideIcon,
 } from 'lucide-react'
 import {
@@ -34,6 +34,9 @@ type Meal = {
     dishes?: MenuItem[]
     notes?: string
     assessment?: string
+    /** Sumber gambar menurut AI (shadow mode, lihat lib/analysisPrompt.ts). Kosong untuk analisa lama. */
+    imageSource?: string
+    imageSourceReason?: string
     [key: string]: unknown
   } | null
   loggedAt: string
@@ -52,6 +55,13 @@ const SOURCE_META: Record<string, { label: string; dot: string; icon: LucideIcon
   'app-ios':     { label: 'iOS',      dot: 'bg-bark-900', icon: Smartphone },
   telegram:      { label: 'Telegram', dot: 'bg-tg',       icon: Send },
   web:           { label: 'Web',      dot: 'bg-clay-500', icon: Globe },
+}
+
+// Sumber gambar selain foto langsung (shadow mode: hanya ditandai, tidak diblokir).
+const SUSPECT_SOURCE_LABEL: Record<string, string> = {
+  screenshot:    'Screenshot',
+  screen_photo:  'Foto dari layar',
+  printed_image: 'Foto dari gambar cetak',
 }
 
 function isoDaysAgo(n: number) {
@@ -316,6 +326,7 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                 const dishLabel  = meal.dishNames.length > 0 ? meal.dishNames.join(', ') : 'Tidak terdeteksi'
                 const sm = SOURCE_META[meal.source] ?? SOURCE_META.web
                 const isDeleted = !!meal.deletedAt
+                const suspectLabel = SUSPECT_SOURCE_LABEL[String(meal.rawAnalysis?.imageSource ?? '')]
                 const kcal = `${meal.totalCalories}`
                 const p = `${Number(meal.totalProtein).toFixed(1)}g`
                 const c = `${Number(meal.totalCarbs).toFixed(1)}g`
@@ -331,6 +342,15 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                       <div className="px-4 py-2 max-lg:px-3 bg-rose-50 border-b border-rose-200 text-sm text-rose-700 flex items-center gap-2" role="status">
                         <Trash2 size={14} aria-hidden />
                         <span><strong>Dihapus user</strong> · {fmtDateTime(meal.deletedAt!)} · tidak dihitung di total kalori</span>
+                      </div>
+                    )}
+                    {suspectLabel && (
+                      <div className="px-4 py-2 max-lg:px-3 bg-honey-50 border-b border-honey-300 text-sm text-bark-700 flex items-center gap-2" role="note">
+                        <AlertTriangle size={14} className="text-honey-500 shrink-0" aria-hidden />
+                        <span>
+                          <strong>{suspectLabel}</strong> · bukan foto langsung dari makanan
+                          {meal.rawAnalysis?.imageSourceReason ? <> · {meal.rawAnalysis.imageSourceReason}</> : null}
+                        </span>
                       </div>
                     )}
                     {/* Header */}

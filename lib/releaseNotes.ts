@@ -39,7 +39,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       group: 'Pengguna',
       items: [
         { name: 'Progres & target harian (API)', description: 'API progres harian/mingguan/bulanan (batas hari WIB, meal terhapus diabaikan), target kalori & makro per user, rata-rata kalori terbakar dari gender + umur (AKG Kemenkes 2019), dan profil gender/tanggal lahir. Mingguan, bulanan, dan target makro bisa dikunci untuk Premium; user gratis mendapat 403 premium_required.' },
-        { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil.' },
+        { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil. AI juga mencatat sumber gambar (foto langsung, screenshot, foto dari layar, atau gambar cetak) untuk pemantauan admin; belum ada yang diblokir.' },
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
         { name: 'Reset & ubah password, ubah email', description: 'Dari Settings; admin bisa reset password user (user dipaksa ganti password di login berikutnya).' },
@@ -57,7 +57,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Dashboard admin', description: 'Statistik ringkasan, status sistem, recent users, badge laporan open & request limit.' },
         { name: 'Goals & Tracker', description: 'Menu Pengguna → Goals & Tracker: aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target harian default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" (Export CSV). Setiap simpan wajib password admin.' },
         { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, satu kartu per perangkat (versi app, status push, terakhir terlihat), gender & tanggal lahir (disamarkan, ikon mata untuk membuka), serta kartu Progres & Premium (target harian, status Premium, minat Premium).' },
-        { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari.' },
+        { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari. Analisa dari screenshot, foto layar, atau gambar cetak diberi tanda kuning beserta alasannya.' },
         { name: 'Landing Builder', description: 'Atur 9 section landing + pengaturan global tanpa deploy; drag urutan, pratinjau desktop/mobile, alur Draf → Terbitkan, riwayat terbitan.' },
         { name: 'Dokumen legal', description: 'Rich text editor dwibahasa untuk Syarat & Ketentuan, Kebijakan Privasi, dan tipe custom.' },
         { name: 'Review Request Limit', description: 'Approve/reject pengajuan (alasan reject terstruktur), konfigurasi tier & rekening tujuan.' },
@@ -134,6 +134,15 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.19.1',
+      date: '2026-12-03',
+      note: 'Tidak ada migrasi SQL. Mobile tidak perlu update (field baru hanya tambahan di hasil analisa). Shadow mode: belum ada foto yang diblokir; uji di staging dengan screenshot Instagram/aplikasi pesan antar dan foto asli sebelum merge ke main.',
+      changes: [
+        { type: 'improve', text: 'Analisa foto (app, web, dan bot Telegram) kini mencatat sumber gambar: foto langsung, screenshot (mis. Instagram atau aplikasi pesan antar), foto dari layar, atau foto gambar cetak. Hasil analisa, kuota, dan tampilan user tidak berubah; datanya dipakai untuk memutuskan aturan blokir berikutnya.' },
+        { type: 'improve', text: 'Backoffice → Riwayat analisa user menandai analisa yang bukan dari foto langsung (screenshot, foto layar, gambar cetak) dengan banner kuning beserta alasan dari AI.' },
+      ],
+    },
     {
       version: '1.19.0',
       date: '2026-11-30',

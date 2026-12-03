@@ -75,6 +75,13 @@ describe('PATCH /api/history (old app sends only { analysis })', () => {
     await PATCH(req('/api/history?id=m1', 'PATCH', { analysis: withOriginal }))
     expect((ops('set')[0].args[0] as { rawAnalysis: unknown }).rawAnalysis).toEqual(withOriginal)
   })
+  it('keeps the server-recorded imageSource when the edited analysis no longer carries it', async () => {
+    const stored = { ...oldMeal, rawAnalysis: { ...analysis, imageSource: 'screenshot', imageSourceReason: 'status bar Instagram' } }
+    state.results.push([stored], [stored])
+    await PATCH(req('/api/history?id=m1', 'PATCH', { analysis }))
+    expect((ops('set')[0].args[0] as { rawAnalysis: unknown }).rawAnalysis)
+      .toEqual({ ...analysis, imageSource: 'screenshot', imageSourceReason: 'status bar Instagram' })
+  })
   it('rejects an empty body with 400, like before', async () => {
     const res = await PATCH(req('/api/history?id=m1', 'PATCH', {}))
     expect(res.status).toBe(400)
