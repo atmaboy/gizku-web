@@ -38,7 +38,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Pengguna',
       items: [
-        { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil.' },
+        { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil. AI juga mencatat sumber gambar (foto langsung, screenshot, foto dari layar, atau gambar cetak) untuk pemantauan admin; belum ada yang diblokir.' },
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
         { name: 'Reset & ubah password, ubah email', description: 'Dari Settings; admin bisa reset password user (user dipaksa ganti password di login berikutnya).' },
@@ -55,7 +55,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Dashboard admin', description: 'Statistik ringkasan, status sistem, recent users, badge laporan open & request limit.' },
         { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, dan satu kartu per perangkat (versi app, status push, terakhir terlihat).' },
-        { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari.' },
+        { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari. Analisa dari screenshot, foto layar, atau gambar cetak diberi tanda kuning beserta alasannya.' },
         { name: 'Landing Builder', description: 'Atur 9 section landing + pengaturan global tanpa deploy; drag urutan, pratinjau desktop/mobile, alur Draf → Terbitkan, riwayat terbitan.' },
         { name: 'Dokumen legal', description: 'Rich text editor dwibahasa untuk Syarat & Ketentuan, Kebijakan Privasi, dan tipe custom.' },
         { name: 'Review Request Limit', description: 'Approve/reject pengajuan (alasan reject terstruktur), konfigurasi tier & rekening tujuan.' },
@@ -122,6 +122,15 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.18.2',
+      date: '2026-12-04',
+      note: 'Hotfix terpisah dari develop: hanya fitur pencatatan sumber gambar (sudah diuji di staging sebagai 1.19.1). Tidak ada migrasi SQL. Mobile tidak perlu update (field baru hanya tambahan di hasil analisa). Shadow mode: belum ada foto yang diblokir.',
+      changes: [
+        { type: 'improve', text: 'Analisa foto (app, web, dan bot Telegram) kini mencatat sumber gambar: foto langsung, screenshot (mis. Instagram atau aplikasi pesan antar), foto dari layar, atau foto gambar cetak. Hasil analisa, kuota, dan tampilan user tidak berubah; datanya dipakai untuk memutuskan aturan blokir berikutnya.' },
+        { type: 'improve', text: 'Backoffice → Riwayat analisa user menandai analisa yang bukan dari foto langsung (screenshot, foto layar, gambar cetak) dengan banner kuning beserta alasan dari AI.' },
+      ],
+    },
     {
       version: '1.18.1',
       date: '2026-11-30',
