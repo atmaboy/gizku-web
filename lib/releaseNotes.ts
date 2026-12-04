@@ -136,8 +136,8 @@ export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
       version: '1.19.1',
-      date: '2026-12-03',
-      note: 'Tidak ada migrasi SQL. Mobile tidak perlu update (field baru hanya tambahan di hasil analisa). Shadow mode: belum ada foto yang diblokir; uji di staging dengan screenshot Instagram/aplikasi pesan antar dan foto asli sebelum merge ke main.',
+      date: '2026-12-04',
+      note: 'Tidak ada migrasi SQL. Mobile tidak perlu update (field baru hanya tambahan di hasil analisa). Shadow mode: belum ada foto yang diblokir; sudah diuji di staging. Perubahan yang sama sudah lebih dulu dirilis ke production sebagai hotfix 1.18.2.',
       changes: [
         { type: 'improve', text: 'Analisa foto (app, web, dan bot Telegram) kini mencatat sumber gambar: foto langsung, screenshot (mis. Instagram atau aplikasi pesan antar), foto dari layar, atau foto gambar cetak. Hasil analisa, kuota, dan tampilan user tidak berubah; datanya dipakai untuk memutuskan aturan blokir berikutnya.' },
         { type: 'improve', text: 'Backoffice → Riwayat analisa user menandai analisa yang bukan dari foto langsung (screenshot, foto layar, gambar cetak) dengan banner kuning beserta alasan dari AI.' },
@@ -145,13 +145,22 @@ export const RELEASES: Record<Platform, Release[]> = {
     },
     {
       version: '1.19.0',
-      date: '2026-11-30',
+      date: '2026-12-04',
       note: 'Jalankan sql/025 sebelum deploy (staging dulu, lalu production). Dibutuhkan app mobile ≥ 1.3.0 untuk fitur Progres; app lama tetap berjalan (semua field baru bersifat tambahan). Untuk QA Premium sebelum pembelian dibuka, isi manual: UPDATE users SET premium_until = now() + interval \'30 days\' WHERE username = \'...\'.',
       changes: [
         { type: 'feat', text: 'API Progres & target harian untuk app: ringkasan harian, mingguan (Senin–Minggu), dan bulanan (kalender + 7 minggu) dengan batas hari WIB dan meal terhapus diabaikan. Mingguan, bulanan, dan target makro bisa dikunci Premium (403 premium_required untuk user gratis).' },
         { type: 'feat', text: 'Profil user kini menyimpan gender dan tanggal lahir; rata-rata kalori terbakar dihitung server dari tabel AKG Kemenkes 2019. Target kalori & makro disimpan per user, dengan batas dan makro default yang diatur dari backoffice.' },
         { type: 'feat', text: 'Menu baru Goals & Tracker di backoffice (grup Pengguna): aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" dengan Export CSV. Setiap simpan wajib password admin.' },
         { type: 'feat', text: 'Detail User menampilkan Gender dan Tanggal lahir (disamarkan, ikon mata untuk membuka) dan kartu baru "Progres & Premium" (status Premium, minat Premium, target harian, makro).' },
+      ],
+    },
+    {
+      version: '1.18.2',
+      date: '2026-12-04',
+      note: 'Hotfix terpisah dari develop: hanya fitur pencatatan sumber gambar (sudah diuji di staging sebagai 1.19.1). Tidak ada migrasi SQL. Mobile tidak perlu update (field baru hanya tambahan di hasil analisa). Shadow mode: belum ada foto yang diblokir.',
+      changes: [
+        { type: 'improve', text: 'Analisa foto (app, web, dan bot Telegram) kini mencatat sumber gambar: foto langsung, screenshot (mis. Instagram atau aplikasi pesan antar), foto dari layar, atau foto gambar cetak. Hasil analisa, kuota, dan tampilan user tidak berubah; datanya dipakai untuk memutuskan aturan blokir berikutnya.' },
+        { type: 'improve', text: 'Backoffice → Riwayat analisa user menandai analisa yang bukan dari foto langsung (screenshot, foto layar, gambar cetak) dengan banner kuning beserta alasan dari AI.' },
       ],
     },
     {
