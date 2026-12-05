@@ -63,3 +63,16 @@ describe('featureAccess', () => {
     expect(featureAccess(c, 'recs', false)).toEqual({ on: false, locked: false })
   })
 })
+
+describe('dailyPast', () => {
+  it('config lama tanpa dailyPast tetap terbaca dan jatuh ke default (Premium, tampil)', () => {
+    const c = mergeGoalsConfig({ enabled: true, features: { daily: { on: true, premium: false }, weekly: { on: true, premium: true } } })
+    expect(c.features.dailyPast).toEqual({ on: true, premium: true })
+    expect(featureAccess(c, 'dailyPast', false)).toEqual({ on: true, locked: true })
+    expect(featureAccess(c, 'dailyPast', true)).toEqual({ on: true, locked: false })
+  })
+  it('dailyPast.on=false: tidak terkunci dan tidak tampil', () => {
+    const c = mergeGoalsConfig({ features: { dailyPast: { on: false, premium: true } } })
+    expect(featureAccess(c, 'dailyPast', false)).toEqual({ on: false, locked: false })
+  })
+})

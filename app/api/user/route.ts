@@ -209,7 +209,7 @@ export async function POST(req: NextRequest) {
     const event = body?.event
     const source = body?.source ?? null
     if (!['cta_click', 'remind_yes', 'remind_no', 'macro_tab_locked'].includes(event)) return err('Event tidak valid')
-    if (source !== null && !['weekly', 'monthly', 'goal_macro', 'goal'].includes(source)) return err('Source tidak valid')
+    if (source !== null && !['weekly', 'monthly', 'goal_macro', 'goal', 'daily_past'].includes(source)) return err('Source tidak valid')
     // Rate-limit ringan: maks 20 event per user per menit.
     const [{ n }] = await db.select({ n: count() }).from(premiumInterestEvents).where(and(
       eq(premiumInterestEvents.userId, user.userId),

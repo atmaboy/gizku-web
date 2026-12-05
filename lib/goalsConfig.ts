@@ -5,8 +5,8 @@
 
 export const GOALS_CONFIG_KEY = 'goals_tracker_config'
 
-export type FeatureKey = 'daily' | 'weekly' | 'monthly' | 'macro' | 'recs'
-export const FEATURE_KEYS: FeatureKey[] = ['daily', 'weekly', 'monthly', 'macro', 'recs']
+export type FeatureKey = 'daily' | 'dailyPast' | 'weekly' | 'monthly' | 'macro' | 'recs'
+export const FEATURE_KEYS: FeatureKey[] = ['daily', 'dailyPast', 'weekly', 'monthly', 'macro', 'recs']
 
 export type FeatureSetting = { on: boolean; premium: boolean }
 export type PremiumCopy = { title: string; body: string }
@@ -26,6 +26,7 @@ export const DEFAULT_GOALS_CONFIG: GoalsConfig = {
   allowEdit: true,
   features: {
     daily:   { on: true,  premium: false },
+    dailyPast: { on: true, premium: true },
     weekly:  { on: true,  premium: true },
     monthly: { on: true,  premium: true },
     macro:   { on: true,  premium: true },

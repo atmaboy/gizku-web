@@ -38,7 +38,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Pengguna',
       items: [
-        { name: 'Progres & target harian (API)', description: 'API progres harian/mingguan/bulanan (batas hari WIB, meal terhapus diabaikan), target kalori & makro per user, rata-rata kalori terbakar dari gender + umur (AKG Kemenkes 2019), dan profil gender/tanggal lahir. Mingguan, bulanan, dan target makro bisa dikunci untuk Premium; user gratis mendapat 403 premium_required.' },
+        { name: 'Progres & target harian (API)', description: 'API progres harian (6 hari), mingguan (4 minggu Senin–Minggu), dan bulanan (12 bulan tahun berjalan) dengan batas hari WIB dan meal terhapus diabaikan, target kalori & makro per user, rata-rata kalori terbakar dari gender + umur (AKG Kemenkes 2019), dan profil gender/tanggal lahir. Hari sebelumnya, mingguan, bulanan, dan target makro bisa dikunci untuk Premium; user gratis mendapat 403 premium_required.' },
         { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil. AI juga mencatat sumber gambar (foto langsung, screenshot, foto dari layar, atau gambar cetak) untuk pemantauan admin; belum ada yang diblokir.' },
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
@@ -134,6 +134,16 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.20.0',
+      date: '2026-12-05',
+      note: 'Tidak ada migrasi SQL. Semua field API baru bersifat tambahan, app mobile 1.3.0 lama tetap berjalan (kecuali: user gratis yang meminta Progres Harian untuk hari selain hari ini kini mendapat 403 premium_required). Tampilan baru Progres butuh app mobile ≥ 1.3.0 (build terbaru, masih unreleased).',
+      changes: [
+        { type: 'feat', text: 'Progres Harian kini punya jendela 6 hari (hari ini + 5 hari sebelumnya) dengan rata-rata 5 hari lalu dan jumlah hari sesuai target. User gratis hanya menerima data hari ini; angka hari lain tidak dikirim.' },
+        { type: 'feat', text: 'Progres Mingguan kini 4 minggu terakhir (Senin–Minggu) dengan ringkasan minggu sesuai target, dan Progres Bulanan kini 12 bulan Januari–Desember tahun berjalan dengan pencapaian % dari target tiap bulan. Bulan berjalan dibandingkan dengan target s/d hari ini.' },
+        { type: 'feat', text: 'Backoffice Goals & Tracker: baris akses baru "Harian 5 hari sebelumnya" (Gratis/Premium, tampil/sembunyi) dan klik CTA dari grafik harian tercatat sebagai sumber terpisah di Waitlist Premium. Config lama tetap terbaca (default: Premium).' },
+      ],
+    },
     {
       version: '1.19.1',
       date: '2026-12-04',
@@ -405,13 +415,14 @@ export const RELEASES: Record<Platform, Release[]> = {
       version: '1.3.0',
       date: '2026-11-24',
       status: 'unreleased',
-      note: 'Butuh backend web ≥ 1.19.0 (sql/025). Di backend lama tab Progres tetap tampil tetapi halamannya menampilkan "belum tersedia"; app tetap berjalan normal.',
+      note: 'Butuh backend web ≥ 1.20.0 (tanpa migrasi baru; sql/025 dari 1.19.0 tetap wajib). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
       changes: [
-        { type: 'feat', text: 'Tab Progres di bottom nav (Riwayat · Kamera · Progres) dengan badge NEW sampai dibuka pertama kali. Harian gratis: ring progres terhadap target, komposisi makro, dan daftar per waktu makan. Mingguan dan Bulanan (grafik per hari/minggu dan kalender asupan) untuk Premium; user gratis melihat tampilan terkunci.' },
+        { type: 'feat', text: 'Tab Progres di bottom nav (Riwayat · Kamera · Progres) dengan badge NEW sampai dibuka pertama kali. Tiga tab dengan pola yang sama: grafik di atas, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile).' },
+        { type: 'feat', text: 'Harian: hari ini gratis; Premium melihat 6 hari terakhir (hari ini + 5 hari sebelumnya) dengan rata-rata 5 hari lalu dan hari sesuai target. Mingguan (Premium): total kalori 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember tahun berjalan plus kalender asupan.' },
+        { type: 'feat', text: 'Rata-rata kalori terbakar kini satu baris di kartu progres harian (AKG Kemenkes 2019, dari gender dan tanggal lahir); kartu Per waktu makan diganti tombol ke Riwayat. Angka besar diringkas di grafik (14,4rb / 1,3jt), dan angka yang jauh di atas biasanya ditandai ⚠ dengan penjelasan di tooltip.' },
         { type: 'feat', text: 'Atur target harian: kalori (stepper, pilihan cepat, acuan rata-rata terbakar) untuk semua user, dan target protein/karbo/lemak untuk Premium. Target mingguan dan bulanan mengikuti.' },
-        { type: 'feat', text: 'Kartu "Rata-rata kalori terbakar" berdasarkan gender dan umur (AKG Kemenkes 2019), dibandingkan dengan asupan hari ini. Gender dan tanggal lahir wajib diisi saat pertama membuka Progres.' },
         { type: 'feat', text: 'Info "Gizku Premium segera hadir" dengan pilihan "Ingatkan saya saat tersedia". Pembelian belum dibuka.' },
-        { type: 'improve', text: 'Pengaturan pindah ke ikon gear di header. Kartu profil membuka halaman Profil baru untuk mengubah email, gender, dan tanggal lahir; baris "Ubah Email" dihapus dari Pengaturan.' },
+        { type: 'improve', text: 'Pengaturan jadi halaman mandiri dengan tombol kembali (gear di header). Kartu limit disederhanakan: pemakaian hari ini, bar, sisa analisa, dan tombol Ajukan Penambahan dengan tombol ikon Riwayat Limit. Telegram, password, dan masukan digabung satu grup; Profil (email, gender, tanggal lahir) punya halaman sendiri dengan shimmer saat memuat.' },
       ],
     },
     {

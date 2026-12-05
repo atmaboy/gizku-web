@@ -19,11 +19,12 @@ type Stats = {
 type SaveResult = { ok: true; config?: GoalsConfig } | { ok: false; status: number; error: string }
 
 const FEATURE_LABEL: Record<FeatureKey, { name: string; desc: string }> = {
-  daily:   { name: 'Progres Harian',  desc: 'Ring progres, makro, per waktu makan' },
-  weekly:  { name: 'Progres Mingguan', desc: 'Grafik 7 hari, rata-rata, hari sesuai target' },
-  monthly: { name: 'Progres Bulanan', desc: 'Kalender asupan, total vs target bulanan' },
-  macro:   { name: 'Target makro',      desc: 'Tab Makro di sheet Atur target: protein, karbo, lemak' },
-  recs:    { name: 'Rekomendasi bacaan & resep', desc: 'Paling bawah tab Mingguan & Bulanan · konten belum siap' },
+  daily:     { name: 'Progres hari ini',          desc: 'Grafik hari ini, ring progres, makro' },
+  dailyPast: { name: 'Harian 5 hari sebelumnya',  desc: 'Grafik 6 hari, rata-rata 5 hari lalu, detail per hari' },
+  weekly:    { name: 'Progres Mingguan',          desc: 'Total kalori 4 minggu terakhir, Senin sampai Minggu' },
+  monthly:   { name: 'Progres Bulanan',           desc: '% target tiap bulan Januari sampai Desember, kalender asupan' },
+  macro:     { name: 'Target makro',              desc: 'Tab Makro di sheet Atur target: protein, karbo, lemak' },
+  recs:      { name: 'Rekomendasi bacaan & resep', desc: 'Paling bawah tab Mingguan & Bulanan · konten belum siap' },
 }
 
 async function postConfig(patch: Partial<GoalsConfig>, adminPassword: string): Promise<SaveResult> {
@@ -36,7 +37,12 @@ async function postConfig(patch: Partial<GoalsConfig>, adminPassword: string): P
   } catch { return { ok: false, status: 0, error: 'Gagal menghubungi server' } }
 }
 
-const SOURCE_LABEL: Record<string, string> = { weekly: 'Tab Mingguan (terkunci)', monthly: 'Tab Bulanan (terkunci)', goal_macro: 'Target makro (terkunci)' }
+const SOURCE_LABEL: Record<string, string> = {
+  daily_past: 'Harian 5 hari sebelumnya',
+  weekly: 'Tab Mingguan (terkunci)',
+  monthly: 'Tab Bulanan (terkunci)',
+  goal_macro: 'Target makro (terkunci)',
+}
 
 export default function GoalsPage() {
   const [saved, setSaved] = useState<GoalsConfig | null>(null)
