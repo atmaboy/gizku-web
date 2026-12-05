@@ -103,9 +103,9 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Progres & Target',
       items: [
-        { name: 'Progres', description: 'Tab Progres di bottom nav (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge NEW sampai dibuka. Harian gratis: ring progres vs target, komposisi makro, per waktu makan. Mingguan dan Bulanan (grafik, kalender asupan) untuk Premium; user gratis melihat tampilan terkunci. Butuh backend web ≥ 1.19.0.' },
+        { name: 'Progres', description: 'Tab Progres di bottom nav (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge NEW sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.' },
         { name: 'Target harian', description: 'Atur target kalori (gratis) dan makro protein/karbo/lemak (Premium); target mingguan dan bulanan mengikuti.' },
-        { name: 'Rata-rata kalori terbakar', description: 'Dari gender dan umur memakai acuan AKG Kemenkes 2019, dibandingkan dengan asupan hari ini. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.' },
+        { name: 'Rata-rata kalori terbakar', description: 'Satu baris di kartu progres harian (acuan AKG Kemenkes 2019, dari gender dan umur) dengan tooltip perbandingan terhadap asupan hari yang dipilih. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.' },
         { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Pembelian belum dibuka.' },
       ],
     },
@@ -113,6 +113,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       group: 'Limit & Integrasi',
       items: [
         { name: 'Request Kenaikan Limit Analisa', description: 'Pilih paket, kode unik, upload bukti transfer; lihat status & ledger penggunaan.' },
+        { name: 'Kartu limit di Pengaturan', description: 'Ringkas: pemakaian hari ini (mis. 1/3), bar, sisa analisa dan paket aktif, tombol Ajukan Penambahan, dan tombol ikon Riwayat Limit di sampingnya.' },
         { name: 'Koneksi Telegram', description: 'Generate kode OTP, link/unlink; foto yang dikirim ke bot tercatat ke riwayat.' },
         { name: 'Push notification', description: 'Terima blast dari admin; registrasi token otomatis, tracking klik/dibaca.' },
         { name: 'Halaman Notifikasi (inbox)', description: 'Ikon lonceng di header dengan badge belum dibaca. Inbox dari server (sinkron antar perangkat): grup tanggal, filter belum dibaca, swipe tandai dibaca/belum dibaca, Baca semua + Urungkan, banner bila push dimatikan. Tautan web dibuka di webview dalam app (dibatasi whitelist domain). Notifikasi >3 bulan dihapus otomatis.' },
@@ -413,7 +414,7 @@ export const RELEASES: Record<Platform, Release[]> = {
   mobile: [
     {
       version: '1.3.0',
-      date: '2026-11-24',
+      date: '2026-12-05',
       status: 'unreleased',
       note: 'Butuh backend web ≥ 1.20.0 (tanpa migrasi baru; sql/025 dari 1.19.0 tetap wajib). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
       changes: [
