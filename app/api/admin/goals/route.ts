@@ -6,6 +6,10 @@ import { mergeGoalsConfig, validateGoalsConfig } from '@/lib/goalsConfig'
 import { getGoalsAdminStats, getWaitlist } from '@/lib/goalsStats.server'
 import { waitlistCsv } from '@/lib/goalsCsv'
 import { ok, err, setCors } from '@/lib/utils'
+import { db } from '@/lib/db'
+import { users } from '@/drizzle/schema'
+import { eq } from 'drizzle-orm'
+import { resolvePremiumUntil } from '@/lib/premiumGrant'
 
 export const dynamic = 'force-dynamic'
 
@@ -55,6 +59,22 @@ export async function POST(req: NextRequest) {
     if (msg) return err(msg)
     await saveGoalsConfig(next)
     return ok({ config: next })
+  }
+
+  // Beri/cabut Premium satu user (QA & beta sebelum pembelian dibuka). Wajib password admin.
+  if (action === 'set_premium') {
+    const body = await req.json().catch(() => null)
+    const pwdError = await assertAdminPassword(body?.adminPassword)
+    if (pwdError) return pwdError
+    const userId = body?.userId
+    if (typeof userId !== 'string' || !userId) return err('User tidak valid')
+    const days = body?.days === null || body?.days === undefined ? null : Number(body.days)
+    const r = resolvePremiumUntil({ days })
+    if ('error' in r) return err(r.error)
+    const [row] = await db.update(users).set({ premiumUntil: r.until, updatedAt: new Date() })
+      .where(eq(users.id, userId)).returning({ premiumUntil: users.premiumUntil })
+    if (!row) return err('User tidak ditemukan', 404)
+    return ok({ premiumUntil: row.premiumUntil })
   }
 
   return err('Action tidak dikenal')

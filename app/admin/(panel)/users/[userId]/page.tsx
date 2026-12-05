@@ -10,6 +10,7 @@ import { getDeviceInfo, deviceLabel, lastActivity, platformSummary, latestAppCli
 import UserDetailTabs from '@/components/admin/UserDetailTabs'
 import MaskedId from '@/components/admin/MaskedId'
 import MaskedValue from '@/components/admin/MaskedValue'
+import PremiumControls from '@/components/admin/PremiumControls'
 import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { resolveGoal, isPremiumNow } from '@/lib/goals.server'
 import { getUserPremiumInfo } from '@/lib/goalsStats.server'
@@ -237,6 +238,7 @@ export default async function UserDetailPage({
                   ...(goalsInfo.remindSource ? [{ label: 'Sumber', value: goalsInfo.remindSource }] : []),
                   ...(goalsInfo.cta7d > 0 ? [{ label: 'Klik CTA (7 hari)', value: `${goalsInfo.cta7d}×` }] : []),
                 ]} />
+                <PremiumControls userId={user.id} username={user.username} active={premium} />
               </div>
               <div className="rounded-md border border-border p-3">
                 <p className="text-sm font-semibold text-primary mb-1">Target harian</p>

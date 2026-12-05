@@ -56,7 +56,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Dashboard admin', description: 'Statistik ringkasan, status sistem, recent users, badge laporan open & request limit.' },
         { name: 'Goals & Tracker', description: 'Menu Pengguna → Goals & Tracker: aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target harian default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" (Export CSV). Setiap simpan wajib password admin.' },
-        { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, satu kartu per perangkat (versi app, status push, terakhir terlihat), gender & tanggal lahir (disamarkan, ikon mata untuk membuka), serta kartu Progres & Premium (target harian, status Premium, minat Premium).' },
+        { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, satu kartu per perangkat (versi app, status push, terakhir terlihat), gender & tanggal lahir (disamarkan, ikon mata untuk membuka), serta kartu Progres & Premium (target harian, status Premium, minat Premium), dengan tombol Beri/Cabut Premium manual (wajib password admin).' },
         { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari. Analisa dari screenshot, foto layar, atau gambar cetak diberi tanda kuning beserta alasannya.' },
         { name: 'Landing Builder', description: 'Atur 9 section landing + pengaturan global tanpa deploy; drag urutan, pratinjau desktop/mobile, alur Draf → Terbitkan, riwayat terbitan.' },
         { name: 'Dokumen legal', description: 'Rich text editor dwibahasa untuk Syarat & Ketentuan, Kebijakan Privasi, dan tipe custom.' },
@@ -135,6 +135,14 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.21.0',
+      date: '2026-12-05',
+      note: 'Tidak ada migrasi SQL. Tidak ada perubahan API untuk app mobile.',
+      changes: [
+        { type: 'feat', text: 'Detail User di backoffice kini punya tombol Beri Premium (7 / 30 / 90 / 365 hari) dan Cabut Premium untuk QA dan beta sebelum pembelian dibuka, tanpa perlu menjalankan SQL. Wajib password admin; user perlu membuka ulang app untuk melihat perubahannya.' },
+      ],
+    },
     {
       version: '1.20.0',
       date: '2026-12-05',
