@@ -278,6 +278,25 @@ export const userDevices = pgTable('user_devices', {
   userSeenIdx: index('idx_user_devices_user_last_seen').on(t.userId, t.lastSeenAt),
 }))
 
+// Log permintaan ulasan Google Play (in-app review) dari app mobile. Lihat sql/026 untuk arti kolom.
+export const reviewPromptLog = pgTable('review_prompt_log', {
+  id:          uuid('id').primaryKey().defaultRandom(),
+  userId:      uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  deviceId:    text('device_id'),
+  platform:    text('platform'),
+  appVersion:  text('app_version'),
+  event:       text('event').notNull(), // 'requested' | 'completed' | 'error' | 'skipped'
+  attempt:     integer('attempt'),
+  durationMs:  integer('duration_ms'),
+  likelyShown: boolean('likely_shown'),
+  skipReason:  text('skip_reason'),
+  createdAt:   timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, t => ({
+  createdIdx:     index('idx_review_prompt_log_created').on(t.createdAt),
+  userCreatedIdx: index('idx_review_prompt_log_user_created').on(t.userId, t.createdAt),
+  eventCreatedIdx: index('idx_review_prompt_log_event_created').on(t.event, t.createdAt),
+}))
+
 // ── Notification Blasts ──────────────────────────────────────────────────────
 // A blast notification batch composed and sent from the admin backoffice,
 // over one of three channels: push notification, Telegram (Bot Gizku), or email (Resend).

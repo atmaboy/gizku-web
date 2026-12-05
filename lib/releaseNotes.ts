@@ -76,6 +76,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Cron job', description: 'send-scheduled-blasts, prune-old-usage & prune-notifications, dipicu lewat cron-job.org.' },
         { name: 'Vercel Analytics & Speed Insights', description: 'Page view dan web vitals otomatis. Merge ke main = deploy production.' },
         { name: 'CORS global', description: 'Middleware untuk semua /api/* agar bisa diakses aplikasi mobile.' },
+        { name: 'Log ulasan Google Play (in-app review)', description: 'POST /api/app-events menyimpan event requested/completed/error/skipped dari app mobile ke tabel review_prompt_log (sql/026) untuk dashboard Metabase. likely_shown hanya perkiraan dari durasi.' },
       ],
     },
   ],
@@ -126,6 +127,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Dokumen legal & Tentang Aplikasi', description: 'Syarat & Ketentuan, Kebijakan Privasi, dokumen custom dari backoffice.' },
         { name: 'Kirim laporan / masukan', description: 'Dari Pengaturan, masuk ke Laporan & Helpdesk backoffice.' },
         { name: 'Analytics', description: 'Google Analytics 4 (Measurement Protocol) dengan parameter platform android/ios.' },
+        { name: 'Ulasan Google Play (in-app review)', description: 'Setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi, app menawarkan kartu ulasan bawaan Google Play (Android production saja; min. 3 analisa, 2 hari, jeda 90 hari, maks. 3 percobaan). Eventnya dicatat ke backend untuk Metabase.' },
         { name: 'Ubah tanggal makan', description: 'Dalam 24 jam setelah scan: pindahkan catatan ke hari ini sampai 6 hari lalu dan ubah jam makan. Tidak bisa ke masa depan. Setelah 24 jam tombol tetap terlihat tetapi hanya menampilkan penjelasan. Butuh backend web ≥ 1.13.0.' },
         { name: 'Versi app & perangkat ke backoffice', description: 'App mengirim versi, platform, build, dan ID instalasi acak di setiap request plus heartbeat saat dibuka, sehingga backoffice menampilkan versi app, waktu terakhir terlihat, dan satu kartu per perangkat dengan presisi.' },
       ],
@@ -135,6 +137,14 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.22.0',
+      date: '2026-12-05',
+      note: 'Jalankan sql/026_review_prompt_log.sql sebelum deploy (staging dulu, lalu production) — pengecualian freeze migrasi SQL, disetujui pemilik produk. Tanpa migrasi, endpoint tetap membalas ok tetapi event tidak tersimpan. Setelah migrasi, jalankan "Sync database schema" di Metabase.',
+      changes: [
+        { type: 'feat', text: 'Endpoint baru POST /api/app-events (butuh login) menerima event Google Play in-app review dari app mobile — requested, completed (duration_ms + likely_shown, perkiraan karena Google tidak memberi tahu apakah kartu tampil), error, dan skipped (few_saved | too_soon | max_attempts | cooldown) — dan menyimpannya ke tabel baru review_prompt_log bersama user, ID perangkat, platform, dan versi app dari header X-App-*. Event tidak dikenal ditolak 400; body > 2 KB ditolak 413; kegagalan simpan tidak pernah menggagalkan request.' },
+      ],
+    },
     {
       version: '1.21.0',
       date: '2026-12-05',
@@ -424,8 +434,9 @@ export const RELEASES: Record<Platform, Release[]> = {
       version: '1.3.0',
       date: '2026-12-05',
       status: 'unreleased',
-      note: 'Butuh backend web ≥ 1.20.0 (tanpa migrasi baru; sql/025 dari 1.19.0 tetap wajib). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
+      note: 'Butuh backend web ≥ 1.20.0 (sql/025 dari 1.19.0 tetap wajib); pencatatan log ulasan Google Play butuh backend web ≥ 1.22.0 + sql/026 (tanpa itu app tetap berjalan, hanya event tidak tersimpan). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
       changes: [
+        { type: 'feat', text: 'Ulasan Google Play (in-app review): setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi atau diedit, app menawarkan kartu ulasan bawaan Google Play tanpa keluar dari app. Hanya Android build production; syarat minimal 3 analisa tersimpan, 2 hari sejak analisa pertama, jeda 90 hari, maksimal 3 percobaan, sekali per sesi. Kartu hanya bisa dilihat dari build yang dipasang lewat Google Play. Event requested/completed/error/skipped dicatat ke backend (butuh backend web ≥ 1.22.0 + sql/026) dan GA4. Menambah modul native expo-store-review, jadi butuh build native baru.' },
         { type: 'feat', text: 'Tab Progres di bottom nav (Riwayat · Kamera · Progres) dengan badge NEW sampai dibuka pertama kali. Tiga tab dengan pola yang sama: grafik di atas, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile).' },
         { type: 'feat', text: 'Harian: hari ini gratis; Premium melihat 6 hari terakhir (hari ini + 5 hari sebelumnya) dengan rata-rata 5 hari lalu dan hari sesuai target. Mingguan (Premium): total kalori 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember tahun berjalan plus kalender asupan.' },
         { type: 'feat', text: 'Rata-rata kalori terbakar kini satu baris di kartu progres harian (AKG Kemenkes 2019, dari gender dan tanggal lahir); kartu Per waktu makan diganti tombol ke Riwayat. Angka besar diringkas di grafik (14,4rb / 1,3jt), dan angka yang jauh di atas biasanya ditandai ⚠ dengan penjelasan di tooltip.' },
