@@ -118,7 +118,8 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Progres', description: 'Tab Progres di bottom nav (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge NEW sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.', unreleasedIn: '1.4.0' },
         { name: 'Target harian', description: 'Atur target kalori (gratis) dan makro protein/karbo/lemak (Premium); target mingguan dan bulanan mengikuti.', unreleasedIn: '1.4.0' },
         { name: 'Rata-rata kalori terbakar', description: 'Satu baris di kartu progres harian (acuan AKG Kemenkes 2019, dari gender dan umur) dengan tooltip perbandingan terhadap asupan hari yang dipilih. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.', unreleasedIn: '1.4.0' },
-        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Pembelian belum dibuka.', unreleasedIn: '1.4.0' },
+        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Setelah pembelian dibuka dari backoffice, sheet ini berubah jadi ajakan "Lihat paket".', unreleasedIn: '1.4.0' },
+        { name: 'Langganan Premium', description: 'Pilih paket 1 / 3 / 12 bulan (sekali bayar, tanpa perpanjangan otomatis), ringkasan pembayaran, pembayaran lewat webview milik penyedia pembayaran (app hanya membuka URL dan daftar host dari server), layar hasil (berhasil / menunggu + hitung mundur / gagal), Status Premium + riwayat pembayaran, badge Premium di Pengaturan dan Profil. Dibuka per platform dari backoffice Paket Premium; saat belum siap tampil "Pembayaran belum tersedia" tanpa pesanan. Butuh backend web ≥ 1.23.1.', unreleasedIn: '1.4.0' },
       ],
     },
     {
@@ -148,6 +149,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.23.1',
+      date: '2026-12-05',
+      changes: [
+        { type: 'fix', text: 'Klik "Ingatkan saya saat tersedia" dari halaman pembayaran Premium dan kartu Premium di Pengaturan/Profil kini tercatat di backoffice Goals & Tracker (sumber baru: Pembayaran belum tersedia, Kartu Pengaturan, Kartu Profil).' },
+      ],
+    },
     {
       version: '1.23.0',
       date: '2026-12-05',
@@ -465,13 +473,14 @@ export const RELEASES: Record<Platform, Release[]> = {
       version: '1.4.0',
       date: '2026-12-05',
       status: 'unreleased',
-      note: 'Butuh backend web ≥ 1.20.0 (sql/025 dari 1.19.0 tetap wajib). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
+      note: 'Butuh backend web ≥ 1.23.1 (jalankan sql/025 dan sql/027 sebelum deploy). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
       changes: [
         { type: 'feat', text: 'Tab Progres di bottom nav (Riwayat · Kamera · Progres) dengan badge NEW sampai dibuka pertama kali. Tiga tab dengan pola yang sama: grafik di atas, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile).' },
         { type: 'feat', text: 'Harian: hari ini gratis; Premium melihat 6 hari terakhir (hari ini + 5 hari sebelumnya) dengan rata-rata 5 hari lalu dan hari sesuai target. Mingguan (Premium): total kalori 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember tahun berjalan plus kalender asupan.' },
         { type: 'feat', text: 'Rata-rata kalori terbakar kini satu baris di kartu progres harian (AKG Kemenkes 2019, dari gender dan tanggal lahir); kartu Per waktu makan diganti tombol ke Riwayat. Angka besar diringkas di grafik (14,4rb / 1,3jt), dan angka yang jauh di atas biasanya ditandai ⚠ dengan penjelasan di tooltip.' },
         { type: 'feat', text: 'Atur target harian: kalori (stepper, pilihan cepat, acuan rata-rata terbakar) untuk semua user, dan target protein/karbo/lemak untuk Premium. Target mingguan dan bulanan mengikuti.' },
-        { type: 'feat', text: 'Info "Gizku Premium segera hadir" dengan pilihan "Ingatkan saya saat tersedia". Pembelian belum dibuka.' },
+        { type: 'feat', text: 'Info "Gizku Premium segera hadir" dengan pilihan "Ingatkan saya saat tersedia". Saat pembelian dibuka dari backoffice, info ini berubah jadi ajakan melihat paket.' },
+        { type: 'feat', text: 'Langganan Premium: pilih paket 1 / 3 / 12 bulan, ringkasan pembayaran, bayar lewat halaman penyedia pembayaran di dalam app, lalu lihat hasilnya (berhasil, menunggu dengan hitung mundur, atau gagal). Status Premium menampilkan sisa hari dan riwayat pembayaran; badge Premium muncul di Pengaturan dan Profil. Sekali bayar, tanpa perpanjangan otomatis. Dibuka per platform dari backoffice, jadi tanpa rilis app baru saat penyedia pembayaran tersambung.' },
         { type: 'improve', text: 'Pengaturan jadi halaman mandiri dengan tombol kembali (gear di header). Kartu limit disederhanakan: pemakaian hari ini, bar, sisa analisa, dan tombol Ajukan Penambahan dengan tombol ikon Riwayat Limit. Telegram, password, dan masukan digabung satu grup; Profil (email, gender, tanggal lahir) punya halaman sendiri dengan shimmer saat memuat.' },
       ],
     },

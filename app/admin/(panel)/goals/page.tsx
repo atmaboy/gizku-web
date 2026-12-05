@@ -42,6 +42,9 @@ const SOURCE_LABEL: Record<string, string> = {
   weekly: 'Tab Mingguan (terkunci)',
   monthly: 'Tab Bulanan (terkunci)',
   goal_macro: 'Target makro (terkunci)',
+  payment_unavailable: 'Pembayaran belum tersedia',
+  settings_card: 'Kartu Premium di Pengaturan',
+  profile_card: 'Kartu Premium di Profil',
 }
 
 export default function GoalsPage() {
