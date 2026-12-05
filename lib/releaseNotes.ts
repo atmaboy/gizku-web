@@ -29,7 +29,17 @@ export type Release = {
   changes: ReleaseChange[]
 }
 
-export type FeatureGroup = { group: string; items: { name: string; description: string }[] }
+export type FeatureItem = {
+  name: string
+  description: string
+  /**
+   * Versi rilis (yang berstatus 'unreleased' di RELEASES platform yang sama) tempat fitur ini baru akan tersedia.
+   * Hapus penanda ini saat rilisnya berubah jadi 'released' — `releaseNotes.test.ts` memeriksanya.
+   */
+  unreleasedIn?: string
+}
+
+export type FeatureGroup = { group: string; items: FeatureItem[] }
 
 export const PLATFORM_LABEL: Record<Platform, string> = { web: 'Web', mobile: 'Mobile App' }
 
@@ -86,7 +96,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
         { name: 'Ubah password, lupa password', description: 'Dari halaman Pengaturan.' },
-        { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.' },
+        { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.', unreleasedIn: '1.4.0' },
         { name: 'Foto aman saat sesi habis', description: 'Jika sesi login habis saat memotret/menganalisa, foto otomatis disimpan sebagai draft dan menunggu setelah login ulang.' },
         { name: 'Maintenance mode', description: 'Akses diblokir total saat backoffice mengaktifkan mode pemeliharaan.' },
       ],
@@ -104,10 +114,10 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Progres & Target',
       items: [
-        { name: 'Progres', description: 'Tab Progres di bottom nav (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge NEW sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.' },
-        { name: 'Target harian', description: 'Atur target kalori (gratis) dan makro protein/karbo/lemak (Premium); target mingguan dan bulanan mengikuti.' },
-        { name: 'Rata-rata kalori terbakar', description: 'Satu baris di kartu progres harian (acuan AKG Kemenkes 2019, dari gender dan umur) dengan tooltip perbandingan terhadap asupan hari yang dipilih. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.' },
-        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Pembelian belum dibuka.' },
+        { name: 'Progres', description: 'Tab Progres di bottom nav (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge NEW sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.', unreleasedIn: '1.4.0' },
+        { name: 'Target harian', description: 'Atur target kalori (gratis) dan makro protein/karbo/lemak (Premium); target mingguan dan bulanan mengikuti.', unreleasedIn: '1.4.0' },
+        { name: 'Rata-rata kalori terbakar', description: 'Satu baris di kartu progres harian (acuan AKG Kemenkes 2019, dari gender dan umur) dengan tooltip perbandingan terhadap asupan hari yang dipilih. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.', unreleasedIn: '1.4.0' },
+        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Pembelian belum dibuka.', unreleasedIn: '1.4.0' },
       ],
     },
     {
@@ -127,7 +137,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Dokumen legal & Tentang Aplikasi', description: 'Syarat & Ketentuan, Kebijakan Privasi, dokumen custom dari backoffice.' },
         { name: 'Kirim laporan / masukan', description: 'Dari Pengaturan, masuk ke Laporan & Helpdesk backoffice.' },
         { name: 'Analytics', description: 'Google Analytics 4 (Measurement Protocol) dengan parameter platform android/ios.' },
-        { name: 'Ulasan Google Play (in-app review)', description: 'Setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi, app menawarkan kartu ulasan bawaan Google Play (Android production saja; min. 3 analisa, 2 hari, jeda 90 hari, maks. 3 percobaan). Eventnya dicatat ke backend untuk Metabase.' },
+        { name: 'Ulasan Google Play (in-app review)', description: 'Setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi, app menawarkan kartu ulasan bawaan Google Play (Android production saja; min. 3 analisa, 2 hari, jeda 90 hari, maks. 3 percobaan). Eventnya dicatat ke backend untuk Metabase.', unreleasedIn: '1.3.0' },
         { name: 'Ubah tanggal makan', description: 'Dalam 24 jam setelah scan: pindahkan catatan ke hari ini sampai 6 hari lalu dan ubah jam makan. Tidak bisa ke masa depan. Setelah 24 jam tombol tetap terlihat tetapi hanya menampilkan penjelasan. Butuh backend web ≥ 1.13.0.' },
         { name: 'Versi app & perangkat ke backoffice', description: 'App mengirim versi, platform, build, dan ID instalasi acak di setiap request plus heartbeat saat dibuka, sehingga backoffice menampilkan versi app, waktu terakhir terlihat, dan satu kartu per perangkat dengan presisi.' },
       ],
@@ -137,6 +147,14 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.22.1',
+      date: '2026-12-05',
+      note: 'Tidak ada migrasi SQL. Tidak ada perubahan API untuk app mobile.',
+      changes: [
+        { type: 'improve', text: 'Backoffice › Rilis: fitur mobile yang sudah ada di main tetapi belum dirilis ke store (Progres, Target harian, Rata-rata kalori terbakar, Premium segera hadir, Profil, dan Ulasan Google Play) kini diberi badge "Belum rilis · vX.Y.Z" di Daftar fitur. Tes memastikan penanda dihapus begitu rilisnya berstatus released.' },
+      ],
+    },
     {
       version: '1.22.0',
       date: '2026-12-05',

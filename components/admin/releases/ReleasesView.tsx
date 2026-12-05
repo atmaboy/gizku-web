@@ -66,7 +66,10 @@ export default function ReleasesView({ data, deployedSha }: { data: Record<Platf
               <ul className="list-none m-0 p-0 divide-y divide-border">
                 {g.items.map(it => (
                   <li key={it.name} className="py-2">
-                    <div className="text-base font-semibold text-primary">{it.name}</div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-base font-semibold text-primary">{it.name}</span>
+                      {it.unreleasedIn && <Badge variant="honeysoft" size="sm" title="Sudah di main, belum dirilis ke store">Belum rilis · v{it.unreleasedIn}</Badge>}
+                    </div>
                     <div className="text-sm text-secondary mt-0.5">{it.description}</div>
                   </li>
                 ))}
