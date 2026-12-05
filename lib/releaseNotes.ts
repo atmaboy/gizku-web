@@ -431,18 +431,26 @@ export const RELEASES: Record<Platform, Release[]> = {
   ],
   mobile: [
     {
-      version: '1.3.0',
+      version: '1.4.0',
       date: '2026-12-05',
       status: 'unreleased',
-      note: 'Butuh backend web ≥ 1.20.0 (sql/025 dari 1.19.0 tetap wajib); pencatatan log ulasan Google Play butuh backend web ≥ 1.22.0 + sql/026 (tanpa itu app tetap berjalan, hanya event tidak tersimpan). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
+      note: 'Butuh backend web ≥ 1.20.0 (sql/025 dari 1.19.0 tetap wajib). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
       changes: [
-        { type: 'feat', text: 'Ulasan Google Play (in-app review): setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi atau diedit, app menawarkan kartu ulasan bawaan Google Play tanpa keluar dari app. Hanya Android build production; syarat minimal 3 analisa tersimpan, 2 hari sejak analisa pertama, jeda 90 hari, maksimal 3 percobaan, sekali per sesi. Kartu hanya bisa dilihat dari build yang dipasang lewat Google Play. Event requested/completed/error/skipped dicatat ke backend (butuh backend web ≥ 1.22.0 + sql/026) dan GA4. Menambah modul native expo-store-review, jadi butuh build native baru.' },
         { type: 'feat', text: 'Tab Progres di bottom nav (Riwayat · Kamera · Progres) dengan badge NEW sampai dibuka pertama kali. Tiga tab dengan pola yang sama: grafik di atas, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile).' },
         { type: 'feat', text: 'Harian: hari ini gratis; Premium melihat 6 hari terakhir (hari ini + 5 hari sebelumnya) dengan rata-rata 5 hari lalu dan hari sesuai target. Mingguan (Premium): total kalori 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember tahun berjalan plus kalender asupan.' },
         { type: 'feat', text: 'Rata-rata kalori terbakar kini satu baris di kartu progres harian (AKG Kemenkes 2019, dari gender dan tanggal lahir); kartu Per waktu makan diganti tombol ke Riwayat. Angka besar diringkas di grafik (14,4rb / 1,3jt), dan angka yang jauh di atas biasanya ditandai ⚠ dengan penjelasan di tooltip.' },
         { type: 'feat', text: 'Atur target harian: kalori (stepper, pilihan cepat, acuan rata-rata terbakar) untuk semua user, dan target protein/karbo/lemak untuk Premium. Target mingguan dan bulanan mengikuti.' },
         { type: 'feat', text: 'Info "Gizku Premium segera hadir" dengan pilihan "Ingatkan saya saat tersedia". Pembelian belum dibuka.' },
         { type: 'improve', text: 'Pengaturan jadi halaman mandiri dengan tombol kembali (gear di header). Kartu limit disederhanakan: pemakaian hari ini, bar, sisa analisa, dan tombol Ajukan Penambahan dengan tombol ikon Riwayat Limit. Telegram, password, dan masukan digabung satu grup; Profil (email, gender, tanggal lahir) punya halaman sendiri dengan shimmer saat memuat.' },
+      ],
+    },
+    {
+      version: '1.3.0',
+      date: '2026-12-05',
+      status: 'unreleased',
+      note: 'Butuh backend web ≥ 1.22.0 + sql/026 untuk pencatatan log ulasan Google Play (tanpa itu app tetap berjalan, hanya event tidak tersimpan). Tidak ada perubahan API lain. Rilis ini sengaja hanya berisi in-app review; Progres menyusul di 1.4.0.',
+      changes: [
+        { type: 'feat', text: 'Ulasan Google Play (in-app review): setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi atau diedit, app menawarkan kartu ulasan bawaan Google Play tanpa keluar dari app. Hanya Android build production; syarat minimal 3 analisa tersimpan, 2 hari sejak analisa pertama, jeda 90 hari, maksimal 3 percobaan, sekali per sesi. Kartu hanya bisa dilihat dari build yang dipasang lewat Google Play. Event requested/completed/error/skipped dicatat ke backend (butuh backend web ≥ 1.22.0 + sql/026) dan GA4. Menambah modul native expo-store-review, jadi butuh build native baru.' },
       ],
     },
     {
