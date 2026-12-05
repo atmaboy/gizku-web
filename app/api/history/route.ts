@@ -1,3 +1,5 @@
+import { applyPremiumFloor } from '@/lib/premiumQuota'
+import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { meals, dailyUsage } from '@/drizzle/schema'
@@ -85,11 +87,11 @@ export async function GET(req: NextRequest) {
 
     const { users } = await import('@/drizzle/schema')
     const { eq: eqOp } = await import('drizzle-orm')
-    const [userData] = await db.select({ dailyLimit: users.dailyLimit }).from(users)
+    const [userData] = await db.select({ dailyLimit: users.dailyLimit, premiumUntil: users.premiumUntil }).from(users)
       .where(eqOp(users.id, user.userId)).limit(1)
 
     const globalLimit = await getGlobalLimit()
-    const floor       = userData?.dailyLimit ?? globalLimit
+    const floor       = applyPremiumFloor(userData?.dailyLimit ?? globalLimit, userData?.premiumUntil, (await getGoalsConfig()).premiumSale.premiumDailyQuota)
     const userLimit   = await computeEffectiveLimit(user.userId, floor)
 
     return ok({

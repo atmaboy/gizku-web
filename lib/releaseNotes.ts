@@ -65,6 +65,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       group: 'Backoffice',
       items: [
         { name: 'Dashboard admin', description: 'Statistik ringkasan, status sistem, recent users, badge laporan open & request limit.' },
+        { name: 'Paket Premium & pembayaran', description: 'Menu Pengguna → Paket Premium: status pembelian (Segera hadir / Tester saja / Dibuka), platform, daftar paket + harga (1 / 3 / 12 bulan, sekali bayar), dan pengaturan pembayaran (switch halaman pembayaran, kesiapan, URL, biaya, batas waktu, kuota analisa Premium). Pesanan dikendalikan server dengan pengaman sebelum pesanan dibuat; Premium hanya aktif dari webhook Payment Gateway yang terverifikasi. Setiap simpan wajib password admin.' },
         { name: 'Goals & Tracker', description: 'Menu Pengguna → Goals & Tracker: aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target harian default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" (Export CSV). Setiap simpan wajib password admin.' },
         { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, satu kartu per perangkat (versi app, status push, terakhir terlihat), gender & tanggal lahir (disamarkan, ikon mata untuk membuka), serta kartu Progres & Premium (target harian, status Premium, minat Premium), dengan tombol Beri/Cabut Premium manual (wajib password admin).' },
         { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari. Analisa dari screenshot, foto layar, atau gambar cetak diberi tanda kuning beserta alasannya.' },
@@ -147,6 +148,18 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.23.0',
+      date: '2026-12-05',
+      note: 'Jalankan sql/027_premium_orders.sql sebelum deploy (staging dulu, lalu production). Freeze migrasi SQL: butuh persetujuan pemilik produk dan harus dijalankan di kedua database. Default aman: pembelian "Segera hadir" dan pembayaran nonaktif, jadi user tidak melihat perubahan sampai admin membukanya di Paket Premium. Staging: isi PAYMENT_SANDBOX=1 untuk uji end-to-end dengan halaman pembayaran placeholder; production jangan. App mobile ≥ 1.4.0 diperlukan untuk alur beli.',
+      changes: [
+        { type: 'feat', text: 'Alur beli Premium siap dari sisi server: paket sekali bayar 1 / 3 / 12 bulan (masa aktif bulan kalender, perpanjangan menyambung dari tanggal berakhir), pesanan dengan harga yang di-snapshot server, status menunggu / berhasil / gagal / kedaluwarsa / dibatalkan, dan riwayat pembayaran. App tidak pernah mengaktifkan Premium sendiri; hanya konfirmasi pembayaran yang diverifikasi server (webhook bertanda tangan, nominal harus cocok, idempoten).' },
+        { type: 'feat', text: 'Menu baru Paket Premium di backoffice (grup Pengguna): status pembelian Segera hadir / Tester saja (daftar email) / Dibuka, platform Android dan iOS terpisah, daftar paket + harga, dan kartu Pembayaran dengan switch Halaman pembayaran aktif, kotak Siap / Belum siap, biaya layanan, batas waktu bayar, URL halaman pembayaran dan URL kembali. Menghubungkan Payment Gateway nanti cukup lewat backend dan backoffice tanpa rilis app baru.' },
+        { type: 'feat', text: 'Pengaman: pesanan hanya dibuat kalau status pembelian, platform, switch pembayaran, dan provider/URL valid. Kalau belum siap, app menampilkan "Pembayaran belum tersedia" dan tidak ada pesanan atau tagihan yang dibuat.' },
+        { type: 'improve', text: 'Kuota analisa Premium (default 10 per hari, bisa diubah di Paket Premium) berlaku di app, web, dan bot Telegram: saat Premium aktif limit harian naik ke kuota itu, tanpa pernah menurunkan limit khusus yang lebih tinggi. Respons config app membawa canBuy dan harga mulai per bulan.' },
+        { type: 'chore', text: 'Halaman pembayaran placeholder /pay/checkout/[orderId] dan /pay/return, endpoint simulasi sandbox (hanya staging), webhook /api/payments/webhook/[provider] (dikecualikan dari maintenance), dan cron kedaluwarsa pesanan.' },
+      ],
+    },
     {
       version: '1.22.1',
       date: '2026-12-05',

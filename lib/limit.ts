@@ -1,3 +1,5 @@
+import { applyPremiumFloor } from '@/lib/premiumQuota'
+import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { db } from '@/lib/db'
 import { limitTiers, limitRequests, users } from '@/drizzle/schema'
 import { getCfg, setCfg, getGlobalLimit } from '@/lib/admin'
@@ -50,12 +52,13 @@ export async function setLimitConfig(opts: {
  * mechanism: their per-user override (users.dailyLimit) if set, else the
  * global default (admin_config.default_daily_limit via getGlobalLimit()).
  * The tier system only ever adds on top of this — it never replaces it.
+ * Premium aktif menaikkan lantai ini ke kuota Premium (lib/premiumQuota.ts), tidak pernah menurunkannya.
  */
 export async function getUserFloor(userId: string): Promise<number> {
-  const [u] = await db.select({ dailyLimit: users.dailyLimit }).from(users)
+  const [u] = await db.select({ dailyLimit: users.dailyLimit, premiumUntil: users.premiumUntil }).from(users)
     .where(eq(users.id, userId)).limit(1)
   const globalLimit = await getGlobalLimit()
-  return u?.dailyLimit ?? globalLimit
+  return applyPremiumFloor(u?.dailyLimit ?? globalLimit, u?.premiumUntil, (await getGoalsConfig()).premiumSale.premiumDailyQuota)
 }
 
 export async function listTiers() {

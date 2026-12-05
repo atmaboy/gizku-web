@@ -215,20 +215,21 @@ export default function GoalsPage() {
             </div>
           </Card>
 
-          {/* 4. Pembelian Premium */}
+          {/* 4. Pembelian Premium: ringkasan + tautan. Status, paket, dan pembayaran diatur di /admin/premium. */}
           <Card outline="brand" icon={Sparkles} title="Pembelian Premium"
-            subtitle='Rencana: dibundel dengan Request Limit. Selama "Segera hadir", tombol Aktifkan di app membuka info + "Ingatkan saya".'
-            footer={footer(() => save({ premiumSale: cfg.premiumSale }, 'Simpan teks Premium?'))}>
+            subtitle='Teks sheet Premium "Segera hadir". Status pembelian, paket, dan pembayaran diatur di menu Pengguna › Paket Premium.'
+            footer={footer(() => save({ premiumSale: { copy: cfg.premiumSale.copy } as GoalsConfig['premiumSale'] }, 'Simpan teks Premium?'))}>
             <div className="flex flex-col gap-4">
-              <div role="radiogroup" aria-label="Mode pembelian" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div role="radio" aria-checked className="rounded-md border-2 border-brand bg-green-50 px-3 py-2.5">
-                  <p className="text-base font-semibold text-primary">Segera hadir</p>
-                  <p className="text-sm text-secondary">CTA tampil, pembelian belum dibuka</p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-3 py-2.5">
+                <div>
+                  <p className="text-base font-semibold text-primary">Status pembelian</p>
+                  <p className="text-sm text-secondary">
+                    <Badge variant={saved.premiumSale.mode === 'open' ? 'soft' : saved.premiumSale.mode === 'tester' ? 'honeysoft' : 'light'}>
+                      {{ soon: 'Segera hadir', tester: 'Tester saja', open: 'Dibuka' }[saved.premiumSale.mode]}
+                    </Badge>
+                  </p>
                 </div>
-                <div role="radio" aria-checked={false} aria-disabled className="rounded-md border border-border px-3 py-2.5 opacity-60 cursor-not-allowed">
-                  <p className="text-base font-semibold text-primary">Aktif, dibundel dengan Limit</p>
-                  <p className="text-sm text-secondary">Butuh paket di menu Request Limit</p>
-                </div>
+                <Button variant="outline" size="sm" href="/admin/premium">Diatur di Paket Premium</Button>
               </div>
               <FormField label="Bahasa konten">
                 <SegmentedControl size="sm" mobileGrid={false} value={lang} onChange={setLang}

@@ -1,3 +1,5 @@
+import { applyPremiumFloor } from '@/lib/premiumQuota'
+import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { NextRequest } from 'next/server'
 import { createHash } from 'crypto'
 import { db } from '@/lib/db'
@@ -99,11 +101,11 @@ export async function POST(req: NextRequest) {
 
   const { users } = await import('@/drizzle/schema')
   const { eq: eqOp } = await import('drizzle-orm')
-  const [user] = await db.select({ dailyLimit: users.dailyLimit }).from(users)
+  const [user] = await db.select({ dailyLimit: users.dailyLimit, premiumUntil: users.premiumUntil }).from(users)
     .where(eqOp(users.id, payload.userId)).limit(1)
 
   const globalLimit = await getGlobalLimit()
-  const floor       = user?.dailyLimit ?? globalLimit
+  const floor       = applyPremiumFloor(user?.dailyLimit ?? globalLimit, user?.premiumUntil, (await getGoalsConfig()).premiumSale.premiumDailyQuota)
   // Effective limit = max(existing floor, active "Request Kenaikan Limit
   // Analisa" tier total/day) — only ever adds on top, never reduces it.
   const userLimit   = await computeEffectiveLimit(payload.userId, floor)

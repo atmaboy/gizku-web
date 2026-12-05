@@ -14,6 +14,7 @@ import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { FEATURE_KEYS, featureAccess, type FeatureKey } from '@/lib/goalsConfig'
 import { isPremiumNow, resolveGoal } from '@/lib/goals.server'
 import { burnFor, isValidISODate } from '@/lib/akg'
+import { canBuy, fromPriceIdr } from '@/lib/premiumSale'
 import {
   bucketByWibDay, buildDailyWindow, buildMonthly, buildWeeks4, buildWeekly, buildYearMonths, clampEnd, monthlyFetchRange, weeks4Range, weekStart,
 } from '@/lib/statsCalc'
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
   const cfg = await getGoalsConfig()
 
   const [u] = await db.select({
-    premiumUntil: users.premiumUntil, gender: users.gender, birthDate: users.birthDate,
+    premiumUntil: users.premiumUntil, gender: users.gender, birthDate: users.birthDate, email: users.email,
   }).from(users).where(eq(users.id, user.userId)).limit(1)
   if (!u) return err('User tidak ditemukan', 404)
   const isPremium = isPremiumNow(u.premiumUntil)
@@ -62,7 +63,13 @@ export async function GET(req: NextRequest) {
       features,
       target: cfg.target,
       macroDefault: cfg.macroDefault,
-      premiumSale: { mode: cfg.premiumSale.mode, copy: cfg.premiumSale.copy[lang] },
+      // `canBuy` sudah dihitung server per user + platform; app hanya memakai ini (nilai `mode` tak dikenal = 'soon').
+      premiumSale: {
+        mode: cfg.premiumSale.mode,
+        canBuy: canBuy(cfg.premiumSale, { email: u.email, platform: req.headers.get('x-app-platform') ?? req.nextUrl.searchParams.get('platform') }),
+        copy: cfg.premiumSale.copy[lang],
+        fromPriceIdr: fromPriceIdr(cfg.premiumSale),
+      },
       recCountPerTab: cfg.recCountPerTab,
     })
   }
