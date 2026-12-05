@@ -35,6 +35,17 @@ describe.each(platforms)('release notes (%s)', platform => {
   it('has a feature list', () => {
     expect(FEATURES[platform].length).toBeGreaterThan(0)
   })
+
+  it("only marks a feature unreleasedIn a version that is still 'unreleased' (drop the mark once released)", () => {
+    for (const g of FEATURES[platform]) {
+      for (const it of g.items) {
+        if (!it.unreleasedIn) continue
+        const r = releases.find(x => x.version === it.unreleasedIn)
+        expect(r, `${it.name}: no release ${it.unreleasedIn}`).toBeDefined()
+        expect(r?.status, `${it.name}: release ${it.unreleasedIn} is no longer unreleased`).toBe('unreleased')
+      }
+    }
+  })
 })
 
 describe('web version', () => {
