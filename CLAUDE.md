@@ -2,7 +2,7 @@
 
 ## Release notes wajib di setiap merge ke `main` / deploy production
 
-Merge ke `main` = deploy production (Vercel dan Coolify otomatis; setelah cutover hanya Coolify). Setiap merge ke `main` WAJIB, dalam
+Merge ke `main` = deploy production (Coolify otomatis). Setiap merge ke `main` WAJIB, dalam
 perubahan yang sama (PR / commit yang sama):
 
 1. **Tambah entry baru** di `RELEASES.web` pada `lib/releaseNotes.ts` (terbaru di paling atas):
@@ -33,3 +33,21 @@ tampil di backoffice `/admin/releases`. Aturan lengkap sisi mobile ada di `CLAUD
 
 Perubahan yang tidak perlu entry: typo di komentar, refactor tanpa efek perilaku, perubahan
 dokumentasi/test saja. Kalau ragu, tambahkan entry `chore`.
+
+## Environment lokal dan database staging
+
+Staging jalan di Coolify (server staging, branch `develop`, https://staging.gizku.com), bukan
+Vercel lagi. Jangan pakai `vercel env pull`. Untuk mengisi `.env.local` dan akses database staging:
+
+1. Sekali per laptop: tambah host `gizku-staging-db` di `~/.ssh/config` (user `dbtunnel`, key
+   khusus tunnel, `LocalForward 15433 127.0.0.1:15432`). User itu tidak punya shell dan hanya
+   boleh membuka tunnel ke database staging.
+2. `scripts/db-tunnel.sh` membuka tunnel ke database staging di `127.0.0.1:15433`
+   (`scripts/db-tunnel.sh stop` untuk menutup).
+3. `COOLIFY_URL=https://coolify.atmaji.id COOLIFY_TOKEN=<token> scripts/env-pull.sh staging`
+   menulis `.env.local` dari env app staging di Coolify. `DATABASE_URL` otomatis diarahkan ke
+   tunnel. `.env.local` lama disimpan sebagai `.env.backup.local`. Token Coolify (izin read +
+   read:sensitive) disimpan di shell atau password manager, jangan di repo.
+
+Database production tidak diakses dari laptop. `env-pull.sh production` sengaja tidak menulis
+`DATABASE_URL`.

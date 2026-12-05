@@ -38,6 +38,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Pengguna',
       items: [
+        { name: 'Progres & target harian (API)', description: 'API progres harian (6 hari), mingguan (4 minggu Senin–Minggu), dan bulanan (12 bulan tahun berjalan) dengan batas hari WIB dan meal terhapus diabaikan, target kalori & makro per user, rata-rata kalori terbakar dari gender + umur (AKG Kemenkes 2019), dan profil gender/tanggal lahir. Hari sebelumnya, mingguan, bulanan, dan target makro bisa dikunci untuk Premium; user gratis mendapat 403 premium_required.' },
         { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil. AI juga mencatat sumber gambar (foto langsung, screenshot, foto dari layar, atau gambar cetak) untuk pemantauan admin; belum ada yang diblokir.' },
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
@@ -54,7 +55,8 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       group: 'Backoffice',
       items: [
         { name: 'Dashboard admin', description: 'Statistik ringkasan, status sistem, recent users, badge laporan open & request limit.' },
-        { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, dan satu kartu per perangkat (versi app, status push, terakhir terlihat).' },
+        { name: 'Goals & Tracker', description: 'Menu Pengguna → Goals & Tracker: aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target harian default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" (Export CSV). Setiap simpan wajib password admin.' },
+        { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, satu kartu per perangkat (versi app, status push, terakhir terlihat), gender & tanggal lahir (disamarkan, ikon mata untuk membuka), serta kartu Progres & Premium (target harian, status Premium, minat Premium), dengan tombol Beri/Cabut Premium manual (wajib password admin).' },
         { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari. Analisa dari screenshot, foto layar, atau gambar cetak diberi tanda kuning beserta alasannya.' },
         { name: 'Landing Builder', description: 'Atur 9 section landing + pengaturan global tanpa deploy; drag urutan, pratinjau desktop/mobile, alur Draf → Terbitkan, riwayat terbitan.' },
         { name: 'Dokumen legal', description: 'Rich text editor dwibahasa untuk Syarat & Ketentuan, Kebijakan Privasi, dan tipe custom.' },
@@ -74,6 +76,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Cron job', description: 'send-scheduled-blasts, prune-old-usage & prune-notifications, dipicu lewat cron-job.org.' },
         { name: 'Vercel Analytics & Speed Insights', description: 'Page view dan web vitals otomatis. Merge ke main = deploy production.' },
         { name: 'CORS global', description: 'Middleware untuk semua /api/* agar bisa diakses aplikasi mobile.' },
+        { name: 'Log ulasan Google Play (in-app review)', description: 'POST /api/app-events menyimpan event requested/completed/error/skipped dari app mobile ke tabel review_prompt_log (sql/026) untuk dashboard Metabase. likely_shown hanya perkiraan dari durasi.' },
       ],
     },
   ],
@@ -82,7 +85,8 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       group: 'Akun & Keamanan',
       items: [
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
-        { name: 'Ubah password & email, lupa password', description: 'Dari halaman Pengaturan.' },
+        { name: 'Ubah password, lupa password', description: 'Dari halaman Pengaturan.' },
+        { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.' },
         { name: 'Foto aman saat sesi habis', description: 'Jika sesi login habis saat memotret/menganalisa, foto otomatis disimpan sebagai draft dan menunggu setelah login ulang.' },
         { name: 'Maintenance mode', description: 'Akses diblokir total saat backoffice mengaktifkan mode pemeliharaan.' },
       ],
@@ -98,9 +102,19 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       ],
     },
     {
+      group: 'Progres & Target',
+      items: [
+        { name: 'Progres', description: 'Tab Progres di bottom nav (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge NEW sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.' },
+        { name: 'Target harian', description: 'Atur target kalori (gratis) dan makro protein/karbo/lemak (Premium); target mingguan dan bulanan mengikuti.' },
+        { name: 'Rata-rata kalori terbakar', description: 'Satu baris di kartu progres harian (acuan AKG Kemenkes 2019, dari gender dan umur) dengan tooltip perbandingan terhadap asupan hari yang dipilih. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.' },
+        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Pembelian belum dibuka.' },
+      ],
+    },
+    {
       group: 'Limit & Integrasi',
       items: [
         { name: 'Request Kenaikan Limit Analisa', description: 'Pilih paket, kode unik, upload bukti transfer; lihat status & ledger penggunaan.' },
+        { name: 'Kartu limit di Pengaturan', description: 'Ringkas: pemakaian hari ini (mis. 1/3), bar, sisa analisa dan paket aktif, tombol Ajukan Penambahan, dan tombol ikon Riwayat Limit di sampingnya.' },
         { name: 'Koneksi Telegram', description: 'Generate kode OTP, link/unlink; foto yang dikirim ke bot tercatat ke riwayat.' },
         { name: 'Push notification', description: 'Terima blast dari admin; registrasi token otomatis, tracking klik/dibaca.' },
         { name: 'Halaman Notifikasi (inbox)', description: 'Ikon lonceng di header dengan badge belum dibaca. Inbox dari server (sinkron antar perangkat): grup tanggal, filter belum dibaca, swipe tandai dibaca/belum dibaca, Baca semua + Urungkan, banner bila push dimatikan. Tautan web dibuka di webview dalam app (dibatasi whitelist domain). Notifikasi >3 bulan dihapus otomatis.' },
@@ -113,6 +127,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Dokumen legal & Tentang Aplikasi', description: 'Syarat & Ketentuan, Kebijakan Privasi, dokumen custom dari backoffice.' },
         { name: 'Kirim laporan / masukan', description: 'Dari Pengaturan, masuk ke Laporan & Helpdesk backoffice.' },
         { name: 'Analytics', description: 'Google Analytics 4 (Measurement Protocol) dengan parameter platform android/ios.' },
+        { name: 'Ulasan Google Play (in-app review)', description: 'Setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi, app menawarkan kartu ulasan bawaan Google Play (Android production saja; min. 3 analisa, 2 hari, jeda 90 hari, maks. 3 percobaan). Eventnya dicatat ke backend untuk Metabase.' },
         { name: 'Ubah tanggal makan', description: 'Dalam 24 jam setelah scan: pindahkan catatan ke hari ini sampai 6 hari lalu dan ubah jam makan. Tidak bisa ke masa depan. Setelah 24 jam tombol tetap terlihat tetapi hanya menampilkan penjelasan. Butuh backend web ≥ 1.13.0.' },
         { name: 'Versi app & perangkat ke backoffice', description: 'App mengirim versi, platform, build, dan ID instalasi acak di setiap request plus heartbeat saat dibuka, sehingga backoffice menampilkan versi app, waktu terakhir terlihat, dan satu kartu per perangkat dengan presisi.' },
       ],
@@ -122,6 +137,52 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.22.0',
+      date: '2026-12-05',
+      note: 'Jalankan sql/026_review_prompt_log.sql sebelum deploy (staging dulu, lalu production) — pengecualian freeze migrasi SQL, disetujui pemilik produk. Tanpa migrasi, endpoint tetap membalas ok tetapi event tidak tersimpan. Setelah migrasi, jalankan "Sync database schema" di Metabase.',
+      changes: [
+        { type: 'feat', text: 'Endpoint baru POST /api/app-events (butuh login) menerima event Google Play in-app review dari app mobile — requested, completed (duration_ms + likely_shown, perkiraan karena Google tidak memberi tahu apakah kartu tampil), error, dan skipped (few_saved | too_soon | max_attempts | cooldown) — dan menyimpannya ke tabel baru review_prompt_log bersama user, ID perangkat, platform, dan versi app dari header X-App-*. Event tidak dikenal ditolak 400; body > 2 KB ditolak 413; kegagalan simpan tidak pernah menggagalkan request.' },
+      ],
+    },
+    {
+      version: '1.21.0',
+      date: '2026-12-05',
+      note: 'Tidak ada migrasi SQL. Tidak ada perubahan API untuk app mobile.',
+      changes: [
+        { type: 'feat', text: 'Detail User di backoffice kini punya tombol Beri Premium (7 / 30 / 90 / 365 hari) dan Cabut Premium untuk QA dan beta sebelum pembelian dibuka, tanpa perlu menjalankan SQL. Wajib password admin; user perlu membuka ulang app untuk melihat perubahannya.' },
+      ],
+    },
+    {
+      version: '1.20.0',
+      date: '2026-12-05',
+      note: 'Tidak ada migrasi SQL. Semua field API baru bersifat tambahan, app mobile 1.3.0 lama tetap berjalan (kecuali: user gratis yang meminta Progres Harian untuk hari selain hari ini kini mendapat 403 premium_required). Tampilan baru Progres butuh app mobile ≥ 1.3.0 (build terbaru, masih unreleased).',
+      changes: [
+        { type: 'feat', text: 'Progres Harian kini punya jendela 6 hari (hari ini + 5 hari sebelumnya) dengan rata-rata 5 hari lalu dan jumlah hari sesuai target. User gratis hanya menerima data hari ini; angka hari lain tidak dikirim.' },
+        { type: 'feat', text: 'Progres Mingguan kini 4 minggu terakhir (Senin–Minggu) dengan ringkasan minggu sesuai target, dan Progres Bulanan kini 12 bulan Januari–Desember tahun berjalan dengan pencapaian % dari target tiap bulan. Bulan berjalan dibandingkan dengan target s/d hari ini.' },
+        { type: 'feat', text: 'Backoffice Goals & Tracker: baris akses baru "Harian 5 hari sebelumnya" (Gratis/Premium, tampil/sembunyi) dan klik CTA dari grafik harian tercatat sebagai sumber terpisah di Waitlist Premium. Config lama tetap terbaca (default: Premium).' },
+      ],
+    },
+    {
+      version: '1.19.1',
+      date: '2026-12-04',
+      note: 'Tidak ada migrasi SQL. Mobile tidak perlu update (field baru hanya tambahan di hasil analisa). Shadow mode: belum ada foto yang diblokir; sudah diuji di staging. Perubahan yang sama sudah lebih dulu dirilis ke production sebagai hotfix 1.18.2.',
+      changes: [
+        { type: 'improve', text: 'Analisa foto (app, web, dan bot Telegram) kini mencatat sumber gambar: foto langsung, screenshot (mis. Instagram atau aplikasi pesan antar), foto dari layar, atau foto gambar cetak. Hasil analisa, kuota, dan tampilan user tidak berubah; datanya dipakai untuk memutuskan aturan blokir berikutnya.' },
+        { type: 'improve', text: 'Backoffice → Riwayat analisa user menandai analisa yang bukan dari foto langsung (screenshot, foto layar, gambar cetak) dengan banner kuning beserta alasan dari AI.' },
+      ],
+    },
+    {
+      version: '1.19.0',
+      date: '2026-12-04',
+      note: 'Jalankan sql/025 sebelum deploy (staging dulu, lalu production). Dibutuhkan app mobile ≥ 1.3.0 untuk fitur Progres; app lama tetap berjalan (semua field baru bersifat tambahan). Untuk QA Premium sebelum pembelian dibuka, isi manual: UPDATE users SET premium_until = now() + interval \'30 days\' WHERE username = \'...\'.',
+      changes: [
+        { type: 'feat', text: 'API Progres & target harian untuk app: ringkasan harian, mingguan (Senin–Minggu), dan bulanan (kalender + 7 minggu) dengan batas hari WIB dan meal terhapus diabaikan. Mingguan, bulanan, dan target makro bisa dikunci Premium (403 premium_required untuk user gratis).' },
+        { type: 'feat', text: 'Profil user kini menyimpan gender dan tanggal lahir; rata-rata kalori terbakar dihitung server dari tabel AKG Kemenkes 2019. Target kalori & makro disimpan per user, dengan batas dan makro default yang diatur dari backoffice.' },
+        { type: 'feat', text: 'Menu baru Goals & Tracker di backoffice (grup Pengguna): aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" dengan Export CSV. Setiap simpan wajib password admin.' },
+        { type: 'feat', text: 'Detail User menampilkan Gender dan Tanggal lahir (disamarkan, ikon mata untuk membuka) dan kartu baru "Progres & Premium" (status Premium, minat Premium, target harian, makro).' },
+      ],
+    },
     {
       version: '1.18.2',
       date: '2026-12-04',
@@ -369,6 +430,21 @@ export const RELEASES: Record<Platform, Release[]> = {
     },
   ],
   mobile: [
+    {
+      version: '1.3.0',
+      date: '2026-12-05',
+      status: 'unreleased',
+      note: 'Butuh backend web ≥ 1.20.0 (sql/025 dari 1.19.0 tetap wajib); pencatatan log ulasan Google Play butuh backend web ≥ 1.22.0 + sql/026 (tanpa itu app tetap berjalan, hanya event tidak tersimpan). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
+      changes: [
+        { type: 'feat', text: 'Ulasan Google Play (in-app review): setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi atau diedit, app menawarkan kartu ulasan bawaan Google Play tanpa keluar dari app. Hanya Android build production; syarat minimal 3 analisa tersimpan, 2 hari sejak analisa pertama, jeda 90 hari, maksimal 3 percobaan, sekali per sesi. Kartu hanya bisa dilihat dari build yang dipasang lewat Google Play. Event requested/completed/error/skipped dicatat ke backend (butuh backend web ≥ 1.22.0 + sql/026) dan GA4. Menambah modul native expo-store-review, jadi butuh build native baru.' },
+        { type: 'feat', text: 'Tab Progres di bottom nav (Riwayat · Kamera · Progres) dengan badge NEW sampai dibuka pertama kali. Tiga tab dengan pola yang sama: grafik di atas, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile).' },
+        { type: 'feat', text: 'Harian: hari ini gratis; Premium melihat 6 hari terakhir (hari ini + 5 hari sebelumnya) dengan rata-rata 5 hari lalu dan hari sesuai target. Mingguan (Premium): total kalori 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember tahun berjalan plus kalender asupan.' },
+        { type: 'feat', text: 'Rata-rata kalori terbakar kini satu baris di kartu progres harian (AKG Kemenkes 2019, dari gender dan tanggal lahir); kartu Per waktu makan diganti tombol ke Riwayat. Angka besar diringkas di grafik (14,4rb / 1,3jt), dan angka yang jauh di atas biasanya ditandai ⚠ dengan penjelasan di tooltip.' },
+        { type: 'feat', text: 'Atur target harian: kalori (stepper, pilihan cepat, acuan rata-rata terbakar) untuk semua user, dan target protein/karbo/lemak untuk Premium. Target mingguan dan bulanan mengikuti.' },
+        { type: 'feat', text: 'Info "Gizku Premium segera hadir" dengan pilihan "Ingatkan saya saat tersedia". Pembelian belum dibuka.' },
+        { type: 'improve', text: 'Pengaturan jadi halaman mandiri dengan tombol kembali (gear di header). Kartu limit disederhanakan: pemakaian hari ini, bar, sisa analisa, dan tombol Ajukan Penambahan dengan tombol ikon Riwayat Limit. Telegram, password, dan masukan digabung satu grup; Profil (email, gender, tanggal lahir) punya halaman sendiri dengan shimmer saat memuat.' },
+      ],
+    },
     {
       version: '1.2.1',
       date: '2026-11-22',
