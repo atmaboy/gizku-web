@@ -49,5 +49,48 @@ Vercel lagi. Jangan pakai `vercel env pull`. Untuk mengisi `.env.local` dan akse
    tunnel. `.env.local` lama disimpan sebagai `.env.backup.local`. Token Coolify (izin read +
    read:sensitive) disimpan di shell atau password manager, jangan di repo.
 
-Database production tidak diakses dari laptop. `env-pull.sh production` sengaja tidak menulis
+Database production tidak diakses langsung dari laptop (pakai SQL gateway di bawah). `env-pull.sh production` sengaja tidak menulis
 `DATABASE_URL`.
+
+## SQL gateway: jalankan SQL di staging dan production lewat HTTPS
+
+Untuk sesi tanpa tunnel (sesi cloud, atau laptop selain MacBook Aji) pakai `scripts/sqlgw.mjs`.
+Skrip ini memanggil SQL gateway (repo privat `atmaboy/sql-gateway`); aturan aksesnya ditegakkan di
+server, bukan di skrip.
+
+```bash
+node scripts/sqlgw.mjs staging "select count(*) from users"
+node scripts/sqlgw.mjs prod "select id, username, created_at from users order by created_at desc limit 5"
+node scripts/sqlgw.mjs staging --write --file sql/028_contoh.sql
+node scripts/sqlgw.mjs prod --write --note "alasan singkat untuk Aji" "update ... where ..."
+node scripts/sqlgw.mjs prod --status <id>     # ambil hasil permintaan yang tadi menunggu izin
+node scripts/sqlgw.mjs prod --targets         # cek koneksi dan hak token
+```
+
+| | Baca | Tulis (`--write`) |
+|---|---|---|
+| `staging` | bebas | bebas |
+| `prod` | bebas, lewat role baca-saja | menunggu tombol **Setujui** dari Aji di Telegram (10 menit) |
+
+Aturan pakai:
+
+- **Production baca-saja tidak melihat kolom rahasia**: `users.password_hash`, `admin_config.value`,
+  `kv_store.value`, `nutrilog_kv.value`, `email_verification_tokens.token_hash`, `push_tokens.token`,
+  `telegram_link_tokens.token`, `limit_requests.sender_account_number`. `select *` pada tabel itu
+  ditolak (`permission denied`), jadi sebut kolomnya satu per satu. Jangan mencoba mengakalinya.
+- **Tabel baru tidak otomatis terbaca di production.** Setelah migrasi yang membuat tabel, minta hak
+  bacanya lewat permintaan tulis: `grant select on public.nama_tabel to sqlgw_ro` (kecuali kolom
+  rahasia: beri `grant select (kolom, ...)` saja).
+- **Tulis ke production**: sebelum mengirim, hitung dulu dampaknya di mode baca
+  (`select count(*) ... where ...`) dan tulis hasilnya di `--note`. Pesan izin hanya menampilkan
+  SQL dan catatan itu; tidak ada uji coba otomatis. Semua pernyataan dalam satu permintaan jalan
+  dalam satu transaksi: gagal satu, batal semua. Jangan menulis `BEGIN` / `COMMIT` sendiri.
+- Kalau Aji menekan Tolak atau tidak menjawab 10 menit, jangan kirim ulang berkali-kali. Tanya dulu.
+- Freeze migrasi SQL di atas tetap berlaku: gateway bukan jalan pintas untuk melewatinya.
+- Jangan pernah mencetak atau menyalin token gateway ke output, commit, atau log.
+
+Env yang dibaca skrip: `SQLGW_STG_HOST`, `SQLGW_PROD_HOST` (alamat gateway) dan, kalau ada,
+`SQLGW_STG_TOKEN`, `SQLGW_PROD_TOKEN`. Di MacBook Aji nilainya ada di `~/gizku-migrasi/secrets.env`.
+Di sesi cloud, alamat diisi di *Environment variables* dan kedua domain gateway dimasukkan ke
+*Allowed domains*; token sebaiknya dipasang sebagai *Network secret* (tipe Bearer) untuk domain
+itu, supaya token tidak pernah masuk ke dalam sesi.
