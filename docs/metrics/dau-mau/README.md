@@ -1,70 +1,76 @@
 # DAU & MAU per platform dan versi app (Metabase data.atmaji.id)
 
+Metabase membaca DB **analytics** (`pg-analytics`, schema `mart`), bukan DB production. ETL harian
+pukul 01:00 WIB menyalin data production ke `stage.*`, membangun `core.*`, lalu view `mart.*` dibaca
+Metabase lewat role `metabase_ro`. ETL itu dikelola dari sesi infra di MacBook (`~/gizku-migrasi`),
+bukan dari repo ini.
+
+```
+PROD gizku                    DB analytics                                   Metabase
+user_app_clients ──ETL──► stage.app_clients ─┐
+meals ──────────────ETL──► stage.meals ───────┼─► core.activity_client ──► mart.platform_* ──► dashboard
+                                              │   (user, hari, platform,       mart.versi_terpasang
+                                              │    versi) MENUMPUK
+```
+
+Perubahan ini hanya di DB analytics. DB production tidak berubah, jadi freeze migrasi SQL gizku
+tidak berlaku.
+
 ## Definisi
 
 | Istilah | Arti |
 |---|---|
-| Hari | Tanggal kalender WIB (`Asia/Jakarta`) |
-| DAU | User unik yang aktif **hari ini** |
-| MAU | User unik yang aktif dalam **30 hari terakhir** (termasuk hari ini) |
+| Hari | Tanggal kalender WIB. Data sampai **kemarin** (ETL 01:00), jadi angka "hari ini" belum ada. |
+| DAU | User unik aktif pada hari itu |
+| MAU | User unik aktif dalam 30 hari yang berakhir kemarin (`mart.platform_versi_bulanan`: per bulan kalender) |
 | Aktif | App mobile terlihat (header `X-App-*` / heartbeat, app 1.2.1+) **atau** mencatat makanan |
-| Platform | `android`, `ios` (app), `telegram`, `web` |
-| Versi | Versi app dari `user_app_clients`; `< 1.2.1` = app lama yang belum melapor versi; `-` = Telegram/web |
+| Platform | `android`, `ios`, `telegram`, `web` |
+| Versi | Versi app; `< 1.2.1` = app lama yang belum melapor versi (dari catatan makanan); `-` = Telegram/web |
 
-```
-Sumber data saat ini (tanpa migrasi baru)
-
-user_app_clients ── platform + versi + last_seen ──┐
-                                                   ├─► 01 snapshot DAU/MAU per platform × versi
-meals.source ───── platform + hari catat makanan ──┤   03 adopsi versi
-                                                   └─► 02 tren harian per platform (hanya meals)
-```
-
-Batasan: `user_app_clients` hanya menyimpan *terakhir terlihat*, jadi angka per versi hanya bisa
-dihitung untuk **hari ini / 30 hari terakhir**, bukan grafik ke belakang. Tren harian (02) memakai
-catatan makanan, jadi buka app tanpa mencatat tidak terhitung dan versinya tidak diketahui.
-Tren per versi butuh tabel absen harian baru (`sql/027`), yang menunggu freeze migrasi selesai.
+Batasan:
+- Riwayat per versi baru lengkap sejak `core.activity_client` mulai terisi. Isi awal hanya hari
+  pertama dan terakhir terlihat per (user, versi), ditambah semua hari catat makanan.
+- Hari user baru tertangkap kalau ETL 01:00 jalan sebelum user itu memakai app lagi esok harinya.
+  Pemakaian antara 00:00 dan 01:00 bisa menimpa hari sebelumnya (efeknya kecil).
+- Satu user yang update app di tengah periode terhitung di dua versi. Subtotal platform tetap unik.
 
 ## File
 
-| File | Tampilan | Isi |
+| File | Dijalankan | Isi |
 |---|---|---|
-| `01_snapshot_platform_versi.sql` | tabel + 3 angka KPI | DAU, MAU, DAU/MAU % per platform × versi, subtotal platform, total unik |
-| `02_tren_harian_platform.sql` | 2 grafik garis | DAU harian dan MAU rolling 30 hari per platform, 90 hari |
-| `03_versi_terpasang.sql` | bar 100% | Versi terbaru tiap user aktif 30 hari (menjumlah 100% per platform) |
+| `analytics/10_schema.sql` | sekali, role pemilik schema | `stage.app_clients`, `core.activity_client` |
+| `analytics/20_refresh.sql` | tiap ETL, setelah `stage.meals` terisi | ekstrak `user_app_clients` + isi absen harian (idempoten) |
+| `analytics/30_mart.sql` | sekali (dan tiap view diubah) | 5 view mart + `grant select` ke `metabase_ro` |
+| `scripts/metabase-dau-mau.sh` | sekali, setelah view ada | 9 question + dashboard di koleksi Gizku |
 
-## Pasang otomatis (skrip)
+View mart:
 
-1. Buat API key di Metabase: **Admin settings → Settings → Authentication → API keys → Create API key**.
-   Isi nama (mis. `setup-dashboard`) dan grup **Administrators**, lalu salin key-nya (hanya tampil sekali).
-2. Cek nama database Gizku di **Admin settings → Databases** (default skrip: `Gizku Production`).
-3. Dari root repo gizku-web:
+| View | Kolom |
+|---|---|
+| `mart.platform_versi_ringkasan` | tanggal, platform, versi, dau, mau_30_hari, stickiness_pct (dengan subtotal `(semua)`) |
+| `mart.platform_versi_harian` | tanggal, platform, versi, dau |
+| `mart.platform_harian` | tanggal, platform, dau, mau_rolling_30 |
+| `mart.platform_versi_bulanan` | bulan, platform, versi, mau |
+| `mart.versi_terpasang` | platform, versi, user_aktif_30_hari, persen_platform |
+
+## Pasang (sesi infra di MacBook)
+
+1. Buka skrip/cron ETL analytics di server (yang menulis `core.refresh_log` tiap 01:00 WIB).
+2. Jalankan `analytics/10_schema.sql` di DB analytics sebagai pemilik schema `stage`/`core`.
+3. Di bagian ekstrak ETL, tambahkan pengisian `stage.app_clients` dari production
+   (perintahnya ada di komentar atas `20_refresh.sql`; kolom `user_app_clients` itu tidak rahasia).
+4. Tambahkan isi `analytics/20_refresh.sql` ke ETL **setelah** `stage.meals` diisi ulang.
+5. Jalankan ETL sekali secara manual supaya `core.activity_client` langsung terisi.
+6. Jalankan `analytics/30_mart.sql` sebagai pemilik schema `mart`.
+7. Cek: `select * from mart.platform_versi_ringkasan` harus mengembalikan baris.
+8. Buat dashboard:
    ```bash
-   MB_URL=https://data.atmaji.id MB_API_KEY=<key> scripts/metabase-dau-mau.sh "Gizku Production"
+   MB_URL=https://data.atmaji.id MB_API_KEY=<key> scripts/metabase-dau-mau.sh
    ```
-4. Buka URL dashboard yang dicetak di akhir.
-5. Setelah selesai, hapus/nonaktifkan API key itu bila tidak dipakai lagi.
+   Skrip berhenti tanpa membuat apa pun kalau view belum ada.
 
-## Pasang manual (UI Metabase)
+## Diuji
 
-Ulangi untuk tiap query:
-
-1. **+ New → SQL query**, pilih database Gizku.
-2. Tempel isi file `.sql`, klik ▶ (Run).
-3. Klik **Visualization**:
-   - 01 → **Table**.
-   - 02 → **Line**; X-axis `tanggal`, series breakout `platform`, Y-axis `dau`. Simpan, lalu
-     duplikat dan ganti Y-axis ke `mau_rolling_30`.
-   - 03 → **Bar**; X-axis `platform`, breakout `versi`, Y-axis `user_aktif_30_hari`,
-     Display → **Stack – 100%**.
-4. **Save** ke koleksi `Gizku — DAU & MAU`.
-5. KPI: buat SQL baru `select dau from ( <isi 01> ) t where platform = '(semua)' and versi = '(semua)'`,
-   visualisasi **Number**. Ulangi untuk `mau` dan `"dau/mau %"`.
-6. **+ New → Dashboard** `Gizku — DAU & MAU`, tambahkan semua question: 3 KPI di baris atas, tabel
-   01 + bar 03 di tengah, dua grafik tren di bawah.
-
-## Hak akses database
-
-User database yang dipakai Metabase harus bisa `select` dari `user_app_clients` dan `meals`.
-Kalau Metabase memakai role baca-saja `sqlgw_ro` (atau role sejenis) dan muncul
-`permission denied`, beri hak dengan permintaan tulis: `grant select on public.user_app_clients to <role>`.
+Seluruh pipeline (10 → 20 → 30) dan semua query kartu dijalankan di DB staging gizku memakai tabel
+dan view sementara (`pg_temp`, hilang di akhir transaksi), dengan data `user_app_clients` dan `meals`
+staging.
