@@ -493,6 +493,7 @@ export const RELEASES: Record<Platform, Release[]> = {
         { type: 'improve', text: 'Ikon baru khas Gizku (gaya solid) di seluruh aplikasi, dengan warna makro yang seragam untuk kalori, protein, karbo, dan lemak.' },
         { type: 'improve', text: 'Navigasi bawah baru: melayang, pil kaca berisi Riwayat dan Progres, tombol kamera lebih besar di sampingnya. Tab aktif ditandai pil hijau muda; badge "Baru" di Progres dan angka notifikasi (maks 99+) memakai satu gaya.' },
         { type: 'improve', text: 'Animasi loading baru: spinner cincin G di tombol dan halaman, loader saat membuka app, skeleton lebih lembut. Semua animasi berhenti bila "Kurangi gerakan" aktif.' },
+        { type: 'improve', text: 'Loading yang lebih dari 10 detik dihentikan dengan pesan "Prosesnya lebih lama dari biasanya."; saat memuat Riwayat, detail makanan, Limit, dan status Telegram ada tombol "Coba lagi" langsung di pesannya. Analisa foto tidak ikut dibatasi, unggah foto diberi waktu 30 detik.' },
         { type: 'improve', text: 'Pengaturan jadi halaman mandiri dengan tombol kembali (gear di header). Kartu limit disederhanakan: pemakaian hari ini, bar, sisa analisa, dan tombol Ajukan Penambahan dengan tombol ikon Riwayat Limit. Telegram, password, dan masukan digabung satu grup; Profil (email, gender, tanggal lahir) punya halaman sendiri dengan shimmer saat memuat.' },
       ],
     },
