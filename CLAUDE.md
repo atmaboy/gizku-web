@@ -21,13 +21,6 @@ perubahan yang sama (PR / commit yang sama):
 6. Perubahan DB yang butuh migrasi SQL manual (`sql/NNN_*.sql`) disebut di entry release notes
    ("jalankan sql/NNN sebelum deploy").
 
-## Freeze migrasi SQL selama pindah ke Biznet Gio + Coolify
-
-**Tidak boleh ada migrasi SQL baru** (`sql/NNN_*.sql`) mulai Tahap 2 migrasi (salin database ke
-server baru) sampai H+14 setelah cutover (akhir jendela rollback). Database lama dan baru harus
-tetap punya schema yang sama supaya rollback ke Supabase/Vercel aman. Perubahan yang butuh
-migrasi SQL ditunda sampai freeze berakhir.
-
 Release notes **mobile** juga dikelola di file yang sama (`RELEASES.mobile`, `FEATURES.mobile`) dan
 tampil di backoffice `/admin/releases`. Aturan lengkap sisi mobile ada di `CLAUDE.md` repo gizku-mobile.
 
@@ -86,7 +79,6 @@ Aturan pakai:
   SQL dan catatan itu; tidak ada uji coba otomatis. Semua pernyataan dalam satu permintaan jalan
   dalam satu transaksi: gagal satu, batal semua. Jangan menulis `BEGIN` / `COMMIT` sendiri.
 - Kalau Aji menekan Tolak atau tidak menjawab 10 menit, jangan kirim ulang berkali-kali. Tanya dulu.
-- Freeze migrasi SQL di atas tetap berlaku: gateway bukan jalan pintas untuk melewatinya.
 - Jangan pernah mencetak atau menyalin token gateway ke output, commit, atau log.
 
 Env yang dibaca skrip: `SQLGW_STG_HOST`, `SQLGW_PROD_HOST` (alamat gateway) dan, kalau ada,
