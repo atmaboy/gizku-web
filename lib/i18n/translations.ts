@@ -22,6 +22,7 @@ const id: Dict = {
     takePhoto: 'Ambil Foto',
     pickGallery: 'Pilih dari Galeri',
     captureAriaLabel: 'Catat makanan baru',
+    ariaLabel: 'Navigasi utama',
   },
   screenHeader: {
     back: 'Kembali',
@@ -467,6 +468,7 @@ const en: Dict = {
     takePhoto: 'Take Photo',
     pickGallery: 'Choose from Gallery',
     captureAriaLabel: 'Log a new meal',
+    ariaLabel: 'Main navigation',
   },
   screenHeader: {
     back: 'Back',

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
-import BottomNav from '@/components/ui/BottomNav'
+import BottomNav, { FLOATING_NAV_CLEARANCE } from '@/components/ui/BottomNav'
 import CaptureProvider from '@/components/capture/CaptureProvider'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
@@ -99,7 +99,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="max-w-[480px] mx-auto min-h-dvh flex flex-col bg-page relative">
       <CaptureProvider>
-        <main className="flex-1 flex flex-col min-h-0">{children}</main>
+        <main
+          className="flex-1 flex flex-col min-h-0"
+          style={showBottomNav ? { paddingBottom: `calc(env(safe-area-inset-bottom, 0px) + ${FLOATING_NAV_CLEARANCE}px)` } : undefined}
+        >
+          {children}
+        </main>
         {showBottomNav && <BottomNav />}
       </CaptureProvider>
     </div>

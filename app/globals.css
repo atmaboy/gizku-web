@@ -258,15 +258,56 @@
 }
 .gz-rte a { color: var(--color-text-link); text-decoration: underline; }
 
-/* Camera FAB in the bottom nav: bulky 3D button — lit top, darker bottom edge (inset only, no outer shadow). */
-.gz-fab {
-  background: radial-gradient(120% 120% at 50% 18%, #5fa352 0%, #3d7833 55%, #2e5f27 100%);
-  border: 1px solid #2a5624;
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, .38),
-    inset 0 -5px 4px rgba(20, 50, 16, .45);
-  transition: transform .08s ease;
+
+/* ── Nav bawah melayang (sama dengan app mobile) ─────────────────────────── */
+.gz-nav-pill {
+  background: var(--color-nav-glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(231, 220, 199, 0.9);
+  box-shadow: 0 10px 30px rgba(36, 30, 25, 0.14);
 }
-.gz-fab svg { filter: drop-shadow(0 1px 1px rgba(20, 50, 16, .55)); }
-.gz-fab:active { transform: translate(-50%, 2px); }
-.gz-fab:focus-visible { outline: 3px solid rgba(79, 145, 66, .55); outline-offset: 3px; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gz-nav-pill { background: rgba(255, 255, 255, 0.94); }
+}
+.gz-camera {
+  background: var(--color-bg-brand);
+  box-shadow: 0 8px 20px rgba(36, 30, 25, 0.18);
+  transition: transform 120ms ease-out, background-color 150ms ease;
+}
+.gz-camera:hover { background: var(--color-bg-brand-hover); }
+.gz-camera:focus-visible, .gz-press:focus-visible { outline: 3px solid rgba(79, 145, 66, .55); outline-offset: 3px; }
+.gz-press { transition: transform 120ms ease-out; }
+.gz-press:active { transform: scale(0.96); }
+
+/* Ikon kamera berputar 90° dan berganti jadi X saat menu terbuka. */
+.gz-camera-icon { transition: transform 220ms cubic-bezier(.33, 1, .68, 1); }
+.gz-camera[data-open='true'] .gz-camera-icon { transform: rotate(90deg); }
+.gz-camera-layer { transition: opacity 220ms ease; }
+.gz-camera-close { opacity: 0; }
+.gz-camera[data-open='true'] .gz-camera-cam { opacity: 0; }
+.gz-camera[data-open='true'] .gz-camera-close { opacity: 1; }
+
+/* Menu tangkap: scrim memudar, baris naik 16px sambil muncul, bergiliran (galeri dulu, lalu kamera). */
+.gz-capture[data-open='false'] { pointer-events: none; visibility: hidden; transition: visibility 0s linear 220ms; }
+.gz-capture[data-open='true'] { visibility: visible; }
+.gz-capture-scrim { opacity: 0; transition: opacity 220ms ease; }
+.gz-capture[data-open='true'] .gz-capture-scrim { opacity: 1; }
+.gz-capture-row {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 180ms ease-in, transform 180ms ease-in;
+}
+.gz-capture[data-open='true'] .gz-capture-row {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 220ms cubic-bezier(.33, 1, .68, 1) var(--gz-row-delay, 0ms),
+              transform 220ms cubic-bezier(.33, 1, .68, 1) var(--gz-row-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gz-camera, .gz-press, .gz-camera-icon, .gz-camera-layer,
+  .gz-capture-scrim, .gz-capture-row, .gz-capture[data-open='true'] .gz-capture-row { transition: none; }
+  .gz-press:active { transform: none; }
+  .gz-capture[data-open='false'] { transition: none; }
+}

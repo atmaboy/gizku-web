@@ -155,6 +155,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       note: 'Tidak ada migrasi SQL. Tidak ada perubahan API untuk app mobile.',
       changes: [
         { type: 'improve', text: 'Ikon baru khas Gizku (gaya solid) di seluruh web app user, sama dengan app mobile. Logo Telegram tetap.' },
+        { type: 'improve', text: 'Navigasi bawah baru seperti di app: melayang, pil kaca berisi Riwayat dan Pengaturan (tab aktif ditandai pil hijau muda), dan tombol kamera bulat terpisah di kanan. Tombol kamera kini beranimasi: ikon berputar jadi X, lalu pilihan Pilih dari Galeri dan Ambil Foto muncul bergiliran dari bawah; tutup dengan tombol X, ketuk area gelap, atau Esc.' },
         { type: 'improve', text: 'Animasi loading baru: spinner cincin G di tombol dan saat menganalisa foto; berhenti bila perangkat memakai "kurangi gerakan".' },
       ],
     },
