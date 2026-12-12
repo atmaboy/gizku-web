@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 import GizkuLogo from '@/components/GizkuLogo'
+import { GizkuIcon } from '@/components/GizkuIcon'
+import { Spinner } from '@/components/ui/Spinner'
 
 export default function ForceChangePasswordPage() {
   const router = useRouter()
@@ -98,33 +100,6 @@ export default function ForceChangePasswordPage() {
     transition: 'border-color .15s',
   }
 
-  const EyeIcon = ({ open }: { open: boolean }) => (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {open ? (
-        <>
-          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-          <line x1="1" y1="1" x2="23" y2="23"/>
-        </>
-      ) : (
-        <>
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </>
-      )}
-    </svg>
-  )
-
-  const LockIcon = () => (
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-      stroke={C.orange} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-      <circle cx="12" cy="16" r="1" fill={C.orange}/>
-    </svg>
-  )
-
   return (
     <div style={{
       maxWidth: 480, margin: '0 auto', minHeight: '100dvh',
@@ -166,9 +141,7 @@ export default function ForceChangePasswordPage() {
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
               color: C.muted, fontSize: 12,
             }}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-              </svg>
+              <GizkuIcon name="jam" size={16} />
               {t('forceChangePassword.redirecting')}
             </div>
           </div>
@@ -182,7 +155,7 @@ export default function ForceChangePasswordPage() {
               marginBottom: 24,
             }}>
               <div style={{ flexShrink: 0, marginTop: 2 }}>
-                <LockIcon />
+                <GizkuIcon name="kunci" size={40} color={C.orange} />
               </div>
               <div>
                 <div style={{ fontWeight: 700, fontSize: 14, color: '#92400E', marginBottom: 4, fontFamily: 'var(--font-montserrat), sans-serif' }}>
@@ -211,9 +184,7 @@ export default function ForceChangePasswordPage() {
                 borderRadius: 10, padding: '10px 13px', color: C.red,
                 fontSize: 13, marginBottom: 16, display: 'flex', alignItems: 'flex-start', gap: 8,
               }}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 1 }}>
-                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-                </svg>
+                <GizkuIcon name="galat" size={16} style={{ flexShrink: 0, marginTop: 1 }} />
                 {error}
               </div>
             )}
@@ -259,7 +230,7 @@ export default function ForceChangePasswordPage() {
                     style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: C.muted, display: 'flex', alignItems: 'center', padding: 0 }}
                     aria-label={showNew ? t('forceChangePassword.hidePassword') : t('forceChangePassword.showPassword')}
                   >
-                    <EyeIcon open={showNew} />
+                    <GizkuIcon name={showNew ? 'sembunyi' : 'lihat'} size={20} />
                   </button>
                 </div>
               </div>
@@ -288,7 +259,7 @@ export default function ForceChangePasswordPage() {
                     style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: C.muted, display: 'flex', alignItems: 'center', padding: 0 }}
                     aria-label={showConfirm ? t('forceChangePassword.hidePassword') : t('forceChangePassword.showPassword')}
                   >
-                    <EyeIcon open={showConfirm} />
+                    <GizkuIcon name={showConfirm ? 'sembunyi' : 'lihat'} size={20} />
                   </button>
                 </div>
                 {confirmPass && confirmPass !== newPassword && (
@@ -316,17 +287,12 @@ export default function ForceChangePasswordPage() {
               >
                 {loading ? (
                   <>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ animation: 'spin 1s linear infinite' }}>
-                      <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                    </svg>
+                    <Spinner size={16} />
                     {t('forceChangePassword.saving')}
                   </>
                 ) : (
                   <>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                      <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
-                    </svg>
+                    <GizkuIcon name="cek" size={16} />
                     {t('forceChangePassword.save')}
                   </>
                 )}

@@ -74,10 +74,16 @@
   --color-icon-secondary: var(--clay-600);
   --color-icon-onbrand:   var(--white);
   --color-icon-brand:     var(--green-600);
+  /* State ikon (icon set gaya B) + kaca nav */
+  --color-icon-active:     var(--green-700);
+  --color-bg-active-tile:  var(--green-100);
+  --color-icon-disabled:   var(--sand-400);
+  --color-nav-glass:       rgba(255,255,255,0.8);
 
   --color-success: var(--green-600);
   --color-warning: var(--accent-honey);
   --color-danger:  var(--accent-rose);
+  --color-danger-strong: #a84744;
 
   /* Nutrient/data accents */
   --color-kcal:    var(--green-600);
@@ -156,6 +162,16 @@
 }
 
 @keyframes gizku-spin { to { transform: rotate(360deg); } }
+
+/* Spinner cincin G + loader halaman (Gizku Design System) */
+@keyframes gz-spin { to { transform: rotate(360deg); } }
+@keyframes gz-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.gz-spin { animation: gz-spin .9s linear infinite; transform-origin: 50% 50%; }
+.gz-pulse { animation: gz-pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .gz-spin { animation: none; }
+  .gz-pulse { animation: none; opacity: 1; }
+}
 
 @keyframes gizku-toploader-slide {
   0%   { transform: translateX(-100%); }

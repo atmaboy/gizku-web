@@ -1,5 +1,7 @@
 'use client'
 
+import { Spinner } from './Spinner'
+
 type ButtonVariant = 'primary' | 'outline' | 'danger-outline'
 type ButtonSize = 'lg' | 'md' | 'sm'
 
@@ -39,20 +41,17 @@ export default function Button({
   }[variant]
 
   const spinnerColor = variant === 'primary' ? '#fff' : 'var(--color-text-primary)'
-  const spinnerTrack = variant === 'primary' ? 'rgba(255,255,255,.4)' : 'rgba(36,30,25,.18)'
 
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={isDisabled}
+      aria-busy={loading || undefined}
       className={`${fullWidth ? 'w-full' : ''} ${height} ${paddingX} ${radius} ${variantClass} flex items-center justify-center gap-2 font-semibold ${textSize} whitespace-nowrap transition-opacity ${isDisabled ? 'opacity-55 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'} ${className}`}
     >
       {loading ? (
-        <span
-          className="inline-block w-4 h-4 rounded-full animate-spin"
-          style={{ border: `2px solid ${spinnerTrack}`, borderTopColor: spinnerColor }}
-        />
+<Spinner size={16} color={spinnerColor} />
       ) : icon}
       {children}
     </button>

@@ -12,6 +12,7 @@ import {
 import { CaptureContext, MEAL_SAVED_EVENT } from './CaptureContext'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 import { pickLocalizedText } from '@/lib/i18n/localizedAnalysis'
+import { Spinner } from '@/components/ui/Spinner'
 
 type Dish = {
   name: string
@@ -380,10 +381,7 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
           <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
             {step === 'analyzing' && (
               <div className="flex flex-col items-center justify-center gap-3.5 text-center py-16 h-full">
-                <div
-                  className="w-16 h-16 rounded-full animate-spin"
-                  style={{ border: '3px solid var(--color-border-default)', borderTopColor: 'var(--color-bg-brand)' }}
-                />
+                <Spinner size={64} color="var(--color-bg-brand)" />
                 <div className="text-lg font-semibold text-primary mt-2">{t('captureModal.analyzingTitle')}</div>
                 <div className="text-sm text-secondary">{t('captureModal.analyzingSubtitle')}</div>
               </div>

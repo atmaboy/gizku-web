@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import GizkuLogo from '@/components/GizkuLogo'
 import Button from '@/components/ui/Button'
+import { GizkuIcon } from '@/components/GizkuIcon'
 
 export type VerifyStatus = 'success' | 'already_verified' | 'expired' | 'error'
 
@@ -18,30 +19,15 @@ type StatusConfig = {
 }
 
 function CheckIcon({ color }: { color: string }) {
-  return (
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style={{ color }}>
-      <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
+  return <GizkuIcon name="cek" size={28} color={color} />
 }
 
 function ClockIcon({ color }: { color: string }) {
-  return (
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style={{ color }}>
-      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 7.8v4.4l3 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
+  return <GizkuIcon name="jam" size={28} color={color} />
 }
 
 function ErrorIcon({ color }: { color: string }) {
-  return (
-    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" style={{ color }}>
-      <circle cx="12" cy="12" r="8.2" stroke="currentColor" strokeWidth="2" />
-      <line x1="12" y1="8.5" x2="12" y2="13" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="12" cy="16" r="1.15" fill="currentColor" />
-    </svg>
-  )
+  return <GizkuIcon name="galat" size={28} color={color} />
 }
 
 export default function VerifyResult({ status }: { status: VerifyStatus }) {
