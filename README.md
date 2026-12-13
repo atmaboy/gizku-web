@@ -42,7 +42,7 @@ Backend ini juga menjadi **satu-satunya API** untuk [gizku-mobile](https://githu
 
 ### ⚙️ Infrastruktur
 - 🗄️ **Supabase** — database PostgreSQL utama (via Drizzle ORM) sekaligus Supabase Storage untuk file upload (hero image, bukti transfer limit, dll)
-- ⏱️ **Cron job** — `send-scheduled-blasts` (setiap hari 00:00) mengirim blast terjadwal; `prune-old-usage` (setiap hari 03:00) membersihkan data telemetri `daily_usage` yang sudah lewat masa retensi. Dipicu lewat **[cron-job.org](https://cron-job.org)** (pemicu eksternal; app jalan di Coolify, tanpa Vercel Cron) — lihat catatan di bagian [`/api/cron/*`](#apicron-dipicu-eksternal)
+- ⏱️ **Cron job** — `send-scheduled-blasts` (setiap hari 00:00) mengirim blast terjadwal, ditambah cron pembersih inbox, meal terhapus, dan pesanan Premium kedaluwarsa. Data `daily_usage` disimpan permanen (tidak dipangkas). Dipicu lewat **[cron-job.org](https://cron-job.org)** (pemicu eksternal; app jalan di Coolify, tanpa Vercel Cron) — lihat catatan di bagian [`/api/cron/*`](#apicron-dipicu-eksternal)
 - 📈 **Vercel Analytics & Speed Insights** — tracking page view dan web vitals otomatis
 - 🌐 **CORS global** — di-inject lewat middleware untuk semua route `/api/*`, agar bisa diakses dari aplikasi mobile
 
@@ -124,8 +124,7 @@ gizku-web/
 │       │   ├── verify/route.ts       # GET dipanggil bot untuk verifikasi & link akun
 │       │   └── webhook/route.ts      # POST webhook Telegram (pesan masuk ke bot)
 │       ├── cron/
-│       │   ├── send-scheduled-blasts/route.ts  # GET (dipicu cron-job.org) kirim blast terjadwal
-│       │   └── prune-old-usage/route.ts        # GET (dipicu cron-job.org) bersihkan daily_usage lama
+│       │   └── send-scheduled-blasts/route.ts  # GET (dipicu cron-job.org) kirim blast terjadwal
 │       └── admin/
 │           ├── route.ts              # Login/logout admin; CRUD user, config, maintenance, laporan
 │           ├── upload-image/route.ts # POST upload hero image ke Supabase Storage
@@ -402,7 +401,6 @@ Jadwal dijalankan oleh **[cron-job.org](https://cron-job.org)** (layanan cron ek
 | Endpoint | Jadwal | Keterangan |
 |---|---|---|
 | `/api/cron/send-scheduled-blasts` | `0 0 * * *` (setiap hari 00:00 UTC) | Kirim `notification_blasts` berstatus `scheduled` yang jadwalnya sudah lewat |
-| `/api/cron/prune-old-usage` | `0 3 * * *` (setiap hari 03:00 UTC) | Hapus baris `daily_usage` yang lebih tua dari `USAGE_RETENTION_DAYS` (90 hari) |
 | `/api/cron/prune-notifications` | `15 3 * * *` (setiap hari 03:15 UTC) | Bersihkan notifikasi inbox lama |
 | `/api/cron/prune-deleted-meals` | `30 3 * * *` (setiap hari 03:30 UTC) | Hapus permanen meal terhapus yang lewat masa simpan |
 | `/api/cron/expire-premium-orders` | `45 3 * * *` (setiap hari 03:45 UTC) | Ubah pesanan Premium `pending` yang lewat batas bayar jadi `expired` |
@@ -479,9 +477,8 @@ npm install
 Project ini masih berjalan di plan Vercel **Hobby** (gratis), yang tidak menjalankan `vercel.json` cron sesuai jadwal presisi (dibatasi maks. sekali/hari, waktu eksekusi tidak dijamin). Jadwal aktual dijalankan lewat [cron-job.org](https://cron-job.org):
 
 1. Daftar/login di [cron-job.org](https://cron-job.org)
-2. Buat dua cronjob baru, masing-masing memanggil `GET` ke:
+2. Buat cronjob baru yang memanggil `GET` ke tiap endpoint di tabel [`/api/cron/*`](#apicron-dipicu-eksternal) sesuai jadwalnya, mis.:
    - `https://<domain-kamu>/api/cron/send-scheduled-blasts` — jadwal harian `00:00 UTC`
-   - `https://<domain-kamu>/api/cron/prune-old-usage` — jadwal harian `03:00 UTC`
 3. Di tiap job, tambahkan custom header `Authorization: Bearer <CRON_SECRET>` (nilai yang sama dengan env var `CRON_SECRET` di Vercel)
 4. Aktifkan notifikasi kegagalan (email) di cron-job.org agar tahu jika salah satu job gagal jalan
 

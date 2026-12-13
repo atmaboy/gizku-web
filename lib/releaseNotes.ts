@@ -86,7 +86,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       group: 'Infrastruktur',
       items: [
         { name: 'Supabase', description: 'PostgreSQL (Drizzle ORM) + Storage untuk file upload.' },
-        { name: 'Cron job', description: 'send-scheduled-blasts, prune-old-usage & prune-notifications, dipicu lewat cron-job.org.' },
+        { name: 'Cron job', description: 'send-scheduled-blasts, prune-notifications, prune-deleted-meals & expire-premium-orders, dipicu lewat cron-job.org. Data pemakaian harian (daily_usage) disimpan permanen.' },
         { name: 'Vercel Analytics & Speed Insights', description: 'Page view dan web vitals otomatis. Merge ke main = deploy production.' },
         { name: 'CORS global', description: 'Middleware untuk semua /api/* agar bisa diakses aplikasi mobile.' },
         { name: 'Log ulasan Google Play (in-app review)', description: 'POST /api/app-events menyimpan event requested/completed/error/skipped dari app mobile ke tabel review_prompt_log (sql/026) untuk dashboard Metabase. likely_shown hanya perkiraan dari durasi.' },
@@ -152,6 +152,14 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.25.3',
+      date: '2026-12-13',
+      note: 'Setelah deploy, matikan job pemicu /api/cron/prune-old-usage di cron-job.org (endpoint ini sudah dihapus dan akan membalas 404).',
+      changes: [
+        { type: 'chore', text: 'Data pemakaian analisa harian (daily_usage) kini disimpan permanen untuk analisa jangka panjang Premium dan Goals; cron prune-old-usage yang menghapusnya setelah 90 hari dihapus. Riwayat Limit tetap menampilkan 90 hari terakhir. Data sebelum 15 September 2026 sudah terhapus sebelumnya dan tidak bisa dikembalikan.' },
+      ],
+    },
     {
       version: '1.25.2',
       date: '2026-12-13',
