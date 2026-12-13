@@ -153,6 +153,15 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.25.1',
+      date: '2026-12-13',
+      changes: [
+        { type: 'improve', text: 'Web app: tombol Pengaturan pindah ke pojok kanan atas Riwayat dan Progres (sama dengan app mobile). Navigasi bawah kini berisi Riwayat dan Progres; Pengaturan jadi halaman sendiri dengan tombol kembali ke tab asal.' },
+        { type: 'fix', text: 'Tombol tanggal "Hari Ini" di Riwayat web kini membuka pemilih tanggal saat diklik di mana pun (sebelumnya sering tidak merespons, terutama di desktop).' },
+        { type: 'fix', text: 'User yang sudah login dan membuka beranda tidak lagi diarahkan ke halaman 404 (/catat): alamat lama /catat, /main, dan /progres diarahkan ke Riwayat atau Progres.' },
+      ],
+    },
+    {
       version: '1.25.0',
       date: '2026-12-13',
       note: 'Jalankan sql/028_premium_plan_approval.sql sebelum deploy (staging dulu, lalu production). Tanpa migrasi ini halaman Laporan & Helpdesk, Paket Premium, dan API Premium gagal memuat karena kolom baru belum ada. Dibutuhkan app mobile ≥ 1.4.0 untuk paket Trial; app lama tidak menerima paket persetujuan.',

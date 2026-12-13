@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import ScreenHeader from '@/components/ui/ScreenHeader'
 import Card from '@/components/ui/Card'
 import ListItem from '@/components/ui/ListItem'
 import Dialog from '@/components/ui/Dialog'
@@ -40,6 +41,14 @@ function fmtLimitDate(iso: string, locale: string) {
   return new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' })
 }
 
+function settingsBackHref() {
+  try {
+    const from = sessionStorage.getItem('gz_settings_from')
+    if (from === '/main/riwayat' || from === '/main/progres') return from
+  } catch { /* private mode */ }
+  return '/main/riwayat'
+}
+
 export default function SettingsPage() {
   const router = useRouter()
   const { t, language } = useTranslation()
@@ -74,15 +83,10 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      <div
-        className="flex items-center justify-center pb-1.5"
-        style={{ paddingTop: 'calc(58px + env(safe-area-inset-top, 0px))' }}
-      >
-        <span className="text-xl font-semibold text-primary tracking-tight">Gizku</span>
-      </div>
+      <ScreenHeader title={t('settingsHome.title')} onBack={() => router.push(settingsBackHref())} />
 
       <div className="flex-1 overflow-auto px-4 pb-8">
-        <div className="text-2xl font-semibold text-primary my-2 mb-4">{t('settingsHome.title')}</div>
+        <div className="h-4" />
 
         <Card className="p-4 mb-4 flex items-center gap-3.5">
           <div className="w-[60px] h-[60px] rounded-full bg-brand flex items-center justify-center shrink-0">

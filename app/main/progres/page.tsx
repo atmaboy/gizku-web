@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Card from '@/components/ui/Card'
+import MainHeader from '@/components/ui/MainHeader'
 import { GizkuIcon, type GizkuIconName } from '@/components/GizkuIcon'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
@@ -44,9 +45,7 @@ export default function ProgresWebPage() {
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      <div className="flex items-center justify-center pb-1.5" style={{ paddingTop: 'calc(58px + env(safe-area-inset-top, 0px))' }}>
-        <span className="text-xl font-semibold text-primary tracking-tight">Gizku</span>
-      </div>
+      <MainHeader />
 
       <div className="flex-1 overflow-auto px-4 pb-8">
         <h1 className="text-2xl font-semibold text-primary my-2 mb-3.5">{t('progresWeb.title')}</h1>
