@@ -10,7 +10,7 @@ describe('isMaintenanceExempt', () => {
     }
   })
   it('melewatkan endpoint yang harus tetap hidup', () => {
-    for (const p of ['/api/maintenance', '/api/admin', '/api/admin/users/1/meals', '/api/cron/prune-old-usage', '/api/webhooks/email', '/api/telegram/webhook', '/api/legal-content']) {
+    for (const p of ['/api/maintenance', '/api/admin', '/api/admin/users/1/meals', '/api/cron/prune-notifications', '/api/webhooks/email', '/api/telegram/webhook', '/api/legal-content']) {
       expect(isMaintenanceExempt(p), p).toBe(true)
     }
   })
