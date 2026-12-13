@@ -153,6 +153,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.25.2',
+      date: '2026-12-13',
+      changes: [
+        { type: 'improve', text: 'Halaman Pengaturan web kini sama dengan app mobile: kartu profil, kartu Limit analisa ringkas (pemakaian hari ini, bar, sisa analisa, tombol Ajukan Penambahan + tombol ikon Riwayat Limit), lalu dua grup menu (Telegram, password, email, masukan; Bahasa, Tentang, Logout).' },
+      ],
+    },
+    {
       version: '1.25.1',
       date: '2026-12-13',
       changes: [

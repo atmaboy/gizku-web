@@ -4,11 +4,9 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import Card from '@/components/ui/Card'
-import ListItem from '@/components/ui/ListItem'
 import Dialog from '@/components/ui/Dialog'
-import Button from '@/components/ui/Button'
 import {
-  IconTelegram, IconLock, IconMail, IconReport, IconInfo, IconLogout, IconGauge, IconHistory, IconGlobe,
+  IconTelegram, IconLock, IconMail, IconReport, IconInfo, IconLogout, IconHistory, IconGlobe, IconTrendingUp, IconChevronRight,
 } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
@@ -80,6 +78,7 @@ export default function SettingsPage() {
   }
 
   const initial = profile?.username?.[0]?.toUpperCase() ?? 'U'
+  const usedPct = limitSummary && limitSummary.dailyLimit > 0 ? Math.min(100, Math.round((limitSummary.used / limitSummary.dailyLimit) * 100)) : 0
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
@@ -88,118 +87,113 @@ export default function SettingsPage() {
       <div className="flex-1 overflow-auto px-4 pb-8">
         <div className="h-4" />
 
+        {/* Profil */}
         <Card className="p-4 mb-4 flex items-center gap-3.5">
           <div className="w-[60px] h-[60px] rounded-full bg-brand flex items-center justify-center shrink-0">
             <span className="text-2xl font-semibold text-white">{initial}</span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-lg font-semibold text-primary">@{profile?.username ?? '...'}</div>
+            <div className="text-lg font-semibold text-primary mb-1 truncate">@{profile?.username ?? '…'}</div>
             {profile ? (
               <>
-                <div className="text-xs text-secondary mt-0.5">{t('settingsHome.registeredSince', { date: fmtJoined(profile.createdAt, locale) })}</div>
-                <div className="text-xs text-secondary">{t('settingsHome.mealsAnalyzed', { count: profile.totalMeals })}</div>
+                <div className="text-xs text-secondary leading-[18px]">{t('settingsHome.registeredSince', { date: fmtJoined(profile.createdAt, locale) })}</div>
+                <div className="text-xs text-secondary leading-[18px]">{t('settingsHome.mealsAnalyzed', { count: profile.totalMeals })}</div>
               </>
             ) : (
-              <>
-                <div className="gizku-skeleton h-3 w-32 mt-1.5 mb-1" />
-                <div className="gizku-skeleton h-3 w-24" />
-              </>
+              <div className="flex flex-col gap-1.5 mt-0.5">
+                <div className="gizku-skeleton h-[11px] w-[70%]" />
+                <div className="gizku-skeleton h-[11px] w-[45%]" />
+              </div>
             )}
           </div>
         </Card>
 
-        <Card className="p-4 mb-4">
-          <div className="flex items-center gap-2.5 mb-3.5">
-            <div
-              className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-              style={{ background: 'var(--color-bg-brand-tint)', color: 'var(--color-text-brand)' }}
-            >
-              <IconGauge size={16} />
+        {/* Limit analisa: pemakaian hari ini, bar, sisa, Ajukan Penambahan + tombol ikon Riwayat Limit */}
+        <Card className="p-4 mb-4 flex flex-col gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--color-bg-brand-tint)' }}>
+              <IconTrendingUp size={16} color="var(--color-text-brand)" />
             </div>
-            <div className="text-base font-semibold text-primary">{t('settingsHome.limitCardTitle')}</div>
+            <div className="flex-1 text-md font-semibold text-primary">{t('settingsHome.limitTitle')}</div>
+            {limitSummary ? (
+              <div className="text-base font-semibold text-primary tabular-nums">
+                {t('settingsHome.usedCount', { used: limitSummary.used, total: limitSummary.dailyLimit })}
+                <span className="text-xs font-medium text-secondary"> {t('settingsHome.todayWord')}</span>
+              </div>
+            ) : <div className="gizku-skeleton h-4 w-[72px]" />}
           </div>
 
           {limitSummary ? (
             <>
-              <div className="text-xs text-secondary mb-1">{t('settingsHome.currentDailyLimit')}</div>
-              <div className="text-xl font-semibold text-primary mb-2.5">{t('settingsHome.perDay', { count: limitSummary.dailyLimit })}</div>
-
-              <div className="h-2 rounded-pill bg-muted overflow-hidden mb-1.5">
-                <div
-                  className="h-full bg-brand rounded-pill"
-                  style={{
-                    width: `${limitSummary.dailyLimit > 0 ? Math.min(100, (limitSummary.used / limitSummary.dailyLimit) * 100) : 0}%`,
-                  }}
-                />
+              <div
+                className="h-2 rounded bg-muted overflow-hidden"
+                role="progressbar"
+                aria-label={t('settingsHome.usedOfLimit', { used: limitSummary.used, total: limitSummary.dailyLimit, remaining: limitSummary.remaining })}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={usedPct}
+              >
+                <div className="h-full bg-brand rounded" style={{ width: `${usedPct}%` }} />
               </div>
-              <div className="text-xs text-secondary mb-3.5">
-                {t('settingsHome.usedOfLimit', { used: limitSummary.used, total: limitSummary.dailyLimit, remaining: limitSummary.remaining })}
+              <div className="text-xs text-secondary">
+                {limitSummary.featureEnabled && limitSummary.activeTier
+                  ? t('settingsHome.planTierLeft', { tier: limitSummary.activeTier.label, date: fmtLimitDate(limitSummary.activeTier.expiresAt, locale), n: limitSummary.remaining })
+                  : t('settingsHome.planFreeLeft', { n: limitSummary.remaining })}
               </div>
-
-              {limitSummary.featureEnabled && (
-                limitSummary.activeTier ? (
-                  <div
-                    className="inline-flex items-center rounded-pill px-3 py-1.5 text-xs font-semibold mb-3.5"
-                    style={{ background: 'var(--color-bg-brand-tint)', color: 'var(--color-text-brand)' }}
-                  >
-                    {t('settingsHome.tierActiveUntil', { tier: limitSummary.activeTier.label, date: fmtLimitDate(limitSummary.activeTier.expiresAt, locale) })}
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center rounded-pill px-3 py-1.5 text-xs font-semibold mb-3.5 bg-muted text-secondary">
-                    {t('settingsHome.freeBaseLimit')}
-                  </div>
-                )
-              )}
-
-              <Button onClick={() => router.push('/main/limit')}>{t('settingsHome.requestLimitIncrease')}</Button>
             </>
           ) : (
             <>
-              <div className="gizku-skeleton h-4 w-32 mb-2" />
-              <div className="gizku-skeleton h-6 w-40 mb-3" />
-              <div className="gizku-skeleton h-10 w-full" />
+              <div className="gizku-skeleton h-2 w-full" />
+              <div className="gizku-skeleton h-3 w-[170px]" />
             </>
           )}
-        </Card>
 
-        <Card className="overflow-hidden mb-4">
-          <ListItem
-            label={t('settingsHome.usageHistory')}
-            leadingIcon={<IconHistory size={16} />}
-            onClick={() => router.push('/main/limit/riwayat')}
-          />
-        </Card>
-
-        <Card className="overflow-hidden mb-4">
-          <ListItem
-            label={t('settingsHome.telegramSettings')}
-            supporting={profile ? (profile.telegramId ? t('settingsHome.telegramConnectedAs', { username: profile.telegramUsername ?? '' }) : t('settingsHome.telegramNotConnected')) : undefined}
-            leadingIcon={<IconTelegram size={16} />}
-            onClick={() => router.push('/main/settings/telegram')}
-          />
-        </Card>
-
-        <Card className="overflow-hidden mb-4">
-          <div style={{ borderBottom: '1px solid var(--color-border-default)' }}>
-            <ListItem label={t('settingsHome.changePassword')} leadingIcon={<IconLock size={16} strokeWidth={1.8} />} onClick={() => router.push('/main/settings/change-password')} />
+          <div className="flex gap-2 mt-0.5">
+            <button
+              type="button"
+              onClick={() => router.push('/main/limit')}
+              className="gz-press flex-1 h-11 rounded-xl bg-brand text-white text-base font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2"
+            >
+              {t('settingsHome.requestShort')}
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push('/main/limit/riwayat')}
+              aria-label={t('settingsHome.usageHistory')}
+              title={t('settingsHome.usageHistory')}
+              className="gz-press w-11 h-11 rounded-xl border bg-surface flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+              style={{ borderColor: 'var(--color-border-strong)' }}
+            >
+              <IconHistory size={18} color="var(--color-text-primary)" />
+            </button>
           </div>
-          <div style={{ borderBottom: '1px solid var(--color-border-default)' }}>
-            <ListItem label={t('settingsHome.changeEmail')} supporting={profile?.email ?? undefined} leadingIcon={<IconMail size={16} />} onClick={() => router.push('/main/settings/change-email')} />
-          </div>
-          <ListItem label={t('settingsHome.sendFeedback')} leadingIcon={<IconReport size={16} />} onClick={() => router.push('/main/settings/feedback')} />
         </Card>
 
+        {/* Telegram, password, email, masukan */}
         <Card className="overflow-hidden mb-4">
-          <div style={{ borderBottom: '1px solid var(--color-border-default)' }}>
-            <ListItem label={t('language.settingsRowLabel')} leadingIcon={<IconGlobe size={16} />} onClick={() => router.push('/main/settings/language')} />
-          </div>
-          <div style={{ borderBottom: '1px solid var(--color-border-default)' }}>
-            <ListItem label={t('settingsHome.about')} supporting="v1.2.0" leadingIcon={<IconInfo size={16} />} onClick={() => router.push('/main/settings/about')} />
-          </div>
-          <ListItem label={t('settingsHome.logout')} danger leadingIcon={<IconLogout size={16} />} showChevron={false} onClick={() => setLogoutConfirm(true)} />
+          <SettingsRow icon={<IconTelegram size={18} color="#229ED9" />} label={t('settingsHome.telegramSettings')} onClick={() => router.push('/main/settings/telegram')} />
+          <SettingsRow icon={<IconLock size={18} color="var(--color-text-primary)" />} label={t('settingsHome.changePassword')} onClick={() => router.push('/main/settings/change-password')} />
+          <SettingsRow icon={<IconMail size={18} color="var(--color-text-primary)" />} label={t('settingsHome.changeEmail')} onClick={() => router.push('/main/settings/change-email')} />
+          <SettingsRow icon={<IconReport size={18} color="var(--color-text-primary)" />} label={t('settingsHome.sendFeedback')} onClick={() => router.push('/main/settings/feedback')} last />
         </Card>
 
-        <div className="text-center text-2xs text-tertiary mt-3">{t('settingsHome.footer')}</div>
+        {/* Bahasa, tentang, keluar */}
+        <Card className="overflow-hidden mb-4">
+          <SettingsRow icon={<IconGlobe size={18} color="var(--color-text-primary)" />} label={t('language.settingsRowLabel')} onClick={() => router.push('/main/settings/language')} />
+          <SettingsRow icon={<IconInfo size={18} color="var(--color-text-primary)" />} label={t('settingsHome.about')} onClick={() => router.push('/main/settings/about')} />
+          <button
+            type="button"
+            onClick={() => setLogoutConfirm(true)}
+            className="w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500"
+          >
+            <span className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: 'rgba(194,91,88,0.1)' }}>
+              <IconLogout size={15} color="var(--color-danger)" />
+            </span>
+            <span className="flex-1 text-md font-medium" style={{ color: 'var(--color-danger)' }}>{t('settingsHome.logout')}</span>
+          </button>
+        </Card>
+
+        <div className="text-center text-2xs text-tertiary mt-2">{t('settingsHome.footer', { year: new Date().getFullYear() })}</div>
       </div>
 
       <Dialog
@@ -213,5 +207,21 @@ export default function SettingsPage() {
         ]}
       />
     </div>
+  )
+}
+
+/** Baris menu Pengaturan (sama dengan app mobile): ikon polos, label, chevron. */
+function SettingsRow({ icon, label, onClick, last }: { icon: React.ReactNode; label: string; onClick: () => void; last?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="w-full flex items-center gap-3 px-4 py-4 text-left cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500"
+      style={last ? undefined : { borderBottom: '1px solid var(--color-border-default)' }}
+    >
+      <span className="shrink-0 flex items-center">{icon}</span>
+      <span className="flex-1 min-w-0 text-md font-medium text-primary truncate">{label}</span>
+      <IconChevronRight size={14} color="var(--color-text-tertiary)" />
+    </button>
   )
 }
