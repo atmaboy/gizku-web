@@ -86,7 +86,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       group: 'Infrastruktur',
       items: [
         { name: 'Supabase', description: 'PostgreSQL (Drizzle ORM) + Storage untuk file upload.' },
-        { name: 'Cron job', description: 'send-scheduled-blasts, prune-notifications, prune-deleted-meals & expire-premium-orders, dipicu lewat cron-job.org. Data pemakaian harian (daily_usage) disimpan permanen.' },
+        { name: 'Cron job', description: 'send-scheduled-blasts, prune-notifications, prune-deleted-meals & expire-premium-orders, dipicu Scheduled Tasks Coolify lewat scripts/cron.mjs (log per eksekusi + notifikasi gagal ke Telegram). Blast terjadwal dicek tiap 5 menit. Data pemakaian harian (daily_usage) disimpan permanen.' },
         { name: 'Vercel Analytics & Speed Insights', description: 'Page view dan web vitals otomatis. Merge ke main = deploy production.' },
         { name: 'CORS global', description: 'Middleware untuk semua /api/* agar bisa diakses aplikasi mobile.' },
         { name: 'Log ulasan Google Play (in-app review)', description: 'POST /api/app-events menyimpan event requested/completed/error/skipped dari app mobile ke tabel review_prompt_log (sql/026) untuk dashboard Metabase. likely_shown hanya perkiraan dari durasi.' },
@@ -152,6 +152,15 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.25.4',
+      date: '2026-12-13',
+      note: 'Setelah deploy: buat Scheduled Tasks di app Coolify (production dan staging) sesuai tabel /api/cron/* di README, aktifkan notifikasi kegagalan scheduled task ke Telegram, pastikan CRON_SECRET terisi, lalu matikan semua job di cron-job.org setelah eksekusi pertama sukses.',
+      changes: [
+        { type: 'improve', text: 'Blast notifikasi terjadwal kini terkirim paling lambat 5 menit setelah jam yang dipilih admin (sebelumnya cron hanya jalan sekali sehari, jadi blast bisa telat sampai 24 jam).' },
+        { type: 'chore', text: 'Cron dipicu dari server sendiri lewat Scheduled Tasks Coolify (skrip scripts/cron.mjs), menggantikan cron-job.org. Setiap eksekusi tercatat di log Coolify, dan kegagalan (HTTP error, app mati, timeout) dikirim sebagai notifikasi.' },
+      ],
+    },
     {
       version: '1.25.3',
       date: '2026-12-13',

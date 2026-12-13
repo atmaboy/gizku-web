@@ -42,7 +42,7 @@ Backend ini juga menjadi **satu-satunya API** untuk [gizku-mobile](https://githu
 
 ### ⚙️ Infrastruktur
 - 🗄️ **Supabase** — database PostgreSQL utama (via Drizzle ORM) sekaligus Supabase Storage untuk file upload (hero image, bukti transfer limit, dll)
-- ⏱️ **Cron job** — `send-scheduled-blasts` (setiap hari 00:00) mengirim blast terjadwal, ditambah cron pembersih inbox, meal terhapus, dan pesanan Premium kedaluwarsa. Data `daily_usage` disimpan permanen (tidak dipangkas). Dipicu lewat **[cron-job.org](https://cron-job.org)** (pemicu eksternal; app jalan di Coolify, tanpa Vercel Cron) — lihat catatan di bagian [`/api/cron/*`](#apicron-dipicu-eksternal)
+- ⏱️ **Cron job** — `send-scheduled-blasts` (tiap 5 menit) mengirim blast terjadwal, ditambah cron pembersih inbox, meal terhapus, dan pesanan Premium kedaluwarsa. Data `daily_usage` disimpan permanen (tidak dipangkas). Dipicu oleh **Scheduled Tasks Coolify** lewat `scripts/cron.mjs` — lihat bagian [`/api/cron/*`](#apicron-dipicu-eksternal)
 - 📈 **Vercel Analytics & Speed Insights** — tracking page view dan web vitals otomatis
 - 🌐 **CORS global** — di-inject lewat middleware untuk semua route `/api/*`, agar bisa diakses dari aplikasi mobile
 
@@ -124,7 +124,7 @@ gizku-web/
 │       │   ├── verify/route.ts       # GET dipanggil bot untuk verifikasi & link akun
 │       │   └── webhook/route.ts      # POST webhook Telegram (pesan masuk ke bot)
 │       ├── cron/
-│       │   └── send-scheduled-blasts/route.ts  # GET (dipicu cron-job.org) kirim blast terjadwal
+│       │   └── <nama>/route.ts       # GET (dipicu Scheduled Tasks Coolify via scripts/cron.mjs), lihat tabel /api/cron/*
 │       └── admin/
 │           ├── route.ts              # Login/logout admin; CRUD user, config, maintenance, laporan
 │           ├── upload-image/route.ts # POST upload hero image ke Supabase Storage
@@ -206,7 +206,7 @@ cp .env.example .env.local
 | `TELEGRAM_WHITELIST_ENABLED` | `true` untuk membatasi bot hanya ke ID tertentu — **hanya untuk dev/staging**, tanpa efek di production |
 | `TELEGRAM_WHITELIST_IDS` | Daftar Telegram user ID yang diizinkan (comma-separated), dipakai jika whitelist aktif |
 | `EXPO_ACCESS_TOKEN` | Opsional — hanya diperlukan jika project Expo mengaktifkan "Enhanced Security" untuk push notification |
-| `CRON_SECRET` | Melindungi endpoint `/api/cron/*` dari akses publik; diset sebagai `Authorization: Bearer <CRON_SECRET>` di job cron-job.org (lihat [Cara Deploy](#cara-deploy-ke-vercel)) |
+| `CRON_SECRET` | Melindungi endpoint `/api/cron/*` dari akses publik; dikirim `scripts/cron.mjs` sebagai `Authorization: Bearer <CRON_SECRET>`. Wajib diisi di production: bila kosong, endpoint cron terbuka untuk siapa saja |
 | `NEXT_PUBLIC_APP_ENV` | Set ke `staging` atau `preview` di environment non-production agar `StagingBanner` tampil |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Measurement ID Google Analytics 4 (GA4 property > Admin > Data Streams > Web stream). Kosongkan untuk mematikan GA. |
 
@@ -392,15 +392,21 @@ Endpoint publik (tanpa autentikasi), sumber konten CMS untuk halaman publik:
 ---
 
 <a id="apicron-dipicu-eksternal"></a>
-### `/api/cron/*` (dipicu eksternal)
+### `/api/cron/*` (Scheduled Tasks Coolify)
 
 Dilindungi header `Authorization: Bearer <CRON_SECRET>` — memanggil tanpa secret yang benar akan ditolak (`401`).
 
-Jadwal dijalankan oleh **[cron-job.org](https://cron-job.org)** (layanan cron eksternal gratis) yang melakukan `GET` HTTP request langsung ke endpoint ini dengan header `Authorization: Bearer <CRON_SECRET>` sesuai jadwal masing-masing.
+Jadwal dijalankan oleh **Scheduled Tasks** di app Coolify (production dan staging). Tiap task menjalankan perintah di dalam container app:
 
-| Endpoint | Jadwal | Keterangan |
+```bash
+node scripts/cron.mjs <nama>    # mis. node scripts/cron.mjs send-scheduled-blasts
+```
+
+`scripts/cron.mjs` memanggil `http://127.0.0.1:$PORT/api/cron/<nama>` dengan `CRON_SECRET`, mencetak status + respons ke log task, dan keluar dengan kode 1 bila HTTP bukan 2xx, app tidak bisa dihubungi, atau lewat 120 detik. Coolify lalu menandai eksekusi itu gagal dan mengirim notifikasi (aktifkan notifikasi kegagalan scheduled task di **Notifications** Coolify, channel Telegram).
+
+| Endpoint (nama task) | Jadwal (UTC) | Keterangan |
 |---|---|---|
-| `/api/cron/send-scheduled-blasts` | `0 0 * * *` (setiap hari 00:00 UTC) | Kirim `notification_blasts` berstatus `scheduled` yang jadwalnya sudah lewat |
+| `/api/cron/send-scheduled-blasts` | `*/5 * * * *` (tiap 5 menit) | Kirim `notification_blasts` berstatus `scheduled` yang jadwalnya sudah lewat. Aman dijalankan sering: tiap blast dikunci (`scheduled` → `sending`) sebelum dikirim |
 | `/api/cron/prune-notifications` | `15 3 * * *` (setiap hari 03:15 UTC) | Bersihkan notifikasi inbox lama |
 | `/api/cron/prune-deleted-meals` | `30 3 * * *` (setiap hari 03:30 UTC) | Hapus permanen meal terhapus yang lewat masa simpan |
 | `/api/cron/expire-premium-orders` | `45 3 * * *` (setiap hari 03:45 UTC) | Ubah pesanan Premium `pending` yang lewat batas bayar jadi `expired` |
@@ -472,17 +478,12 @@ npm install
 
 > ⚠️ **Deployment Protection:** Pastikan **Settings → Deployment Protection** di-set ke `Disabled` agar user eksternal dan aplikasi mobile bisa mengakses API.
 
-### 5. Siapkan Cron Job (cron-job.org)
+### 5. Siapkan Cron Job (Scheduled Tasks Coolify)
 
-Project ini masih berjalan di plan Vercel **Hobby** (gratis), yang tidak menjalankan `vercel.json` cron sesuai jadwal presisi (dibatasi maks. sekali/hari, waktu eksekusi tidak dijamin). Jadwal aktual dijalankan lewat [cron-job.org](https://cron-job.org):
-
-1. Daftar/login di [cron-job.org](https://cron-job.org)
-2. Buat cronjob baru yang memanggil `GET` ke tiap endpoint di tabel [`/api/cron/*`](#apicron-dipicu-eksternal) sesuai jadwalnya, mis.:
-   - `https://<domain-kamu>/api/cron/send-scheduled-blasts` — jadwal harian `00:00 UTC`
-3. Di tiap job, tambahkan custom header `Authorization: Bearer <CRON_SECRET>` (nilai yang sama dengan env var `CRON_SECRET` di Vercel)
-4. Aktifkan notifikasi kegagalan (email) di cron-job.org agar tahu jika salah satu job gagal jalan
-
-> Jika project di-upgrade ke plan **Pro**, cron bawaan Vercel (`vercel.json`) bisa dipakai langsung tanpa perlu cron-job.org — cukup pastikan `CRON_SECRET` tetap diset di Project Settings.
+1. Pastikan env `CRON_SECRET` sudah diisi di app Coolify.
+2. Di app Coolify → **Scheduled Tasks** → **+ Add**, buat satu task per baris tabel [`/api/cron/*`](#apicron-dipicu-eksternal): *Command* `node scripts/cron.mjs <nama>`, *Frequency* sesuai kolom jadwal.
+3. Di **Notifications** Coolify, aktifkan channel Telegram dan notifikasi kegagalan scheduled task.
+4. Cek log eksekusi pertama tiap task: harus `HTTP 200` (mis. `{"processed":0}`).
 
 ---
 
@@ -652,7 +653,7 @@ Seluruh konfigurasi landing disimpan sebagai **satu dokumen JSON** tervalidasi Z
 | i18n | Context provider custom (ID/EN) |
 | Analytics | Vercel Analytics, Vercel Speed Insights |
 | Database hosting | Supabase (PostgreSQL + Storage) |
-| Scheduler | cron-job.org (eksternal) memicu `/api/cron/*` — plan Vercel saat ini **Hobby**, jadi cron bawaan Vercel (`vercel.json`) tidak dipakai |
+| Scheduler | Scheduled Tasks Coolify menjalankan `scripts/cron.mjs` untuk memicu `/api/cron/*` |
 | Deploy | Vercel + Custom Domain |
 
 ---

@@ -1,5 +1,5 @@
 /**
- * Cron endpoint — dipanggil cron eksternal (cron-job.org) secara berkala untuk mengirim
+ * Cron endpoint — dipicu tiap 5 menit oleh Scheduled Tasks Coolify (scripts/cron.mjs) untuk mengirim
  * notification_blasts yang sudah dijadwalkan (status='scheduled' dan
  * scheduled_at <= sekarang). Dilindungi CRON_SECRET.
  */
