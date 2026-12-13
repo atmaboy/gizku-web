@@ -7,10 +7,10 @@ import {
 } from 'lucide-react'
 import AdminPage from '@/components/admin/shell/AdminPage'
 import {
-  Alert, Avatar, Badge, Button, Card, CardTool, EmptyState, FormField, KeyValue, Modal, Progress, Select, Skeleton, Textarea,
+  Alert, Avatar, Badge, Button, Card, CardTool, EmptyState, FormField, KeyValue, Modal, Progress, Select, Skeleton, Textarea, TrackedLink,
 } from '@/components/admin/ui'
 import {
-  AttachmentThumb, FolderCard, SourcePill, STATUS_LABEL, countByStatus, displayName,
+  AttachmentThumb, FeedbackPill, FolderCard, RatingStars, SourcePill, STATUS_LABEL, countByStatus, displayName, isPlanFeedback,
   type Attachment, type ReportRow, type ReportStatus, type ThreadData,
 } from '@/components/admin/reports/shared'
 import { fmtDateLongID, fmtDateTimePrecise, fmtRelativeID, cn } from '@/lib/utils'
@@ -300,6 +300,23 @@ export default function ReportDetailPage() {
     </Alert>
   )
 
+  const fbMeta = report.meta ?? null
+  const fbStage = fbMeta?.stage === 'mid' && fbMeta.periodStart && fbMeta.days
+    ? `Hari ke-${Math.max(1, Math.floor((new Date(report.createdAt).getTime() - new Date(fbMeta.periodStart).getTime()) / 86_400_000) + 1)} dari ${fbMeta.days}`
+    : fbMeta?.stage === 'end' && fbMeta.periodEnd
+      ? `${Math.max(0, Math.ceil((new Date(fbMeta.periodEnd).getTime() - new Date(report.createdAt).getTime()) / 86_400_000))} hari sebelum berakhir`
+      : 'Dari tombol Beri masukan'
+  const feedbackInfo = isPlanFeedback(report) ? (
+    <div className="px-4 py-3 border-b border-border bg-[#fdfbf7]">
+      <KeyValue dense items={[
+        { label: 'Rating', value: report.rating ? <span className="inline-flex items-center gap-2"><RatingStars n={report.rating} size={14} />{report.rating} dari 5</span> : '-' },
+        { label: 'Diminta saat', value: fbStage },
+        { label: 'Masa paket', value: fbMeta?.periodStart && fbMeta.periodEnd ? `${fmtDateLongID(fbMeta.periodStart)} – ${fmtDateLongID(fbMeta.periodEnd)}` : '-' },
+        { label: 'Paket', value: <TrackedLink href="/admin/premium/requests?status=paid" className="text-green-700 font-semibold hover:underline">Lihat di Permintaan Paket →</TrackedLink> },
+      ]} />
+    </div>
+  ) : null
+
   return (
     <AdminPage title="Detail Laporan" breadcrumb={crumbs}>
       <div className="lg:hidden">
@@ -336,6 +353,7 @@ export default function ReportDetailPage() {
                   <h2 className="text-lg font-semibold text-primary truncate">{name}</h2>
                   <span className="text-sm text-secondary">#{report.ticketNumber}</span>
                   <SourcePill source={report.source} />
+                  <FeedbackPill r={report} stars={false} />
                 </div>
                 <p className="text-sm text-secondary mt-0.5">
                   Dibuat {fmtDateTimePrecise(report.createdAt)} · diperbarui {fmtRelativeID(report.updatedAt)}
@@ -344,6 +362,7 @@ export default function ReportDetailPage() {
               </div>
               {statusSelect('d', 'w-[200px] shrink-0')}
             </div>
+            {feedbackInfo}
             <ThreadView thread={thread} name={name} />
             <div ref={threadEndRef} />
           </Card>
@@ -383,6 +402,7 @@ export default function ReportDetailPage() {
 
           {/* Mobile thread */}
           <div className="lg:hidden">
+            {feedbackInfo}
             <ThreadView thread={thread} name={name} mobile />
           </div>
 

@@ -10,6 +10,8 @@
  * POST {action:'reserve_code', tierId}                                — purely computed, nothing persisted
  * POST {action:'submit_request', tierId, uniqueCode, proofImageUrl, senderAccountHolder, senderAccountNumber, senderBankName, note?} — creates a pending request
  */
+import { applyPremiumFloor } from '@/lib/premiumQuota'
+import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { limitRequests, users, dailyUsage } from '@/drizzle/schema'
@@ -109,11 +111,11 @@ async function handleGet(req: NextRequest, userId: string) {
 
   if (action === 'summary') {
     const [[u], globalLimit, featureEnabled] = await Promise.all([
-      db.select({ dailyLimit: users.dailyLimit }).from(users).where(eq(users.id, userId)).limit(1),
+      db.select({ dailyLimit: users.dailyLimit, premiumUntil: users.premiumUntil }).from(users).where(eq(users.id, userId)).limit(1),
       getGlobalLimit(),
       isLimitFeatureEnabled(),
     ])
-    const floor = u?.dailyLimit ?? globalLimit
+    const floor = applyPremiumFloor(u?.dailyLimit ?? globalLimit, u?.premiumUntil, (await getGoalsConfig()).premiumSale.premiumDailyQuota)
     const active = await getActiveTier(userId)
     const dailyLimit = active ? Math.max(floor, active.totalPerDay) : floor
 

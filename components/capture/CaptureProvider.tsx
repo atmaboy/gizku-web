@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import ScreenHeader from '@/components/ui/ScreenHeader'
@@ -9,9 +9,10 @@ import {
   IconCamera, IconGallery, IconSearch, IconEdit, IconTrash, IconCheck,
   IconInfo, IconAlertCircle,
 } from '@/components/ui/icons'
-import { CaptureContext, MEAL_SAVED_EVENT } from './CaptureContext'
+import { CAPTURE_MENU_ID, CaptureContext, MEAL_SAVED_EVENT } from './CaptureContext'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 import { pickLocalizedText } from '@/lib/i18n/localizedAnalysis'
+import { Spinner } from '@/components/ui/Spinner'
 
 type Dish = {
   name: string
@@ -144,6 +145,20 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
 
   function openCaptureMenu() {
     setMenuOpen(true)
+  }
+
+  // Esc menutup menu; saat terbuka, fokus pindah ke pilihan pertama.
+  useEffect(() => {
+    if (!menuOpen) return
+    const first = document.querySelector<HTMLButtonElement>(`#${CAPTURE_MENU_ID} [data-capture-first]`)
+    first?.focus({ preventScroll: true })
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
+  function toggleCaptureMenu() {
+    setMenuOpen(v => !v)
   }
 
   function closeCaptureMenu() {
@@ -327,7 +342,7 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
   const localizedAssessment = result ? pickLocalizedText(result.assessment, result.assessmentEn, language) : undefined
 
   return (
-    <CaptureContext.Provider value={{ openCaptureMenu }}>
+    <CaptureContext.Provider value={{ openCaptureMenu, toggleCaptureMenu, menuOpen }}>
       {children}
 
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden"
@@ -335,38 +350,56 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
       <input ref={galleryRef} type="file" accept="image/*" className="hidden"
         onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) handleFile(f) }} />
 
-      {menuOpen && (
-        <div
-          onClick={closeCaptureMenu}
-          className="absolute inset-0 z-[250]"
-          style={{ background: 'var(--color-bg-scrim)' }}
-        >
-          <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: 182 }}>
+      {/* Menu tangkap: selalu ter-mount supaya bisa dianimasikan masuk/keluar (lihat .gz-capture di globals.css). */}
+      <div
+        className="gz-capture fixed inset-0 z-[250]"
+        data-open={menuOpen ? 'true' : 'false'}
+        aria-hidden={!menuOpen}
+        onClick={closeCaptureMenu}
+      >
+        <div className="gz-capture-scrim absolute inset-0" style={{ background: 'var(--color-bg-scrim)' }} />
+        <div className="relative h-full max-w-[480px] mx-auto">
+          <div
+            id={CAPTURE_MENU_ID}
+            role="menu"
+            aria-label={t('nav.captureAriaLabel')}
+            className="absolute flex flex-col items-end gap-3.5"
+            style={{ right: 20, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px + 64px + 16px)' }}
+          >
             <button
+              type="button"
+              role="menuitem"
+              tabIndex={menuOpen ? 0 : -1}
               onClick={e => { e.stopPropagation(); pickCamera() }}
-              aria-label={t('nav.takePhoto')}
-              className="w-[52px] h-[52px] rounded-full bg-surface shadow-md flex items-center justify-center cursor-pointer"
+              className="gz-capture-row flex items-center gap-2.5 cursor-pointer"
+              style={{ ['--gz-row-delay' as string]: '60ms' }}
+              data-capture-first
             >
-              <IconCamera size={20} color="var(--color-text-primary)" />
+              <span className="whitespace-nowrap text-sm font-medium text-primary bg-surface shadow-sm px-3 py-1.5 rounded-sm">
+                {t('nav.takePhoto')}
+              </span>
+              <span className="w-16 h-16 rounded-full bg-surface shadow-md flex items-center justify-center">
+                <IconCamera size={24} color="var(--color-text-primary)" />
+              </span>
             </button>
-            <span className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-medium text-primary bg-surface shadow-sm px-3 py-1.5 rounded-sm" style={{ right: 'calc(100% + 12px)' }}>
-              {t('nav.takePhoto')}
-            </span>
-          </div>
-          <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: 114 }}>
             <button
+              type="button"
+              role="menuitem"
+              tabIndex={menuOpen ? 0 : -1}
               onClick={e => { e.stopPropagation(); pickGallery() }}
-              aria-label={t('nav.pickGallery')}
-              className="w-[52px] h-[52px] rounded-full bg-surface shadow-md flex items-center justify-center cursor-pointer"
+              className="gz-capture-row flex items-center gap-2.5 cursor-pointer"
+              style={{ ['--gz-row-delay' as string]: '0ms' }}
             >
-              <IconGallery size={20} color="var(--color-text-primary)" />
+              <span className="whitespace-nowrap text-sm font-medium text-primary bg-surface shadow-sm px-3 py-1.5 rounded-sm">
+                {t('nav.pickGallery')}
+              </span>
+              <span className="w-16 h-16 rounded-full bg-surface shadow-md flex items-center justify-center">
+                <IconGallery size={24} color="var(--color-text-primary)" />
+              </span>
             </button>
-            <span className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-medium text-primary bg-surface shadow-sm px-3 py-1.5 rounded-sm" style={{ right: 'calc(100% + 12px)' }}>
-              {t('nav.pickGallery')}
-            </span>
           </div>
         </div>
-      )}
+      </div>
 
       {step !== 'idle' && (
         <div className="absolute inset-0 z-[260] bg-page flex flex-col">
@@ -380,10 +413,7 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
           <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
             {step === 'analyzing' && (
               <div className="flex flex-col items-center justify-center gap-3.5 text-center py-16 h-full">
-                <div
-                  className="w-16 h-16 rounded-full animate-spin"
-                  style={{ border: '3px solid var(--color-border-default)', borderTopColor: 'var(--color-bg-brand)' }}
-                />
+                <Spinner size={64} color="var(--color-bg-brand)" />
                 <div className="text-lg font-semibold text-primary mt-2">{t('captureModal.analyzingTitle')}</div>
                 <div className="text-sm text-secondary">{t('captureModal.analyzingSubtitle')}</div>
               </div>

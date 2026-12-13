@@ -2,71 +2,74 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { IconHistory, IconSettings, IconCamera } from './icons'
-import { useCapture } from '@/components/capture/CaptureContext'
+import { IconHistory, IconCamera, IconClose, IconProgress } from './icons'
+import { CAPTURE_MENU_ID, useCapture } from '@/components/capture/CaptureContext'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
+/** Tinggi area yang ditempati nav melayang (tanpa safe area): 12 jarak bawah + 64 tombol + 24 napas. */
+export const FLOATING_NAV_CLEARANCE = 100
+
+/**
+ * Nav bawah melayang (sama dengan app mobile): pil kaca berisi tab, dan tombol kamera bulat terpisah
+ * di kanan yang membuka menu Ambil Foto / Pilih dari Galeri. Saat menu terbuka, ikon kamera berputar
+ * jadi X dan nav tetap di atas scrim supaya bisa dipakai untuk menutup.
+ */
 export default function BottomNav() {
   const pathname = usePathname()
-  const { openCaptureMenu } = useCapture()
+  const { toggleCaptureMenu, menuOpen } = useCapture()
   const { t } = useTranslation()
 
   const TABS = [
     { href: '/main/riwayat', label: t('nav.riwayat'), icon: IconHistory },
-    { href: '/main/settings', label: t('nav.settings'), icon: IconSettings },
+    { href: '/main/progres', label: t('nav.stats'), icon: IconProgress },
   ] as const
 
   return (
-    <div
-      className="sticky bottom-0 left-0 right-0 z-20"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+    <nav
+      aria-label={t('nav.ariaLabel')}
+      className="fixed left-0 right-0 bottom-0 z-[260] pointer-events-none"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px)' }}
     >
-      <div className="relative">
-        <div className="flex bg-surface" style={{ height: 72, paddingTop: 1 }}>
+      <div className="max-w-[480px] mx-auto px-5 flex items-center gap-3">
+        <div className="gz-nav-pill pointer-events-auto flex-1 flex gap-1 p-1.5 rounded-[36px]">
           {TABS.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || pathname.startsWith(href + '/')
+            const color = active ? 'var(--color-icon-active)' : 'var(--color-icon-secondary)'
             return (
               <Link
                 key={href}
                 href={href}
-                className="flex-1 flex flex-col items-center justify-center gap-1"
+                aria-current={active ? 'page' : undefined}
+                className="gz-press flex-1 h-14 rounded-[28px] flex flex-col items-center justify-center gap-[3px] transition-colors duration-150"
+                style={{ background: active ? 'var(--color-bg-active-tile)' : 'transparent' }}
               >
-                <Icon size={20} color={active ? 'var(--color-text-brand)' : 'var(--color-text-secondary)'} />
-                <span
-                  className="text-2xs"
-                  style={{ color: active ? 'var(--color-text-brand)' : 'var(--color-text-secondary)', fontWeight: active ? 600 : 500 }}
-                >
-                  {label}
-                </span>
+                <Icon size={24} color={color} />
+                <span className="text-[11px] leading-[14px] font-semibold" style={{ color }}>{label}</span>
               </Link>
             )
           })}
         </div>
 
-        {/* Garis atas bar + notch melengkung di sekeliling FAB (kamera "floating") */}
-        <div className="absolute top-0 left-0 right-0 flex items-start pointer-events-none" aria-hidden>
-          <div className="flex-1" style={{ height: 1, background: 'var(--color-border-default)' }} />
-          <svg width="120" height="52" viewBox="0 0 120 52" style={{ display: 'block', flexShrink: 0 }}>
-            <path
-              d="M 0 0.5 L 18 0.5 A 8 8 0 0 1 25.91 9.72 A 34.5 34.5 0 1 0 94.09 9.72 A 8 8 0 0 1 102 0.5 L 120 0.5"
-              fill="var(--color-bg-page)"
-              stroke="var(--color-border-default)"
-              strokeWidth="1"
-            />
-          </svg>
-          <div className="flex-1" style={{ height: 1, background: 'var(--color-border-default)' }} />
-        </div>
-
         <button
           type="button"
-          onClick={openCaptureMenu}
+          onClick={toggleCaptureMenu}
           aria-label={t('nav.captureAriaLabel')}
-          className="gz-fab absolute left-1/2 -translate-x-1/2 flex items-center justify-center rounded-full cursor-pointer"
-          style={{ top: -26, width: 56, height: 56 }}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          aria-controls={CAPTURE_MENU_ID}
+          data-open={menuOpen ? 'true' : 'false'}
+          className="gz-camera gz-press pointer-events-auto shrink-0 w-16 h-16 rounded-full flex items-center justify-center cursor-pointer"
         >
-          <IconCamera size={24} color="#fff" strokeWidth={2} />
+          <span className="gz-camera-icon relative w-7 h-7" aria-hidden>
+            <span className="gz-camera-layer gz-camera-cam absolute inset-0 flex items-center justify-center">
+              <IconCamera size={28} color="#fff" />
+            </span>
+            <span className="gz-camera-layer gz-camera-close absolute inset-0 flex items-center justify-center">
+              <IconClose size={28} color="#fff" />
+            </span>
+          </span>
         </button>
       </div>
-    </div>
+    </nav>
   )
 }

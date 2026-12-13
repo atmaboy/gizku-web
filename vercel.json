@@ -15,6 +15,10 @@
     {
       "path": "/api/cron/prune-deleted-meals",
       "schedule": "30 3 * * *"
+    },
+    {
+      "path": "/api/cron/expire-premium-orders",
+      "schedule": "45 3 * * *"
     }
   ]
 }

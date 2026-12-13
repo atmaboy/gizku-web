@@ -8,8 +8,10 @@ export const GOALS_CONFIG_KEY = 'goals_tracker_config'
 export type FeatureKey = 'daily' | 'dailyPast' | 'weekly' | 'monthly' | 'macro' | 'recs'
 export const FEATURE_KEYS: FeatureKey[] = ['daily', 'dailyPast', 'weekly', 'monthly', 'macro', 'recs']
 
+import { DEFAULT_PREMIUM_SALE, mergePremiumSale, validatePremiumSale, type PremiumCopy, type PremiumSaleConfig } from '@/lib/premiumSale'
+export type { PremiumCopy, PremiumSaleConfig }
+
 export type FeatureSetting = { on: boolean; premium: boolean }
-export type PremiumCopy = { title: string; body: string }
 
 export type GoalsConfig = {
   enabled: boolean
@@ -17,7 +19,7 @@ export type GoalsConfig = {
   features: Record<FeatureKey, FeatureSetting>
   target: { defaultKcal: number; minKcal: number; maxKcal: number; tolerancePct: number; presets: number[] }
   macroDefault: { proteinPct: number; carbsPct: number; fatPct: number; tolerancePct: number }
-  premiumSale: { mode: 'soon'; copy: { id: PremiumCopy; en: PremiumCopy } }
+  premiumSale: PremiumSaleConfig
   recCountPerTab: number
 }
 
@@ -34,13 +36,7 @@ export const DEFAULT_GOALS_CONFIG: GoalsConfig = {
   },
   target: { defaultKcal: 2000, minKcal: 1200, maxKcal: 4000, tolerancePct: 10, presets: [1600, 1800, 2000, 2200, 2500] },
   macroDefault: { proteinPct: 20, carbsPct: 50, fatPct: 30, tolerancePct: 5 },
-  premiumSale: {
-    mode: 'soon',
-    copy: {
-      id: { title: 'Gizku Premium', body: 'Premium akan dijual satu paket dengan tambahan kuota analisa foto. Paketnya masih kami siapkan.' },
-      en: { title: 'Gizku Premium', body: "Premium will be sold as one bundle with extra photo-analysis quota. We're still preparing it." },
-    },
-  },
+  premiumSale: DEFAULT_PREMIUM_SALE,
   recCountPerTab: 3,
 }
 
@@ -64,12 +60,6 @@ export function mergeGoalsConfig(raw: unknown): GoalsConfig {
     ? t.presets.filter((n): n is number => typeof n === 'number' && Number.isFinite(n)).map(Math.round)
     : d.target.presets
   const m = isObj(r.macroDefault) ? r.macroDefault : {}
-  const sale = isObj(r.premiumSale) ? r.premiumSale : {}
-  const copy = isObj(sale.copy) ? sale.copy : {}
-  const lang = (k: 'id' | 'en'): PremiumCopy => {
-    const c = isObj(copy[k]) ? copy[k] as Record<string, unknown> : {}
-    return { title: str(c.title, d.premiumSale.copy[k].title), body: str(c.body, d.premiumSale.copy[k].body) }
-  }
   return {
     enabled: bool(r.enabled, d.enabled),
     allowEdit: bool(r.allowEdit, d.allowEdit),
@@ -87,7 +77,7 @@ export function mergeGoalsConfig(raw: unknown): GoalsConfig {
       fatPct: num(m.fatPct, d.macroDefault.fatPct),
       tolerancePct: num(m.tolerancePct, d.macroDefault.tolerancePct),
     },
-    premiumSale: { mode: 'soon', copy: { id: lang('id'), en: lang('en') } },
+    premiumSale: mergePremiumSale(r.premiumSale),
     recCountPerTab: [2, 3, 4].includes(num(r.recCountPerTab, d.recCountPerTab)) ? num(r.recCountPerTab, d.recCountPerTab) : d.recCountPerTab,
   }
 }
@@ -106,7 +96,8 @@ export function validateGoalsConfig(c: GoalsConfig): string | null {
   if (macroTol < 0 || macroTol > 20) return 'Toleransi makro harus di antara 0 dan 20%'
   if (presets.length < 1 || presets.length > 8) return 'Pilihan cepat harus 1–8 angka'
   if (presets.some(p => p < minKcal || p > maxKcal)) return 'Pilihan cepat harus berada di antara minimum dan maksimum'
-  if (!c.premiumSale.copy.id.title.trim() || !c.premiumSale.copy.en.title.trim()) return 'Judul sheet Premium wajib diisi'
+  const saleError = validatePremiumSale(c.premiumSale)
+  if (saleError) return saleError
   if (![2, 3, 4].includes(c.recCountPerTab)) return 'Jumlah kartu rekomendasi harus 2, 3, atau 4'
   return null
 }

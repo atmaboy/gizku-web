@@ -50,6 +50,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Progres & target harian (API)', description: 'API progres harian (6 hari), mingguan (4 minggu Senin–Minggu), dan bulanan (12 bulan tahun berjalan) dengan batas hari WIB dan meal terhapus diabaikan, target kalori & makro per user, rata-rata kalori terbakar dari gender + umur (AKG Kemenkes 2019), dan profil gender/tanggal lahir. Hari sebelumnya, mingguan, bulanan, dan target makro bisa dikunci untuk Premium; user gratis mendapat 403 premium_required.' },
         { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil. AI juga mencatat sumber gambar (foto langsung, screenshot, foto dari layar, atau gambar cetak) untuk pemantauan admin; belum ada yang diblokir.' },
+        { name: 'Tab Progres (info)', description: 'Tab Progres di nav web membuka /main/progres: isi Progres (Gratis/Premium) dan cara membukanya di aplikasi. Premium tidak dijual di web.' },
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
         { name: 'Reset & ubah password, ubah email', description: 'Dari Settings; admin bisa reset password user (user dipaksa ganti password di login berikutnya).' },
@@ -65,6 +66,8 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       group: 'Backoffice',
       items: [
         { name: 'Dashboard admin', description: 'Statistik ringkasan, status sistem, recent users, badge laporan open & request limit.' },
+        { name: 'Permintaan Paket', description: 'Menu Pengguna → Permintaan Paket: daftar permintaan paket persetujuan (Trial) dengan tab status, aktivitas 30 hari, durasi per permintaan atau massal, Setujui/Tolak/Akhiri, ringkasan rating, dan setelan feedback & notifikasi. Persetujuan mengirim push, inbox, dan email.' },
+        { name: 'Paket Premium & pembayaran', description: 'Daftar Paket memuat paket berbayar dan paket persetujuan (Trial) dengan kolom Cara aktif dan Durasi. Menu Pengguna → Paket Premium: status pembelian (Segera hadir / Tester saja / Dibuka), platform, daftar paket + harga (1 / 3 / 12 bulan, sekali bayar), dan pengaturan pembayaran (switch halaman pembayaran, kesiapan, URL, biaya, batas waktu, kuota analisa Premium). Pesanan dikendalikan server dengan pengaman sebelum pesanan dibuat; Premium hanya aktif dari webhook Payment Gateway yang terverifikasi. Setiap simpan wajib password admin.' },
         { name: 'Goals & Tracker', description: 'Menu Pengguna → Goals & Tracker: aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target harian default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" (Export CSV). Setiap simpan wajib password admin.' },
         { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, satu kartu per perangkat (versi app, status push, terakhir terlihat), gender & tanggal lahir (disamarkan, ikon mata untuk membuka), serta kartu Progres & Premium (target harian, status Premium, minat Premium), dengan tombol Beri/Cabut Premium manual (wajib password admin).' },
         { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari. Analisa dari screenshot, foto layar, atau gambar cetak diberi tanda kuning beserta alasannya.' },
@@ -74,7 +77,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Blast Notifikasi', description: 'Broadcast via push (Expo), Telegram, atau email ke semua/user tertentu; terjadwal; tracking per penerima; duplikat blast & kirim ulang yang gagal. Push dwibahasa dengan gambar banner, ikon, tujuan ketuk (detail/halaman/tautan web), dan mode senyap; selalu masuk inbox user.' },
         { name: 'Whitelist Domain', description: 'Daftar domain yang boleh dibuka sebagai tautan web di blast push (gizku.com default). Divalidasi di form, server, dan saat blast terjadwal dikirim.' },
         { name: 'Telegram Bot', description: 'Konfigurasi & statistik bot dari backoffice, termasuk pesan bot saat maintenance (bisa diedit).' },
-        { name: 'Laporan & Helpdesk', description: 'Satu inbox untuk laporan in-app dan email masuk; balas dari backoffice, pipeline 4 status.' },
+        { name: 'Laporan & Helpdesk', description: 'Satu inbox untuk laporan in-app dan email masuk; balas dari backoffice, pipeline 4 status. Label Feedback Paket menampilkan rating dan masa paket dari sheet feedback di app.' },
         { name: 'Pengaturan sistem', description: 'Limit global, API key, model AI, verifikasi email, maintenance, Closed Beta — setiap simpan wajib konfirmasi password admin.' },
         { name: 'Rilis & Fitur', description: 'Daftar fitur dan release notes web + mobile beserta versinya (halaman ini).' },
       ],
@@ -114,10 +117,12 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Progres & Target',
       items: [
-        { name: 'Progres', description: 'Tab Progres di bottom nav (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge NEW sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.', unreleasedIn: '1.4.0' },
+        { name: 'Progres', description: 'Tab Progres di navigasi bawah melayang (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge "Baru" sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.', unreleasedIn: '1.4.0' },
         { name: 'Target harian', description: 'Atur target kalori (gratis) dan makro protein/karbo/lemak (Premium); target mingguan dan bulanan mengikuti.', unreleasedIn: '1.4.0' },
         { name: 'Rata-rata kalori terbakar', description: 'Satu baris di kartu progres harian (acuan AKG Kemenkes 2019, dari gender dan umur) dengan tooltip perbandingan terhadap asupan hari yang dipilih. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.', unreleasedIn: '1.4.0' },
-        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Pembelian belum dibuka.', unreleasedIn: '1.4.0' },
+        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Setelah pembelian dibuka dari backoffice, sheet ini berubah jadi ajakan "Lihat paket".', unreleasedIn: '1.4.0' },
+        { name: 'Paket Trial', description: 'Paket Premium gratis lewat persetujuan admin: minta dari Pilih paket, layar Permintaan terkirim, sheet Premium aktif setelah disetujui, badge Premium biasa, "Paket Trial" di kartu Pengaturan, Profil, dan Status Premium, serta sheet feedback (rating + komentar) di tengah dan menjelang akhir paket. Butuh backend web ≥ 1.25.0.', unreleasedIn: '1.4.0' },
+        { name: 'Langganan Premium', description: 'Pilih paket 1 / 3 / 12 bulan (sekali bayar, tanpa perpanjangan otomatis), ringkasan pembayaran, pembayaran lewat webview milik penyedia pembayaran (app hanya membuka URL dan daftar host dari server), layar hasil (berhasil / menunggu + hitung mundur / gagal), Status Premium + riwayat pembayaran, badge Premium di Pengaturan dan Profil. Dibuka per platform dari backoffice Paket Premium; saat belum siap tampil "Pembayaran belum tersedia" tanpa pesanan. Butuh backend web ≥ 1.23.1.', unreleasedIn: '1.4.0' },
       ],
     },
     {
@@ -147,6 +152,66 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.25.2',
+      date: '2026-12-13',
+      changes: [
+        { type: 'improve', text: 'Halaman Pengaturan web kini sama dengan app mobile: kartu profil, kartu Limit analisa ringkas (pemakaian hari ini, bar, sisa analisa, tombol Ajukan Penambahan + tombol ikon Riwayat Limit), lalu dua grup menu (Telegram, password, email, masukan; Bahasa, Tentang, Logout).' },
+      ],
+    },
+    {
+      version: '1.25.1',
+      date: '2026-12-13',
+      changes: [
+        { type: 'improve', text: 'Web app: tombol Pengaturan pindah ke pojok kanan atas Riwayat dan Progres (sama dengan app mobile). Navigasi bawah kini berisi Riwayat dan Progres; Pengaturan jadi halaman sendiri dengan tombol kembali ke tab asal.' },
+        { type: 'fix', text: 'Tombol tanggal "Hari Ini" di Riwayat web kini membuka pemilih tanggal saat diklik di mana pun (sebelumnya sering tidak merespons, terutama di desktop).' },
+        { type: 'fix', text: 'User yang sudah login dan membuka beranda tidak lagi diarahkan ke halaman 404 (/catat): alamat lama /catat, /main, dan /progres diarahkan ke Riwayat atau Progres.' },
+      ],
+    },
+    {
+      version: '1.25.0',
+      date: '2026-12-13',
+      note: 'Jalankan sql/028_premium_plan_approval.sql sebelum deploy (staging dulu, lalu production). Tanpa migrasi ini halaman Laporan & Helpdesk, Paket Premium, dan API Premium gagal memuat karena kolom baru belum ada. Dibutuhkan app mobile ≥ 1.4.0 untuk paket Trial; app lama tidak menerima paket persetujuan.',
+      changes: [
+        { type: 'feat', text: 'Paket Trial (Premium lewat persetujuan admin): satu baris baru di Daftar Paket dengan cara aktif "Persetujuan admin", durasi dalam hari (default 14), gratis. User meminta dari app, admin menyetujui atau menolak. Saat disetujui, Premium langsung aktif dan user dikabari lewat push, halaman Notifikasi, dan email.' },
+        { type: 'feat', text: 'Halaman baru Permintaan Paket di backoffice (grup Pengguna, dengan badge jumlah menunggu): tab Menunggu, Disetujui, Ditolak, Semua; cari user; aktivitas 30 hari per user; ubah durasi per permintaan atau massal; Setujui, Tolak, Akhiri; ringkasan dan setelan paket persetujuan (feedback, jeda minta lagi, sekali per akun, notifikasi).' },
+        { type: 'feat', text: 'Feedback paket: user paket Trial diminta memberi rating 1–5 dan komentar pada hari ke-3 dan 2 hari sebelum berakhir. Masuk ke Laporan & Helpdesk dengan label baru Feedback Paket (pill "Feedback · Trial" + bintang, detail tahap dan masa paket).' },
+        { type: 'feat', text: 'Tab Progres di web: halaman info yang menjelaskan isi Progres (Gratis dan Premium) dan 3 langkah membukanya di aplikasi. Tanpa tombol download dan tanpa pembelian Premium di web.' },
+        { type: 'improve', text: 'Daftar Paket di Paket Premium: kolom Cara aktif dan Durasi, banner saat hanya paket persetujuan yang aktif, dan pratinjau "1, 3 & 12 bulan · Segera". Label hemat di pratinjau kini hijau muda.' },
+        { type: 'improve', text: 'Permintaan Paket dan Laporan & Helpdesk menampilkan baris memuat, bar galat dengan tombol Muat ulang saat koneksi bermasalah, dan state kosong khusus untuk filter Feedback Paket.' },
+        { type: 'fix', text: 'Cabut Premium di Detail User kini juga mengakhiri paket Trial yang masih berjalan.' },
+        { type: 'chore', text: 'API app: GET /api/premium?action=plans memuat kind, durationDays, request.state, dan catalog; POST ?action=request|feedback|feedback_dismiss|welcome_seen; GET ?action=feedback_prompt|web_info; status memuat requestedOrder, feedback, dan welcome. Config Progres memuat premiumSale.catalog, trialDays, premiumDailyQuota. Checkout menolak paket persetujuan (400 use_request).' },
+      ],
+    },
+    {
+      version: '1.24.0',
+      date: '2026-12-12',
+      note: 'Tidak ada migrasi SQL. Tidak ada perubahan API untuk app mobile.',
+      changes: [
+        { type: 'improve', text: 'Ikon baru khas Gizku (gaya solid) di seluruh web app user, sama dengan app mobile. Logo Telegram tetap.' },
+        { type: 'improve', text: 'Navigasi bawah baru seperti di app: melayang, pil kaca berisi Riwayat dan Pengaturan (tab aktif ditandai pil hijau muda), dan tombol kamera bulat terpisah di kanan. Tombol kamera kini beranimasi: ikon berputar jadi X, lalu pilihan Pilih dari Galeri dan Ambil Foto muncul bergiliran dari bawah; tutup dengan tombol X, ketuk area gelap, atau Esc.' },
+        { type: 'improve', text: 'Animasi loading baru: spinner cincin G di tombol dan saat menganalisa foto; berhenti bila perangkat memakai "kurangi gerakan".' },
+      ],
+    },
+    {
+      version: '1.23.1',
+      date: '2026-12-05',
+      changes: [
+        { type: 'fix', text: 'Klik "Ingatkan saya saat tersedia" dari halaman pembayaran Premium dan kartu Premium di Pengaturan/Profil kini tercatat di backoffice Goals & Tracker (sumber baru: Pembayaran belum tersedia, Kartu Pengaturan, Kartu Profil).' },
+      ],
+    },
+    {
+      version: '1.23.0',
+      date: '2026-12-05',
+      note: 'Jalankan sql/027_premium_orders.sql sebelum deploy (staging dulu, lalu production). Freeze migrasi SQL: butuh persetujuan pemilik produk dan harus dijalankan di kedua database. Default aman: pembelian "Segera hadir" dan pembayaran nonaktif, jadi user tidak melihat perubahan sampai admin membukanya di Paket Premium. Staging: isi PAYMENT_SANDBOX=1 untuk uji end-to-end dengan halaman pembayaran placeholder; production jangan. App mobile ≥ 1.4.0 diperlukan untuk alur beli.',
+      changes: [
+        { type: 'feat', text: 'Alur beli Premium siap dari sisi server: paket sekali bayar 1 / 3 / 12 bulan (masa aktif bulan kalender, perpanjangan menyambung dari tanggal berakhir), pesanan dengan harga yang di-snapshot server, status menunggu / berhasil / gagal / kedaluwarsa / dibatalkan, dan riwayat pembayaran. App tidak pernah mengaktifkan Premium sendiri; hanya konfirmasi pembayaran yang diverifikasi server (webhook bertanda tangan, nominal harus cocok, idempoten).' },
+        { type: 'feat', text: 'Menu baru Paket Premium di backoffice (grup Pengguna): status pembelian Segera hadir / Tester saja (daftar email) / Dibuka, platform Android dan iOS terpisah, daftar paket + harga, dan kartu Pembayaran dengan switch Halaman pembayaran aktif, kotak Siap / Belum siap, biaya layanan, batas waktu bayar, URL halaman pembayaran dan URL kembali. Menghubungkan Payment Gateway nanti cukup lewat backend dan backoffice tanpa rilis app baru.' },
+        { type: 'feat', text: 'Pengaman: pesanan hanya dibuat kalau status pembelian, platform, switch pembayaran, dan provider/URL valid. Kalau belum siap, app menampilkan "Pembayaran belum tersedia" dan tidak ada pesanan atau tagihan yang dibuat.' },
+        { type: 'improve', text: 'Kuota analisa Premium (default 10 per hari, bisa diubah di Paket Premium) berlaku di app, web, dan bot Telegram: saat Premium aktif limit harian naik ke kuota itu, tanpa pernah menurunkan limit khusus yang lebih tinggi. Respons config app membawa canBuy dan harga mulai per bulan.' },
+        { type: 'chore', text: 'Halaman pembayaran placeholder /pay/checkout/[orderId] dan /pay/return, endpoint simulasi sandbox (hanya staging), webhook /api/payments/webhook/[provider] (dikecualikan dari maintenance), dan cron kedaluwarsa pesanan.' },
+      ],
+    },
     {
       version: '1.22.1',
       date: '2026-12-05',
@@ -450,15 +515,26 @@ export const RELEASES: Record<Platform, Release[]> = {
   mobile: [
     {
       version: '1.4.0',
-      date: '2026-12-05',
+      date: '2026-12-13',
       status: 'unreleased',
-      note: 'Butuh backend web ≥ 1.20.0 (sql/025 dari 1.19.0 tetap wajib). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
+      note: 'Butuh backend web ≥ 1.25.0 (jalankan sql/025, sql/027, dan sql/028 sebelum deploy). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
       changes: [
-        { type: 'feat', text: 'Tab Progres di bottom nav (Riwayat · Kamera · Progres) dengan badge NEW sampai dibuka pertama kali. Tiga tab dengan pola yang sama: grafik di atas, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile).' },
+        { type: 'feat', text: 'Paket Trial: kalau backoffice membuka paket persetujuan, sheet Premium menampilkan "Trial gratis" dan Pilih paket menampilkan kartu Trial (Perlu persetujuan / Menunggu / Bisa minta lagi / Sudah dipakai). Minta paket Trial tanpa pembayaran; setelah disetujui muncul sheet "Premium aktif", badge Premium, dan "Paket Trial" di Pengaturan, Profil, dan Status Premium.' },
+        { type: 'feat', text: 'Sheet feedback paket Trial (rating 1–5, komentar opsional) di hari ke-3 dan 2 hari sebelum paket berakhir, plus tombol Beri masukan di Status Premium.' },
+        { type: 'improve', text: 'Teks dan angka nutrisi lebih mudah dibaca; tombol kecil lebih mudah ditekan.' },
+        { type: 'improve', text: 'Progres, Pilih paket, dan Status Premium menampilkan pemuatan dan tombol Coba lagi saat koneksi bermasalah.' },
+        { type: 'improve', text: 'Teks Premium lebih jelas: "Segera" untuk yang belum tersedia, resep & tips jadi catatan di bawah daftar manfaat, tombol "Lanjut ke pembayaran", dan tautan "Laporkan kendala". Status menunggu memakai warna netral.' },
+        { type: 'fix', text: 'Tombol Beri masukan di Status Premium paket Trial membuka form masukan.' },
+        { type: 'feat', text: 'Tab Progres di navigasi bawah (Riwayat · Progres, kamera di samping) dengan badge "Baru" sampai dibuka pertama kali. Tiga tab dengan pola yang sama: grafik di atas, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile).' },
         { type: 'feat', text: 'Harian: hari ini gratis; Premium melihat 6 hari terakhir (hari ini + 5 hari sebelumnya) dengan rata-rata 5 hari lalu dan hari sesuai target. Mingguan (Premium): total kalori 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember tahun berjalan plus kalender asupan.' },
         { type: 'feat', text: 'Rata-rata kalori terbakar kini satu baris di kartu progres harian (AKG Kemenkes 2019, dari gender dan tanggal lahir); kartu Per waktu makan diganti tombol ke Riwayat. Angka besar diringkas di grafik (14,4rb / 1,3jt), dan angka yang jauh di atas biasanya ditandai ⚠ dengan penjelasan di tooltip.' },
         { type: 'feat', text: 'Atur target harian: kalori (stepper, pilihan cepat, acuan rata-rata terbakar) untuk semua user, dan target protein/karbo/lemak untuk Premium. Target mingguan dan bulanan mengikuti.' },
-        { type: 'feat', text: 'Info "Gizku Premium segera hadir" dengan pilihan "Ingatkan saya saat tersedia". Pembelian belum dibuka.' },
+        { type: 'feat', text: 'Info "Gizku Premium segera hadir" dengan pilihan "Ingatkan saya saat tersedia". Saat pembelian dibuka dari backoffice, info ini berubah jadi ajakan melihat paket.' },
+        { type: 'feat', text: 'Langganan Premium: pilih paket 1 / 3 / 12 bulan, ringkasan pembayaran, bayar lewat halaman penyedia pembayaran di dalam app, lalu lihat hasilnya (berhasil, menunggu dengan hitung mundur, atau gagal). Status Premium menampilkan sisa hari dan riwayat pembayaran; badge Premium muncul di Pengaturan dan Profil. Sekali bayar, tanpa perpanjangan otomatis. Dibuka per platform dari backoffice, jadi tanpa rilis app baru saat penyedia pembayaran tersambung.' },
+        { type: 'improve', text: 'Ikon baru khas Gizku (gaya solid) di seluruh aplikasi, dengan warna makro yang seragam untuk kalori, protein, karbo, dan lemak.' },
+        { type: 'improve', text: 'Navigasi bawah baru: melayang, pil putih solid berisi Riwayat dan Progres, tombol kamera lebih besar di sampingnya. Saat pindah tab, header dan navigasi tetap diam, hanya isi halaman yang berganti, dan halaman tidak dimuat ulang dari awal. Tab aktif ditandai pil hijau muda; badge "Baru" di Progres dan angka notifikasi (maks 99+) memakai satu gaya.' },
+        { type: 'improve', text: 'Animasi loading baru: spinner cincin G di tombol dan halaman, loader saat membuka app, skeleton lebih lembut. Semua animasi berhenti bila "Kurangi gerakan" aktif.' },
+        { type: 'improve', text: 'Loading yang lebih dari 10 detik dihentikan dengan pesan "Prosesnya lebih lama dari biasanya."; saat memuat Riwayat, detail makanan, Limit, dan status Telegram ada tombol "Coba lagi" langsung di pesannya. Analisa foto tidak ikut dibatasi, unggah foto diberi waktu 30 detik.' },
         { type: 'improve', text: 'Pengaturan jadi halaman mandiri dengan tombol kembali (gear di header). Kartu limit disederhanakan: pemakaian hari ini, bar, sisa analisa, dan tombol Ajukan Penambahan dengan tombol ikon Riwayat Limit. Telegram, password, dan masukan digabung satu grup; Profil (email, gender, tanggal lahir) punya halaman sendiri dengan shimmer saat memuat.' },
       ],
     },

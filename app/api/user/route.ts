@@ -13,6 +13,7 @@ import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { featureAccess } from '@/lib/goalsConfig'
 import { resolveGoal, isPremiumNow } from '@/lib/goals.server'
 import { validateProfile } from '@/lib/akg'
+import { applyPremiumFloor } from '@/lib/premiumQuota'
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -66,7 +67,7 @@ export async function GET(req: NextRequest) {
       .limit(1)
 
     const globalLimit = await getGlobalLimit()
-    const limit       = userData.dailyLimit ?? globalLimit
+    const limit       = applyPremiumFloor(userData.dailyLimit ?? globalLimit, userData.premiumUntil, (await getGoalsConfig()).premiumSale.premiumDailyQuota)
     const today       = todayISO()
 
     const [usageRow] = await db.select().from(dailyUsage)
@@ -209,7 +210,7 @@ export async function POST(req: NextRequest) {
     const event = body?.event
     const source = body?.source ?? null
     if (!['cta_click', 'remind_yes', 'remind_no', 'macro_tab_locked'].includes(event)) return err('Event tidak valid')
-    if (source !== null && !['weekly', 'monthly', 'goal_macro', 'goal', 'daily_past'].includes(source)) return err('Source tidak valid')
+    if (source !== null && !['weekly', 'monthly', 'goal_macro', 'goal', 'daily_past', 'payment_unavailable', 'settings_card', 'profile_card'].includes(source)) return err('Source tidak valid')
     // Rate-limit ringan: maks 20 event per user per menit.
     const [{ n }] = await db.select({ n: count() }).from(premiumInterestEvents).where(and(
       eq(premiumInterestEvents.userId, user.userId),

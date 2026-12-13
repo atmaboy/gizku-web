@@ -22,7 +22,9 @@ import { db } from '@/lib/db'
 import { getCfg } from '@/lib/admin'
 import { checkMaintenance } from '@/lib/maintenance'
 import { renderTelegramMaintenanceMessage } from '@/lib/telegramMaintenance'
-import { telegramUsers, meals } from '@/drizzle/schema'
+import { telegramUsers, meals, users } from '@/drizzle/schema'
+import { applyPremiumFloor } from '@/lib/premiumQuota'
+import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { liveMeal } from '@/lib/mealQuery'
 import { eq, and, gte, lte, sql } from 'drizzle-orm'
 import Anthropic from '@anthropic-ai/sdk'
@@ -470,6 +472,11 @@ export function createBot(token: string): Bot {
       const key = tgUser.userId ? 'telegram_linked_daily_limit' : 'telegram_free_daily_limit'
       const limitRaw = await getCfg(key)
       limit = parseInt(limitRaw ?? (tgUser.userId ? '10' : '3'), 10)
+      // Premium aktif: kuota Premium menjadi lantai (tidak pernah menurunkan limit yang lebih tinggi).
+      if (tgUser.userId) {
+        const [u] = await db.select({ premiumUntil: users.premiumUntil }).from(users).where(eq(users.id, tgUser.userId)).limit(1)
+        limit = applyPremiumFloor(limit, u?.premiumUntil, (await getGoalsConfig()).premiumSale.premiumDailyQuota)
+      }
     } catch {}
 
     if (tgUser.dailyCount >= limit) {

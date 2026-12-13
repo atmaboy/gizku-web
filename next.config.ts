@@ -31,6 +31,10 @@ const nextConfig: NextConfig = {
         destination: '/main/riwayat',
         permanent: false,
       },
+      // Tujuan lama "sudah login" (mis. /catat dari konten landing lama) dan alias lain → Riwayat / Progres.
+      { source: '/catat', destination: '/main/riwayat', permanent: false },
+      { source: '/main', destination: '/main/riwayat', permanent: false },
+      { source: '/progres', destination: '/main/progres', permanent: false },
     ]
   },
 

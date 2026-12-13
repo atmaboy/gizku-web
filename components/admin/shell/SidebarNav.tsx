@@ -43,6 +43,7 @@ export default function SidebarNav({ counts, onNavigate, mobile }: { counts: Adm
             <li key={entry.href}>
               <NavLink
                 href={entry.href}
+                exclude={entry.exclude}
                 onNavigate={onNavigate}
                 className={active => cn(linkBase, active ? 'bg-brand text-white shadow-[0_1px_3px_rgba(36,30,25,0.18)]' : 'text-bark-700 hover:bg-muted')}
               >
@@ -52,7 +53,7 @@ export default function SidebarNav({ counts, onNavigate, mobile }: { counts: Adm
                     <span className="truncate">{entry.label}</span>
                     {entry.badge && (
                       <>
-                        <CountBadge n={n} tone={entry.badge === 'openReports' ? 'danger' : 'warning'} />
+                        <CountBadge n={n} tone={entry.badge === 'pendingLimit' ? 'warning' : 'danger'} />
                         {n > 0 && <span className="sr-only">({n} menunggu)</span>}
                       </>
                     )}

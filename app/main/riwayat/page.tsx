@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Card from '@/components/ui/Card'
+import MainHeader from '@/components/ui/MainHeader'
 import Chip from '@/components/ui/Chip'
 import Button from '@/components/ui/Button'
 import { IconCalendar, IconChevronRight, IconChevronDown, IconMeal } from '@/components/ui/icons'
@@ -100,6 +101,7 @@ export default function RiwayatPage() {
   const [loading, setLoading] = useState(true)
   const [paging, setPaging] = useState(false)
   const [filterDate, setFilterDate] = useState(todayStr())
+  const dateInputRef = useRef<HTMLInputElement>(null)
 
   const load = useCallback(async (p: number, isPaging = false, date = todayStr()) => {
     if (isPaging) setPaging(true)
@@ -124,6 +126,16 @@ export default function RiwayatPage() {
     window.addEventListener(MEAL_SAVED_EVENT, handler)
     return () => window.removeEventListener(MEAL_SAVED_EVENT, handler)
   }, [load, filterDate])
+
+  function openDatePicker() {
+    const el = dateInputRef.current
+    if (!el) return
+    try {
+      if (typeof el.showPicker === 'function') { el.showPicker(); return }
+    } catch { /* browser menolak showPicker: jatuh ke focus/click */ }
+    el.focus()
+    el.click()
+  }
 
   function handleDateChange(e: React.ChangeEvent<HTMLInputElement>) {
     const val = e.target.value || todayStr()
@@ -153,12 +165,7 @@ export default function RiwayatPage() {
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      <div
-        className="flex items-center justify-center pb-1.5"
-        style={{ paddingTop: 'calc(58px + env(safe-area-inset-top, 0px))' }}
-      >
-        <span className="text-xl font-semibold text-primary tracking-tight">Gizku</span>
-      </div>
+      <MainHeader />
 
       <div className="flex-1 overflow-auto px-4 pb-8">
         <div className="text-2xl font-semibold text-primary my-2 mb-3.5">{t('riwayat.title')}</div>
@@ -166,20 +173,28 @@ export default function RiwayatPage() {
         {/* compact date filter */}
         <div className="flex items-center gap-2.5 mb-4 flex-wrap">
           <div className="relative inline-flex shrink-0">
-            <div className="flex items-center gap-2 h-10 px-3.5 rounded-pill bg-sunken pointer-events-none select-none">
+            <button
+              type="button"
+              onClick={openDatePicker}
+              aria-label={t('riwayat.filterDateAriaLabel')}
+              className="gz-press flex items-center gap-2 h-10 px-3.5 rounded-pill bg-sunken select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+            >
               <IconCalendar size={16} color="var(--color-text-secondary)" />
               <span className="text-sm font-medium text-primary whitespace-nowrap">
                 {notToday ? fmtDateStr(filterDate, locale) : t('riwayat.todayLabel')}
               </span>
               <IconChevronDown size={10} color="var(--color-text-secondary)" />
-            </div>
+            </button>
+            {/* Input tanggal asli tersembunyi; dibuka lewat showPicker() supaya klik di mana pun pada tombol berfungsi (juga di desktop). */}
             <input
+              ref={dateInputRef}
               type="date"
               value={filterDate}
               max={todayStr()}
               onChange={handleDateChange}
-              aria-label={t('riwayat.filterDateAriaLabel')}
-              className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+              tabIndex={-1}
+              aria-hidden
+              className="absolute left-0 bottom-0 w-px h-px opacity-0 pointer-events-none"
             />
           </div>
           {notToday && <Chip label={t('riwayat.todayLabel')} onClick={goToday} />}

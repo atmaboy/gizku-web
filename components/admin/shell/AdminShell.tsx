@@ -102,7 +102,7 @@ const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? '1.2.0'
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
-  const [counts, setCounts] = useState<AdminNavCounts>({ openReports: 0, pendingLimit: 0 })
+  const [counts, setCounts] = useState<AdminNavCounts>({ openReports: 0, pendingLimit: 0, planRequests: 0 })
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [sidebarHidden, setSidebarHidden] = useState(false)
 
