@@ -1,5 +1,5 @@
 /**
- * Cron endpoint — dipanggil Vercel Cron secara berkala untuk menghapus baris
+ * Cron endpoint — dipanggil cron eksternal (cron-job.org) secara berkala untuk menghapus baris
  * daily_usage yang lebih dari USAGE_RETENTION_DAYS (90 hari), di semua user.
  * Ini murni data telemetri pemakaian harian (dipakai untuk ledger "Riwayat
  * Limit"), bukan data transaksi/approval — limitRequests tidak disentuh.

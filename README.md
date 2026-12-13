@@ -4,7 +4,7 @@
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase)](https://supabase.com)
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?logo=vercel)](https://vercel.com)
+[![Deployed on Coolify](https://img.shields.io/badge/Deployed%20on-Coolify-6b16ed)](https://coolify.io)
 [![License](https://img.shields.io/badge/license-Private-red)](#)
 
 > ⚠️ **Catatan Rebrand:** Aplikasi ini sebelumnya bernama **NutriLog**. Per Mei 2026, nama resmi telah berganti menjadi **Gizku**. Beberapa nama internal (cookie `nl_token`, tabel/kolom, pesan default) masih menyisakan prefix `nl_` / `NutriLog` dari versi lama.
@@ -42,7 +42,7 @@ Backend ini juga menjadi **satu-satunya API** untuk [gizku-mobile](https://githu
 
 ### ⚙️ Infrastruktur
 - 🗄️ **Supabase** — database PostgreSQL utama (via Drizzle ORM) sekaligus Supabase Storage untuk file upload (hero image, bukti transfer limit, dll)
-- ⏱️ **Cron job** — `send-scheduled-blasts` (setiap hari 00:00) mengirim blast terjadwal; `prune-old-usage` (setiap hari 03:00) membersihkan data telemetri `daily_usage` yang sudah lewat masa retensi. Dikonfigurasi di `vercel.json`, tapi **dipicu lewat [cron-job.org](https://cron-job.org)** (bukan Vercel Cron bawaan) selama project masih di plan Vercel **Hobby** (gratis) — lihat catatan di bagian [`/api/cron/*`](#apicron-dipicu-eksternal)
+- ⏱️ **Cron job** — `send-scheduled-blasts` (setiap hari 00:00) mengirim blast terjadwal; `prune-old-usage` (setiap hari 03:00) membersihkan data telemetri `daily_usage` yang sudah lewat masa retensi. Dipicu lewat **[cron-job.org](https://cron-job.org)** (pemicu eksternal; app jalan di Coolify, tanpa Vercel Cron) — lihat catatan di bagian [`/api/cron/*`](#apicron-dipicu-eksternal)
 - 📈 **Vercel Analytics & Speed Insights** — tracking page view dan web vitals otomatis
 - 🌐 **CORS global** — di-inject lewat middleware untuk semua route `/api/*`, agar bisa diakses dari aplikasi mobile
 
@@ -175,7 +175,6 @@ gizku-web/
 ├── public/                           # Static assets (favicon, manifest.json, icons)
 │
 ├── middleware.ts                     # Edge middleware — guard admin, blok API saat maintenance (lib/maintenanceGate.ts), inject CORS
-├── vercel.json                       # Referensi jadwal cron (send-scheduled-blasts, prune-old-usage) — pemicu aktual: cron-job.org
 ├── drizzle.config.ts                 # Konfigurasi Drizzle Kit
 ├── next.config.ts                    # Konfigurasi Next.js
 ├── tailwind.config.ts                # Konfigurasi Tailwind CSS
@@ -398,12 +397,15 @@ Endpoint publik (tanpa autentikasi), sumber konten CMS untuk halaman publik:
 
 Dilindungi header `Authorization: Bearer <CRON_SECRET>` — memanggil tanpa secret yang benar akan ditolak (`401`).
 
-`vercel.json` mendeklarasikan jadwalnya untuk dokumentasi/referensi, tapi **Vercel Cron tidak benar-benar menjalankannya** selama project di plan **Hobby** (gratis) — Hobby hanya mengizinkan cron dieksekusi sekali per hari di jam yang tidak presisi/tidak terjamin. Sebagai gantinya, jadwal aktual dijalankan oleh **[cron-job.org](https://cron-job.org)** (layanan cron eksternal gratis) yang melakukan `GET` HTTP request langsung ke endpoint ini dengan header `Authorization: Bearer <CRON_SECRET>` sesuai jadwal masing-masing. Jika project di-upgrade ke plan Vercel **Pro**, `vercel.json` sudah siap dipakai dan cron-job.org bisa dinonaktifkan.
+Jadwal dijalankan oleh **[cron-job.org](https://cron-job.org)** (layanan cron eksternal gratis) yang melakukan `GET` HTTP request langsung ke endpoint ini dengan header `Authorization: Bearer <CRON_SECRET>` sesuai jadwal masing-masing.
 
 | Endpoint | Jadwal | Keterangan |
 |---|---|---|
 | `/api/cron/send-scheduled-blasts` | `0 0 * * *` (setiap hari 00:00 UTC) | Kirim `notification_blasts` berstatus `scheduled` yang jadwalnya sudah lewat |
 | `/api/cron/prune-old-usage` | `0 3 * * *` (setiap hari 03:00 UTC) | Hapus baris `daily_usage` yang lebih tua dari `USAGE_RETENTION_DAYS` (90 hari) |
+| `/api/cron/prune-notifications` | `15 3 * * *` (setiap hari 03:15 UTC) | Bersihkan notifikasi inbox lama |
+| `/api/cron/prune-deleted-meals` | `30 3 * * *` (setiap hari 03:30 UTC) | Hapus permanen meal terhapus yang lewat masa simpan |
+| `/api/cron/expire-premium-orders` | `45 3 * * *` (setiap hari 03:45 UTC) | Ubah pesanan Premium `pending` yang lewat batas bayar jadi `expired` |
 
 ---
 
