@@ -8,7 +8,7 @@ import { useTranslation } from '@/lib/i18n/LanguageContext'
 
 type User = { id: string; username: string }
 
-const BOTTOM_NAV_ROUTES = ['/main/riwayat', '/main/settings']
+const BOTTOM_NAV_ROUTES = ['/main/riwayat', '/main/progres', '/main/settings']
 
 function AppShellSkeleton() {
   return (

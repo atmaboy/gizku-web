@@ -1,4 +1,5 @@
 /** Backoffice API Goals & Tracker: config (wajib password admin untuk menyimpan), progres, export waitlist. */
+import { endActiveApprovalOrders } from '@/lib/premiumApproval.server'
 import { NextRequest } from 'next/server'
 import { requireAdmin, assertAdminPassword } from '@/lib/admin'
 import { getGoalsConfig, saveGoalsConfig } from '@/lib/goalsConfig.server'
@@ -76,6 +77,8 @@ export async function POST(req: NextRequest) {
     const [row] = await db.update(users).set({ premiumUntil: r.until, updatedAt: new Date() })
       .where(eq(users.id, userId)).returning({ premiumUntil: users.premiumUntil })
     if (!row) return err('User tidak ditemukan', 404)
+    // Cabut Premium: paket persetujuan (Trial) yang masih berjalan ikut berakhir.
+    if (r.until === null) await endActiveApprovalOrders(userId)
     return ok({ premiumUntil: row.premiumUntil })
   }
 

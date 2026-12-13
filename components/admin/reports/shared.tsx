@@ -1,5 +1,5 @@
 'use client'
-import { AlertTriangle, Check, Clock, Inbox, Mail, Play, Reply, Smartphone, X, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, Check, Clock, Inbox, Mail, Play, Reply, Smartphone, Sparkles, Star, Tag, X, type LucideIcon } from 'lucide-react'
 import { Badge, Card, TrackedLink, type BadgeVariant } from '@/components/admin/ui'
 import { cn } from '@/lib/utils'
 
@@ -19,6 +19,38 @@ export type ReportRow = {
   emailMessageId: string | null
   emailSubject: string | null
   ticketNumber: number
+  /** 'plan_feedback' = feedback paket Premium dari sheet di app (sql/028). */
+  kind?: 'report' | 'plan_feedback'
+  rating?: number | null
+  meta?: PlanFeedbackMeta | null
+}
+
+export type PlanFeedbackMeta = {
+  orderId?: string; planKey?: string; planName?: string; stage?: 'mid' | 'end' | 'manual'
+  periodStart?: string | null; periodEnd?: string | null; days?: number | null
+}
+
+export const isPlanFeedback = (r: Pick<ReportRow, 'kind'>) => r.kind === 'plan_feedback'
+
+export function RatingStars({ n, size = 12 }: { n: number; size?: number }) {
+  return (
+    <span className="inline-flex gap-px shrink-0" role="img" aria-label={`${n} dari 5 bintang`}>
+      {[1, 2, 3, 4, 5].map(i => <Star key={i} size={size} aria-hidden className={i <= n ? 'fill-[#d99b3f] text-[#d99b3f]' : 'fill-[#d5c5a8] text-[#d5c5a8]'} />)}
+    </span>
+  )
+}
+
+/** Pill "Feedback · Trial" + bintang untuk laporan feedback paket. */
+export function FeedbackPill({ r, stars = true }: { r: Pick<ReportRow, 'kind' | 'rating' | 'meta'>; stars?: boolean }) {
+  if (!isPlanFeedback(r)) return null
+  return (
+    <span className="inline-flex items-center gap-1.5 shrink-0">
+      <span className="inline-flex items-center gap-1 px-2 py-[2px] rounded-pill text-xs font-semibold bg-[#f2f7f0] border border-[#9fc494] text-[#305f29] whitespace-nowrap">
+        <Sparkles size={12} aria-hidden />Feedback · {r.meta?.planName ?? 'Paket'}
+      </span>
+      {stars && r.rating ? <RatingStars n={r.rating} /> : null}
+    </span>
+  )
 }
 
 export type Attachment = { id?: string; url: string; kind: 'image' | 'video'; sizeBytes?: number | null }
@@ -96,8 +128,10 @@ export function AttachmentThumb({ att, size, onRemove }: { att: Attachment; size
 }
 
 /** AdminLTE mailbox "folders" card. Either controlled (onSelect) or link-based (hrefs). */
-export function FolderCard({ counts, active, onSelect, className }: {
+export function FolderCard({ counts, active, onSelect, className, labelCount, labelActive, onLabel }: {
   counts: Record<FolderKey, number>; active: FolderKey | null; onSelect?: (k: FolderKey) => void; className?: string
+  /** Label Feedback Paket (opsional). */
+  labelCount?: number; labelActive?: boolean; onLabel?: () => void
 }) {
   return (
     <Card title="Status Laporan" icon={Inbox} noPadding className={className}>
@@ -127,6 +161,26 @@ export function FolderCard({ counts, active, onSelect, className }: {
           )
         })}
       </ul>
+      {labelCount !== undefined && (
+        <>
+          <div className="px-5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary border-t border-border">Label</div>
+          <ul className="list-none m-0 p-2 pt-0 flex flex-col gap-0.5">
+            <li>
+              {(() => {
+                const cls = cn(
+                  'w-full flex items-center gap-2.5 px-3 min-h-10 rounded-sm text-base transition-colors text-left',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
+                  labelActive ? 'bg-green-50 text-green-800 font-semibold' : 'text-bark-700 hover:bg-muted',
+                )
+                const inner = <><Tag size={16} aria-hidden className={labelActive ? 'text-brand' : 'text-clay-500'} /><span className="flex-1">Feedback Paket</span><span className="text-sm text-secondary tabular-nums">{labelCount}</span></>
+                return onLabel
+                  ? <button type="button" aria-pressed={!!labelActive} onClick={onLabel} className={cls}>{inner}</button>
+                  : <TrackedLink href="/admin/reports?label=plan_feedback" aria-current={labelActive ? 'true' : undefined} className={cls}>{inner}</TrackedLink>
+              })()}
+            </li>
+          </ul>
+        </>
+      )}
     </Card>
   )
 }

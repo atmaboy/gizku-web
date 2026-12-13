@@ -1,12 +1,13 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { CreditCard, Crown, Lock, Shield, Smartphone, Tags } from 'lucide-react'
+import Link from 'next/link'
+import { CreditCard, Crown, Lock, Shield, ShieldCheck, Smartphone, Tags } from 'lucide-react'
 import AdminPage from '@/components/admin/shell/AdminPage'
 import ConfirmPasswordModal, { type ConfirmRequest } from '@/components/admin/ConfirmPasswordModal'
 import { Alert, Badge, Button, Card, FormField, Input, Select, Skeleton, Switch, Textarea } from '@/components/admin/ui'
 import {
-  paymentReadiness, planViews, type PaymentProvider, type PlanKey, type PremiumSaleConfig, type Readiness, type SaleMode,
+  paymentReadiness, planViews, approvalOnly, type PaymentProvider, type PremiumSaleConfig, type SalePlan, type Readiness, type SaleMode,
 } from '@/lib/premiumSale'
 import { cn } from '@/lib/utils'
 
@@ -15,10 +16,13 @@ type SaveResult = { ok: true; data: Overview } | { ok: false; status: number; er
 
 const MODES: { key: SaleMode; title: string; sub: string }[] = [
   { key: 'soon', title: 'Segera hadir', sub: 'Tombol Aktifkan membuka info + Ingatkan saya' },
-  { key: 'tester', title: 'Tester saja', sub: 'Hanya email tester yang bisa membeli' },
-  { key: 'open', title: 'Dibuka', sub: 'Semua user di platform yang aktif bisa membeli' },
+  { key: 'tester', title: 'Tester saja', sub: 'Hanya email tester yang melihat paket' },
+  { key: 'open', title: 'Dibuka', sub: 'Semua user di platform aktif melihat paket yang aktif' },
 ]
-const PLAN_NAME: Record<PlanKey, string> = { m1: '1 bulan', m3: '3 bulan', m12: '12 bulan' }
+const cap = (k: string) => k.charAt(0).toUpperCase() + k.slice(1)
+const planName = (p: SalePlan) => (p.kind === 'approval' ? `${cap(p.key)} ${p.duration.value} hari` : `${p.duration.value} bulan`)
+const DAYS_TOOLTIP = 'User meminta paket di app, admin menyetujui di Permintaan Paket. Tanpa pembayaran.'
+const PAY_TOOLTIP = 'User membayar lewat Payment Gateway. Premium aktif setelah pembayaran terkonfirmasi.'
 const rp = (n: number) => `Rp${Math.round(n).toLocaleString('id-ID')}`
 
 async function postPatch(patch: Record<string, unknown>, adminPassword: string): Promise<SaveResult> {
@@ -81,8 +85,12 @@ export default function PremiumPackagesPage() {
   const footer = (onClick: () => void) => <div className="flex justify-end"><Button icon={Lock} className="max-lg:w-full" onClick={onClick}>Simpan</Button></div>
 
   const base = sale.plans.find(p => p.key === 'm1')?.priceIdr ?? 0
-  const savePct = (p: { months: number; priceIdr: number }) => (base > 0 && p.months > 1 ? Math.max(0, Math.round((1 - p.priceIdr / (base * p.months)) * 100)) : 0)
+  const savePct = (p: SalePlan) => (p.kind === 'paid' && base > 0 && p.duration.value > 1 ? Math.max(0, Math.round((1 - p.priceIdr / (base * p.duration.value)) * 100)) : 0)
   const preview = planViews(sale)
+  const onlyApproval = approvalOnly(sale)
+  const paidNames = sale.plans.filter(p => p.kind === 'paid').map(p => p.duration.value)
+  const paidSoonLabel = `${paidNames.slice(0, -1).join(', ')} & ${paidNames[paidNames.length - 1]} bulan`
+  const setPlan = (key: string, fn: (p: SalePlan) => void) => set(c => { fn(c.plans.find(x => x.key === key)!) })
   const rd = readinessText(local)
   const serverNotReady = local.ready && !saved.readiness.ready && JSON.stringify(sale.payment) === JSON.stringify(saved.sale.payment)
   const modeLabel = { soon: 'Segera hadir', tester: 'Tester saja', open: 'Dibuka' }[saved.sale.mode]
@@ -142,35 +150,70 @@ export default function PremiumPackagesPage() {
           </Card>
 
           {/* 2. Daftar paket */}
-          <Card outline="brand" icon={Tags} title="Daftar Paket" subtitle="Sekali bayar, tanpa perpanjangan otomatis. Masa aktif = bulan kalender."
+          <Card outline="brand" icon={Tags} title="Daftar Paket" subtitle="Semua paket Premium di satu tempat: berbayar atau lewat persetujuan admin."
             footer={footer(() => save({ plans: sale.plans, defaultPlan: sale.defaultPlan }, 'Simpan daftar paket?'))}>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[620px] border-collapse text-base">
-                <thead>
-                  <tr className="text-left text-secondary text-xs uppercase tracking-wide">
-                    <th className="p-2 font-semibold">Aktif</th><th className="p-2 font-semibold">Paket</th><th className="p-2 font-semibold">Harga (Rp)</th>
-                    <th className="p-2 font-semibold">Per bulan</th><th className="p-2 font-semibold">Label hemat</th><th className="p-2 font-semibold">Terpilih awal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sale.plans.map(p => {
-                    const pct = savePct(p)
-                    return (
-                      <tr key={p.key} className="border-t border-border">
-                        <td className="p-2.5"><Switch checked={p.active} onChange={v => set(c => { c.plans.find(x => x.key === p.key)!.active = v })} ariaLabel={`Aktifkan paket ${PLAN_NAME[p.key]}`} /></td>
-                        <td className="p-2.5 font-semibold">{PLAN_NAME[p.key]}</td>
-                        <td className="p-2.5"><Input type="number" inputMode="numeric" className="w-[130px]" aria-label={`Harga ${PLAN_NAME[p.key]}`} value={p.priceIdr}
-                          onChange={e => set(c => { c.plans.find(x => x.key === p.key)!.priceIdr = Math.round(Number(e.target.value) || 0) })} /></td>
-                        <td className="p-2.5 text-bark-700">{rp(p.priceIdr / p.months)}/bulan</td>
-                        <td className="p-2.5">{pct > 0 ? `Hemat ${pct}%` : '-'}</td>
-                        <td className="p-2.5"><input type="radio" name="defplan" aria-label={`Terpilih awal ${PLAN_NAME[p.key]}`} checked={sale.defaultPlan === p.key}
-                          onChange={() => set(c => { c.defaultPlan = p.key })} className="size-[18px] accent-[#3d7833]" /></td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-              <p className="mt-1.5 text-sm text-secondary">Label hemat dihitung otomatis dari harga 1 bulan. Paket yang dimatikan tidak tampil di app; pesanan lama tidak berubah.</p>
+            <div className="flex flex-col gap-3">
+              {onlyApproval && (
+                <Alert variant="info" icon={ShieldCheck}>
+                  Hanya paket persetujuan yang aktif. Di app tampil sebagai satu-satunya paket, paket berbayar ditandai Segera. Pembayaran tidak dipakai.
+                </Alert>
+              )}
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[760px] border-collapse text-base">
+                  <thead>
+                    <tr className="text-left text-secondary text-xs uppercase tracking-wide">
+                      <th className="p-2 font-semibold">Aktif</th><th className="p-2 font-semibold">Paket</th><th className="p-2 font-semibold">Cara aktif</th>
+                      <th className="p-2 font-semibold">Durasi</th><th className="p-2 font-semibold">Harga (Rp)</th>
+                      <th className="p-2 font-semibold">Per bulan</th><th className="p-2 font-semibold">Label hemat</th><th className="p-2 font-semibold">Terpilih awal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sale.plans.map(p => {
+                      const pct = savePct(p)
+                      const appr = p.kind === 'approval'
+                      const name = planName(p)
+                      return (
+                        <tr key={p.key} className={cn('border-t border-border', appr && 'bg-[#fdfbf7]')}>
+                          <td className="p-2.5"><Switch checked={p.active} onChange={v => setPlan(p.key, x => { x.active = v })} ariaLabel={`Aktifkan paket ${name}`} /></td>
+                          <td className="p-2.5 font-semibold">{appr ? cap(p.key) : name}</td>
+                          <td className="p-2.5">
+                            {appr ? (
+                              <span title={DAYS_TOOLTIP} className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full bg-[#e2edde] text-[#305f29]"><ShieldCheck size={14} aria-hidden />Persetujuan admin</span>
+                            ) : (
+                              <span title={PAY_TOOLTIP} className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full bg-[#f3ecdf] text-[#4a4038]"><CreditCard size={14} aria-hidden />Bayar</span>
+                            )}
+                          </td>
+                          <td className="p-2.5">
+                            {appr ? (
+                              <span className="inline-flex items-center gap-1.5">
+                                <Input type="number" inputMode="numeric" min={1} max={365} className="w-[80px]" aria-label={`Durasi ${name} (hari)`} value={p.duration.value}
+                                  onChange={e => setPlan(p.key, x => { x.duration.value = Math.round(Number(e.target.value) || 0) })} />
+                                <span className="text-sm text-bark-700">hari</span>
+                              </span>
+                            ) : <span className="text-bark-700">{p.duration.value} bulan kalender</span>}
+                          </td>
+                          <td className="p-2.5">
+                            {appr ? (
+                              <Input readOnly aria-label={`Harga ${name}`} className="w-[130px] bg-muted text-secondary" value="0 · Gratis" />
+                            ) : (
+                              <Input type="number" inputMode="numeric" className="w-[130px]" aria-label={`Harga ${name}`} value={p.priceIdr}
+                                onChange={e => setPlan(p.key, x => { x.priceIdr = Math.round(Number(e.target.value) || 0) })} />
+                            )}
+                          </td>
+                          <td className="p-2.5 text-bark-700">{appr ? '-' : `${rp(p.priceIdr / p.duration.value)}/bulan`}</td>
+                          <td className="p-2.5">{!appr && pct > 0 ? `Hemat ${pct}%` : '-'}</td>
+                          <td className="p-2.5"><input type="radio" name="defplan" aria-label={`Terpilih awal ${name}`} checked={sale.defaultPlan === p.key}
+                            onChange={() => set(c => { c.defaultPlan = p.key })} className="size-[18px] accent-[#3d7833]" /></td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-sm text-secondary leading-relaxed">
+                Label hemat dihitung otomatis dari harga 1 bulan. Paket yang dimatikan tidak tampil di app. Paket yang sedang berjalan tidak berubah.
+                Paket persetujuan masuk ke <Link href="/admin/premium/requests" className="text-green-700 font-semibold underline">Permintaan Paket</Link>.
+              </p>
             </div>
           </Card>
 
@@ -231,12 +274,26 @@ export default function PremiumPackagesPage() {
               {preview.map(p => (
                 <div key={p.key} className={cn('flex items-center gap-2.5 px-3 py-2.5 rounded-xl border', p.key === sale.defaultPlan ? 'border-2 border-brand bg-green-50' : 'border-border bg-surface')}>
                   <div className="flex-1 min-w-0">
-                    <div className="text-base font-semibold">{PLAN_NAME[p.key]} {p.savePct > 0 && <span className="text-[11px] font-bold px-1.5 py-px rounded-full bg-honey-500 text-primary">Hemat {p.savePct}%</span>}</div>
-                    <div className="text-xs text-secondary">{rp(p.perMonthIdr)}/bulan</div>
+                    {p.kind === 'approval' ? (
+                      <>
+                        <div className="text-base font-semibold">{cap(p.key)} {p.durationDays} hari</div>
+                        <div className="text-xs text-secondary inline-flex items-center gap-1"><ShieldCheck size={12} aria-hidden />Perlu persetujuan</div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-base font-semibold">{p.months} bulan {p.savePct > 0 && <span className="text-[11px] font-bold px-1.5 py-px rounded-full bg-[#e2edde] text-[#305f29]">Hemat {p.savePct}%</span>}</div>
+                        <div className="text-xs text-secondary">{rp(p.perMonthIdr)}/bulan</div>
+                      </>
+                    )}
                   </div>
-                  <div className="text-base font-bold">{rp(p.priceIdr)}</div>
+                  <div className="text-base font-bold">{p.kind === 'approval' ? 'Gratis' : rp(p.priceIdr)}</div>
                 </div>
               ))}
+              {onlyApproval && (
+                <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-dashed border-border-strong text-sm text-secondary">
+                  <Lock size={14} aria-hidden />{paidSoonLabel} · Segera
+                </div>
+              )}
               {preview.length === 0 && <p className="text-sm text-rose-600">Tidak ada paket aktif. Tombol Aktifkan di app akan kembali ke &quot;Segera hadir&quot;.</p>}
             </div>
           </Card>

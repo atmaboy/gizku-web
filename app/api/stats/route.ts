@@ -14,7 +14,7 @@ import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { FEATURE_KEYS, featureAccess, type FeatureKey } from '@/lib/goalsConfig'
 import { isPremiumNow, resolveGoal } from '@/lib/goals.server'
 import { burnFor, isValidISODate } from '@/lib/akg'
-import { canBuy, fromPriceIdr } from '@/lib/premiumSale'
+import { canBuy, catalogOf, fromPriceIdr, saleForApp } from '@/lib/premiumSale'
 import {
   bucketByWibDay, buildDailyWindow, buildMonthly, buildWeeks4, buildWeekly, buildYearMonths, clampEnd, monthlyFetchRange, weeks4Range, weekStart,
 } from '@/lib/statsCalc'
@@ -64,12 +64,22 @@ export async function GET(req: NextRequest) {
       target: cfg.target,
       macroDefault: cfg.macroDefault,
       // `canBuy` sudah dihitung server per user + platform; app hanya memakai ini (nilai `mode` tak dikenal = 'soon').
-      premiumSale: {
-        mode: cfg.premiumSale.mode,
-        canBuy: canBuy(cfg.premiumSale, { email: u.email, platform: req.headers.get('x-app-platform') ?? req.nextUrl.searchParams.get('platform') }),
-        copy: cfg.premiumSale.copy[lang],
-        fromPriceIdr: fromPriceIdr(cfg.premiumSale),
-      },
+      premiumSale: (() => {
+        // Paket persetujuan (Trial) hanya untuk app yang mengenalnya (≥ 1.4.0).
+        const sale = saleForApp(cfg.premiumSale, req.headers.get('x-app-version'))
+        const allowed = canBuy(sale, { email: u.email, platform: req.headers.get('x-app-platform') ?? req.nextUrl.searchParams.get('platform') })
+        const catalog = catalogOf(sale, allowed)
+        const trial = sale.plans.find(p => p.kind === 'approval' && p.active)
+        return {
+          mode: cfg.premiumSale.mode,
+          canBuy: catalog !== 'none',
+          catalog,
+          copy: cfg.premiumSale.copy[lang],
+          fromPriceIdr: fromPriceIdr(sale),
+          trialDays: trial ? trial.duration.value : null,
+          premiumDailyQuota: cfg.premiumSale.premiumDailyQuota,
+        }
+      })(),
       recCountPerTab: cfg.recCountPerTab,
     })
   }

@@ -26,7 +26,7 @@ export default async function PayCheckoutPage({ params, searchParams }: { params
   const [order] = await db.select().from(premiumOrders).where(eq(premiumOrders.id, orderId)).limit(1)
   if (!order) notFound()
   const returnUrl = returnUrlPrefix(await getGoalsConfig())
-  const pending = order.status === 'pending' && order.expiresAt.getTime() > Date.now()
+  const pending = order.status === 'pending' && !!order.expiresAt && order.expiresAt.getTime() > Date.now()
 
   return (
     <main style={{ minHeight: '100dvh', background: '#fff', padding: '20px 16px 24px', display: 'flex', flexDirection: 'column', gap: 16, fontFamily: 'Inter, system-ui, sans-serif', color: '#241e19', maxWidth: 480, margin: '0 auto' }}>

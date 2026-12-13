@@ -1,10 +1,10 @@
 import {
-  LayoutGrid, Users, Crown, History, Gauge, MessageSquare, Bell, Target, Send, Globe, Settings, Rocket, type LucideIcon,
+  LayoutGrid, Users, Crown, History, Gauge, MessageSquare, Bell, Target, Send, Globe, Settings, Rocket, ShieldCheck, type LucideIcon,
 } from 'lucide-react'
 import type { AdminNavCounts } from '@/lib/adminCounts'
 
 export type NavEntry =
-  | { type: 'item'; label: string; icon: LucideIcon; href: string; badge?: keyof AdminNavCounts }
+  | { type: 'item'; label: string; icon: LucideIcon; href: string; badge?: keyof AdminNavCounts; exclude?: string }
   | { type: 'header'; label: string }
   | { type: 'tree'; label: string; icon: LucideIcon; children: { label: string; href: string; exclude?: string }[] }
 
@@ -15,7 +15,8 @@ export const ADMIN_NAV: NavEntry[] = [
   { type: 'item',   label: 'Riwayat Analisa',    icon: History,       href: '/admin/riwayat' },
   { type: 'item',   label: 'Request Limit',      icon: Gauge,         href: '/admin/limit',   badge: 'pendingLimit' },
   { type: 'item',   label: 'Goals & Tracker',    icon: Target,        href: '/admin/goals' },
-  { type: 'item',   label: 'Paket Premium',      icon: Crown,         href: '/admin/premium' },
+  { type: 'item',   label: 'Paket Premium',      icon: Crown,         href: '/admin/premium', exclude: '/admin/premium/requests' },
+  { type: 'item',   label: 'Permintaan Paket',   icon: ShieldCheck,   href: '/admin/premium/requests', badge: 'planRequests' },
   { type: 'header', label: 'Komunikasi' },
   { type: 'item',   label: 'Laporan & Helpdesk', icon: MessageSquare, href: '/admin/reports', badge: 'openReports' },
   { type: 'tree',   label: 'Blast Notifikasi',   icon: Bell, children: [

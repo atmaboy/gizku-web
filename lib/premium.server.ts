@@ -29,15 +29,21 @@ export function allowedHostsFor(cfg: GoalsConfig, checkoutUrl: string | null): s
 }
 
 export type OrderView = {
-  id: string; orderNo: string; planKey: string; months: number; totalIdr: number
-  status: string; expiresAt: string; method: string | null; paidAt: string | null
+  id: string; orderNo: string; planKey: string; planKind: string; planName: string | null; months: number; durationDays: number | null; totalIdr: number
+  status: string
+  /** null untuk paket persetujuan (tidak ada batas bayar). */
+  expiresAt: string | null
+  method: string | null; paidAt: string | null
   periodStart: string | null; periodEnd: string | null; failureReason: string | null; createdAt: string
 }
+/** Nama tampil paket persetujuan ('trial' → 'Trial'); paket berbayar dinamai app dari jumlah bulan. */
+export const planNameOf = (key: string, kind: string) => (kind === 'approval' ? key.charAt(0).toUpperCase() + key.slice(1) : null)
 const iso = (d: Date | null) => (d ? d.toISOString() : null)
 export function orderView(o: PremiumOrder): OrderView {
   return {
-    id: o.id, orderNo: o.orderNo, planKey: o.planKey, months: o.months, totalIdr: o.totalIdr, status: o.status,
-    expiresAt: o.expiresAt.toISOString(), method: o.method, paidAt: iso(o.paidAt), periodStart: iso(o.periodStart),
+    id: o.id, orderNo: o.orderNo, planKey: o.planKey, planKind: o.planKind, planName: planNameOf(o.planKey, o.planKind), months: o.months,
+    durationDays: o.durationDays, totalIdr: o.totalIdr, status: o.status,
+    expiresAt: iso(o.expiresAt), method: o.method, paidAt: iso(o.paidAt), periodStart: iso(o.periodStart),
     periodEnd: iso(o.periodEnd), failureReason: o.failureReason, createdAt: o.createdAt.toISOString(),
   }
 }
@@ -159,14 +165,19 @@ export async function premiumStatusFor(userId: string, premiumUntil: Date | null
   const [paid] = await db.select().from(premiumOrders)
     .where(and(eq(premiumOrders.userId, userId), eq(premiumOrders.status, 'paid'))).orderBy(desc(sql`coalesce(${premiumOrders.paidAt}, ${premiumOrders.createdAt})`)).limit(1)
   const pending = rows.find(o => o.status === 'pending')
+  const requested = rows.find(o => o.status === 'requested')
   const now = Date.now()
   return {
     isPremium: !!premiumUntil && premiumUntil.getTime() > now,
     premiumUntil: iso(premiumUntil),
     current: paid
-      ? { planKey: paid.planKey, months: paid.months, priceIdr: paid.priceIdr, periodStart: iso(paid.periodStart), periodEnd: iso(paid.periodEnd), orderNo: paid.orderNo }
+      ? {
+          planKey: paid.planKey, planKind: paid.planKind, planName: planNameOf(paid.planKey, paid.planKind), months: paid.months, durationDays: paid.durationDays,
+          priceIdr: paid.priceIdr, periodStart: iso(paid.periodStart), periodEnd: iso(paid.periodEnd), orderNo: paid.orderNo, orderId: paid.id,
+        }
       : null,
-    pendingOrder: pending ? { id: pending.id, orderNo: pending.orderNo, planKey: pending.planKey, totalIdr: pending.totalIdr, expiresAt: pending.expiresAt.toISOString() } : null,
+    pendingOrder: pending ? { id: pending.id, orderNo: pending.orderNo, planKey: pending.planKey, totalIdr: pending.totalIdr, expiresAt: iso(pending.expiresAt) } : null,
+    requestedOrder: requested ? { id: requested.id, orderNo: requested.orderNo, planKey: requested.planKey, planName: planNameOf(requested.planKey, requested.planKind) } : null,
     history: rows.map(orderView),
   }
 }

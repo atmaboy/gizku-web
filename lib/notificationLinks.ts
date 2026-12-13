@@ -16,6 +16,7 @@ export const NOTIFICATION_SCREENS: { key: string; label: string }[] = [
   { key: 'telegram', label: 'Pengaturan Telegram' },
   { key: 'language', label: 'Pengaturan Bahasa' },
   { key: 'report',   label: 'Kirim masukan' },
+  { key: 'premium_status', label: 'Status Premium' },
 ]
 
 export type WhitelistEntry = { domain: string; includeSubdomains: boolean }

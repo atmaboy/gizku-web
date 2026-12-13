@@ -116,7 +116,7 @@ describe('goalsConfig lama tetap terbaca', () => {
   it('premiumSale lama { mode: soon, copy } → default untuk field baru', () => {
     const c = mergeGoalsConfig({ premiumSale: { mode: 'soon', copy: { id: { title: 'X', body: 'Y' } } } })
     expect(c.premiumSale.copy.id.title).toBe('X')
-    expect(c.premiumSale.plans).toHaveLength(3)
+    expect(c.premiumSale.plans).toHaveLength(4)
     expect(c.premiumSale.payment.enabled).toBe(false)
     expect(mergeGoalsConfig({})).toEqual(DEFAULT_GOALS_CONFIG)
   })

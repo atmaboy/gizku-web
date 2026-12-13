@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { IconHistory, IconSettings, IconCamera, IconClose } from './icons'
+import { IconHistory, IconSettings, IconCamera, IconClose, IconProgress } from './icons'
 import { CAPTURE_MENU_ID, useCapture } from '@/components/capture/CaptureContext'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
@@ -21,6 +21,7 @@ export default function BottomNav() {
 
   const TABS = [
     { href: '/main/riwayat', label: t('nav.riwayat'), icon: IconHistory },
+    { href: '/main/progres', label: t('nav.stats'), icon: IconProgress },
     { href: '/main/settings', label: t('nav.settings'), icon: IconSettings },
   ] as const
 

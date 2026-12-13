@@ -1,4 +1,5 @@
 import {
+  smallint,
   pgTable, uuid, text, integer, numeric, boolean,
   serial, date, jsonb, timestamp, bigint, index, uniqueIndex, primaryKey, char,
 } from 'drizzle-orm/pg-core'
@@ -98,6 +99,11 @@ export const reports = pgTable('reports', {
   // replies to match them to the right thread — far more reliable than
   // depending on mail providers to round-trip In-Reply-To/References intact.
   ticketNumber: serial('ticket_number').notNull().unique(),
+
+  // 'report' (laporan biasa) | 'plan_feedback' (feedback paket Premium dari sheet di app, sql/028)
+  kind:   text('kind').notNull().default('report'),
+  rating: smallint('rating'),
+  meta:   jsonb('meta'),
 }, t => ({
   statusIdx: index('idx_reports_status').on(t.status),
   sourceIdx: index('idx_reports_source').on(t.source),
@@ -638,7 +644,7 @@ export const premiumOrders = pgTable('premium_orders', {
   priceIdr:      integer('price_idr').notNull(),
   feeIdr:        integer('fee_idr').notNull().default(0),
   totalIdr:      integer('total_idr').notNull(),
-  status:        text('status').notNull().default('pending'), // pending | paid | failed | expired | cancelled
+  status:        text('status').notNull().default('pending'), // pending | paid | failed | expired | cancelled | requested | declined
   failureReason: text('failure_reason'),
   provider:      text('provider').notNull(),
   providerRef:   text('provider_ref'),
@@ -647,9 +653,18 @@ export const premiumOrders = pgTable('premium_orders', {
   platform:      text('platform'),
   periodStart:   timestamp('period_start', { withTimezone: true }),
   periodEnd:     timestamp('period_end', { withTimezone: true }),
-  expiresAt:     timestamp('expires_at', { withTimezone: true }).notNull(),
+  expiresAt:     timestamp('expires_at', { withTimezone: true }), // null untuk paket persetujuan (requested)
   paidAt:        timestamp('paid_at', { withTimezone: true }),
   rawLastEvent:  jsonb('raw_last_event'),
+  // sql/028: paket persetujuan (Trial)
+  durationDays:  integer('duration_days'),
+  planKind:      text('plan_kind').notNull().default('paid'), // paid | approval
+  source:        text('source'),
+  decidedAt:     timestamp('decided_at', { withTimezone: true }),
+  decidedBy:     text('decided_by'),
+  feedbackMidAt: timestamp('feedback_mid_at', { withTimezone: true }),
+  feedbackEndAt: timestamp('feedback_end_at', { withTimezone: true }),
+  welcomeSeenAt: timestamp('welcome_seen_at', { withTimezone: true }),
   createdAt:     timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt:     timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 }, t => ({
