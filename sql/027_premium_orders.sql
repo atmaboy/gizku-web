@@ -1,6 +1,6 @@
 -- Migration 027: pesanan Premium (langganan sekali bayar 1/3/12 bulan lewat Payment Gateway)
 -- Jalankan sekali di database SEBELUM deploy (staging dulu, lalu production). Idempoten: aman dijalankan dua kali.
--- Status: sudah dijalankan di staging (2026-12-12). Production menyusul saat fitur Premium siap.
+-- Status: sudah dijalankan di staging (2026-12-12) dan production (2026-12-13, bersama sql/028).
 --
 -- Selama Payment Gateway belum terhubung, tabel ini tidak terisi (pembelian "Segera hadir" atau berhenti di
 -- "Pembayaran belum tersedia" tanpa membuat pesanan). Kode web TIDAK crash tanpa migrasi ini selama pembelian
