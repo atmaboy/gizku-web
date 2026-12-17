@@ -1,12 +1,14 @@
 import { db } from '@/lib/db'
 import { adminConfig, maintenanceConfig } from '@/drizzle/schema'
-import { hashPassword } from '@/lib/auth'
+import { createHash } from 'node:crypto'
 import { eq } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { err } from '@/lib/utils'
 
 const SALT = 'nutrilog_admin_2024'
+
+const hashAdminPwd = (pwd: string) => createHash('sha256').update(SALT + pwd).digest('hex')
 
 export async function getCfg(key: string): Promise<string | null> {
   const r = await db.select().from(adminConfig).where(eq(adminConfig.key, key)).limit(1)
@@ -20,9 +22,9 @@ export async function setCfg(key: string, value: string) {
 
 export async function verifyAdminPwd(pwd: string): Promise<boolean> {
   const stored  = await getCfg('admin_password_hash')
-  const hash    = await hashPassword(pwd, SALT)
+  const hash    = hashAdminPwd(pwd)
   if (!stored || stored === '') {
-    const defHash = await hashPassword(process.env.ADMIN_DEFAULT_PASSWORD || 'Admin1234!', SALT)
+    const defHash = hashAdminPwd(process.env.ADMIN_DEFAULT_PASSWORD || 'Admin1234!')
     return hash === defHash
   }
   return hash === stored
@@ -40,7 +42,7 @@ export async function assertAdminPassword(pwd: unknown): Promise<Response | null
 }
 
 export async function setAdminPwd(pwd: string) {
-  await setCfg('admin_password_hash', await hashPassword(pwd, SALT))
+  await setCfg('admin_password_hash', hashAdminPwd(pwd))
 }
 
 export async function getGlobalLimit(): Promise<number> {

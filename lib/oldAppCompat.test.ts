@@ -27,7 +27,11 @@ vi.mock('@/lib/auth', () => ({
   extractToken: (h: string | null) => (h?.startsWith('Bearer ') ? h.slice(7) : null),
   verifyToken: async () => ({ userId: 'user-1', username: 'u', role: 'user' }),
   signUserToken: async () => 'jwt',
+}))
+vi.mock('@/lib/password.mjs', () => ({
   hashPassword: async () => 'hash',
+  isLegacyHash: () => false,
+  verifyPassword: async (_pwd: string, stored: string) => stored === 'hash',
 }))
 vi.mock('@/lib/admin', () => ({ getGlobalLimit: async () => 5 }))
 vi.mock('@/lib/limitLedger', () => ({ computeEffectiveLimit: async () => 5 }))

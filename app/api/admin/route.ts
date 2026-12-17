@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
         if (existingEmail) return err('Email sudah digunakan', 409)
         resolvedEmail = trimmedEmail
       }
-      const { hashPassword } = await import('@/lib/auth')
+      const { hashPassword } = await import('@/lib/password.mjs')
       const hash = await hashPassword(password)
       try {
         const [user] = await db.insert(users)
@@ -209,7 +209,7 @@ export async function POST(req: NextRequest) {
         } catch { /* fallback ke 'admin' */ }
       }
 
-      const { hashPassword } = await import('@/lib/auth')
+      const { hashPassword } = await import('@/lib/password.mjs')
       const hash = await hashPassword(newPassword)
 
       await db.update(users).set({
