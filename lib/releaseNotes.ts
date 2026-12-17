@@ -153,6 +153,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.25.5',
+      date: '2026-12-17',
+      changes: [
+        { type: 'fix', text: 'Pengecekan akses di API backoffice diperketat.' },
+      ],
+    },
+    {
       version: '1.25.4',
       date: '2026-12-13',
       note: 'Setelah deploy: buat Scheduled Tasks di app Coolify (production dan staging) sesuai tabel /api/cron/* di README, aktifkan notifikasi kegagalan scheduled task ke Telegram, pastikan CRON_SECRET terisi, lalu matikan semua job di cron-job.org setelah eksekusi pertama sukses.',
