@@ -119,6 +119,8 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === 'create_user') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
       const { username, password, dailyLimit, email } = await req.json()
       if (!username || !password) return err('Username dan password diperlukan')
       if (password.length < 6) return err('Password minimal 6 karakter')
@@ -131,7 +133,7 @@ export async function POST(req: NextRequest) {
         if (existingEmail) return err('Email sudah digunakan', 409)
         resolvedEmail = trimmedEmail
       }
-      const { hashPassword } = await import('@/lib/auth')
+      const { hashPassword } = await import('@/lib/password.mjs')
       const hash = await hashPassword(password)
       try {
         const [user] = await db.insert(users)
@@ -145,6 +147,8 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === 'update_user') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
       const { userId, isActive, dailyLimit, email, adminPassword } = await req.json()
       if (!userId) return err('userId diperlukan')
       if (!adminPassword) return err('Password admin diperlukan')
@@ -186,6 +190,8 @@ export async function POST(req: NextRequest) {
     // RESET USER PASSWORD (Entry Point 3 — Backoffice admin)
     // Admin set password sembarang, user WAJIB ganti saat login berikutnya
     if (action === 'reset_user_password') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
       const { userId, newPassword, adminPassword } = await req.json()
       if (!userId) return err('userId diperlukan')
       if (!newPassword) return err('Password baru diperlukan')
@@ -209,7 +215,7 @@ export async function POST(req: NextRequest) {
         } catch { /* fallback ke 'admin' */ }
       }
 
-      const { hashPassword } = await import('@/lib/auth')
+      const { hashPassword } = await import('@/lib/password.mjs')
       const hash = await hashPassword(newPassword)
 
       await db.update(users).set({
@@ -225,6 +231,8 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === 'delete_user') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
       const { userId, adminPassword } = await req.json()
       if (!userId) return err('userId diperlukan')
       if (!adminPassword) return err('Password admin diperlukan')
@@ -358,6 +366,8 @@ export async function GET(req: NextRequest) {
 
     // USER MEALS HISTORY — with pagination + optional date filter
     if (action === 'user_meals') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
       const userId    = req.nextUrl.searchParams.get('user_id')
       if (!userId) return err('user_id diperlukan')
 
@@ -413,6 +423,8 @@ export async function GET(req: NextRequest) {
     }
 
     if (action === 'users') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
       const allUsers = await db.select({
         id:                 users.id,
         username:           users.username,
@@ -433,6 +445,8 @@ export async function GET(req: NextRequest) {
     }
 
     if (action === 'stats') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
       const [userCount]   = await db.select({ total: count() }).from(users)
       const [mealCount]   = await db.select({ total: count() }).from(meals).where(liveMeal)
       const [reportCount] = await db.select({ total: count() }).from(reports)
@@ -440,6 +454,8 @@ export async function GET(req: NextRequest) {
     }
 
     if (action === 'config') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
       const globalLimit    = await getGlobalLimit()
       const apiKey         = await getCfg('anthropic_api_key')
       const anthropicModel = await getCfg('anthropic_model') || 'claude-sonnet-5'

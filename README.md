@@ -152,7 +152,8 @@ gizku-web/
 │   └── schema.ts                     # Drizzle ORM schema — seluruh tabel PostgreSQL & relasinya
 │
 ├── lib/
-│   ├── auth.ts                       # JWT sign/verify, hashPassword, extractToken
+│   ├── auth.ts                       # JWT sign/verify, extractToken
+│   ├── password.mjs                  # Hash & verifikasi password user (scrypt), dipakai app dan scripts/upgrade-password-hash.mjs
 │   ├── admin.ts                      # Helper admin — requireAdmin guard, getCfg/setCfg (admin_config)
 │   ├── db.ts                         # Drizzle client (koneksi ke Supabase PostgreSQL)
 │   ├── storage.ts                    # Upload & delete file: Supabase Storage atau S3 (STORAGE_DRIVER)

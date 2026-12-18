@@ -264,7 +264,7 @@ export async function POST(req: NextRequest) {
         id:           newUuid,
         username:     user.username,
         passwordHash: passwordHash || await (async () => {
-          const { hashPassword } = await import('@/lib/auth')
+          const { hashPassword } = await import('@/lib/password.mjs')
           return hashPassword(`legacy-${user.username}`)
         })(),
         dailyLimit:   user.dailyLimit ?? null,
