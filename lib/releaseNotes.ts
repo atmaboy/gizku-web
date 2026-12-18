@@ -99,7 +99,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
         { name: 'Ubah password, lupa password', description: 'Dari halaman Pengaturan.' },
-        { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.', unreleasedIn: '1.4.0' },
+        { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.' },
         { name: 'Foto aman saat sesi habis', description: 'Jika sesi login habis saat memotret/menganalisa, foto otomatis disimpan sebagai draft dan menunggu setelah login ulang.' },
         { name: 'Maintenance mode', description: 'Akses diblokir total saat backoffice mengaktifkan mode pemeliharaan.' },
       ],
@@ -117,12 +117,12 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Progres & Target',
       items: [
-        { name: 'Progres', description: 'Tab Progres di navigasi bawah melayang (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge "Baru" sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.', unreleasedIn: '1.4.0' },
-        { name: 'Target harian', description: 'Atur target kalori (gratis) dan makro protein/karbo/lemak (Premium); target mingguan dan bulanan mengikuti.', unreleasedIn: '1.4.0' },
-        { name: 'Rata-rata kalori terbakar', description: 'Satu baris di kartu progres harian (acuan AKG Kemenkes 2019, dari gender dan umur) dengan tooltip perbandingan terhadap asupan hari yang dipilih. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.', unreleasedIn: '1.4.0' },
-        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Setelah pembelian dibuka dari backoffice, sheet ini berubah jadi ajakan "Lihat paket".', unreleasedIn: '1.4.0' },
-        { name: 'Paket Trial', description: 'Paket Premium gratis lewat persetujuan admin: minta dari Pilih paket, layar Permintaan terkirim, sheet Premium aktif setelah disetujui, badge Premium biasa, "Paket Trial" di kartu Pengaturan, Profil, dan Status Premium, serta sheet feedback (rating + komentar) di tengah dan menjelang akhir paket. Butuh backend web ≥ 1.25.0.', unreleasedIn: '1.4.0' },
-        { name: 'Langganan Premium', description: 'Pilih paket 1 / 3 / 12 bulan (sekali bayar, tanpa perpanjangan otomatis), ringkasan pembayaran, pembayaran lewat webview milik penyedia pembayaran (app hanya membuka URL dan daftar host dari server), layar hasil (berhasil / menunggu + hitung mundur / gagal), Status Premium + riwayat pembayaran, badge Premium di Pengaturan dan Profil. Dibuka per platform dari backoffice Paket Premium; saat belum siap tampil "Pembayaran belum tersedia" tanpa pesanan. Butuh backend web ≥ 1.23.1.', unreleasedIn: '1.4.0' },
+        { name: 'Progres', description: 'Tab Progres di navigasi bawah melayang (menggantikan Pengaturan, yang pindah ke ikon gear di header) dengan badge "Baru" sampai dibuka. Tiga tab dengan pola sama: grafik, ringkasan 2 angka, lalu detail periode yang dipilih (ketuk batang atau tile). Harian: hari ini gratis, Premium melihat 6 hari terakhir. Mingguan (Premium): 4 minggu terakhir, Senin–Minggu. Bulanan (Premium): pencapaian % target tiap bulan Januari–Desember plus kalender asupan. Angka besar diringkas dan angka yang jauh di atas biasanya ditandai ⚠ dengan tooltip. Bila fitur dimatikan di backoffice, tab tetap ada dan halamannya menampilkan "belum tersedia". Butuh backend web ≥ 1.20.0.' },
+        { name: 'Target harian', description: 'Atur target kalori (gratis) dan makro protein/karbo/lemak (Premium); target mingguan dan bulanan mengikuti.' },
+        { name: 'Rata-rata kalori terbakar', description: 'Satu baris di kartu progres harian (acuan AKG Kemenkes 2019, dari gender dan umur) dengan tooltip perbandingan terhadap asupan hari yang dipilih. Gender dan tanggal lahir wajib diisi sebelum membuka Progres.' },
+        { name: 'Gizku Premium (segera hadir)', description: 'Sheet info "Segera hadir" dengan "Ingatkan saya saat tersedia"; pilihan user tercatat di backoffice. Setelah pembelian dibuka dari backoffice, sheet ini berubah jadi ajakan "Lihat paket".' },
+        { name: 'Paket Trial', description: 'Paket Premium gratis lewat persetujuan admin: minta dari Pilih paket, layar Permintaan terkirim, sheet Premium aktif setelah disetujui, badge Premium biasa, "Paket Trial" di kartu Pengaturan, Profil, dan Status Premium, serta sheet feedback (rating + komentar) di tengah dan menjelang akhir paket. Butuh backend web ≥ 1.25.0.' },
+        { name: 'Langganan Premium', description: 'Pilih paket 1 / 3 / 12 bulan (sekali bayar, tanpa perpanjangan otomatis), ringkasan pembayaran, pembayaran lewat webview milik penyedia pembayaran (app hanya membuka URL dan daftar host dari server), layar hasil (berhasil / menunggu + hitung mundur / gagal), Status Premium + riwayat pembayaran, badge Premium di Pengaturan dan Profil. Dibuka per platform dari backoffice Paket Premium; saat belum siap tampil "Pembayaran belum tersedia" tanpa pesanan. Butuh backend web ≥ 1.23.1.' },
       ],
     },
     {
@@ -142,7 +142,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Dokumen legal & Tentang Aplikasi', description: 'Syarat & Ketentuan, Kebijakan Privasi, dokumen custom dari backoffice.' },
         { name: 'Kirim laporan / masukan', description: 'Dari Pengaturan, masuk ke Laporan & Helpdesk backoffice.' },
         { name: 'Analytics', description: 'Google Analytics 4 (Measurement Protocol) dengan parameter platform android/ios.' },
-        { name: 'Ulasan Google Play (in-app review)', description: 'Setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi, app menawarkan kartu ulasan bawaan Google Play (Android production saja; min. 3 analisa, 2 hari, jeda 90 hari, maks. 3 percobaan). Eventnya dicatat ke backend untuk Metabase.', unreleasedIn: '1.3.0' },
+        { name: 'Ulasan Google Play (in-app review)', description: 'Setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi, app menawarkan kartu ulasan bawaan Google Play (Android production saja; min. 3 analisa, 2 hari, jeda 90 hari, maks. 3 percobaan). Eventnya dicatat ke backend untuk Metabase.' },
         { name: 'Ubah tanggal makan', description: 'Dalam 24 jam setelah scan: pindahkan catatan ke hari ini sampai 6 hari lalu dan ubah jam makan. Tidak bisa ke masa depan. Setelah 24 jam tombol tetap terlihat tetapi hanya menampilkan penjelasan. Butuh backend web ≥ 1.13.0.' },
         { name: 'Versi app & perangkat ke backoffice', description: 'App mengirim versi, platform, build, dan ID instalasi acak di setiap request plus heartbeat saat dibuka, sehingga backoffice menampilkan versi app, waktu terakhir terlihat, dan satu kartu per perangkat dengan presisi.' },
       ],
@@ -152,6 +152,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.26.1',
+      date: '2026-12-18',
+      changes: [
+        { type: 'chore', text: 'Release notes mobile: versi 1.3.0 dan 1.4.0 ditandai sudah rilis di Google Play, dan fitur-fiturnya tidak lagi bertanda belum rilis di /admin/releases.' },
+      ],
+    },
     {
       version: '1.26.0',
       date: '2026-12-17',
@@ -547,8 +554,8 @@ export const RELEASES: Record<Platform, Release[]> = {
   mobile: [
     {
       version: '1.4.0',
-      date: '2026-12-13',
-      status: 'unreleased',
+      date: '2026-12-17',
+      status: 'released',
       note: 'Butuh backend web ≥ 1.25.0 (jalankan sql/025, sql/027, dan sql/028 sebelum deploy). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
       changes: [
         { type: 'feat', text: 'Paket Trial: kalau backoffice membuka paket persetujuan, sheet Premium menampilkan "Trial gratis" dan Pilih paket menampilkan kartu Trial (Perlu persetujuan / Menunggu / Bisa minta lagi / Sudah dipakai). Minta paket Trial tanpa pembayaran; setelah disetujui muncul sheet "Premium aktif", badge Premium, dan "Paket Trial" di Pengaturan, Profil, dan Status Premium.' },
@@ -573,7 +580,7 @@ export const RELEASES: Record<Platform, Release[]> = {
     {
       version: '1.3.0',
       date: '2026-12-05',
-      status: 'unreleased',
+      status: 'released',
       note: 'Butuh backend web ≥ 1.22.0 + sql/026 untuk pencatatan log ulasan Google Play (tanpa itu app tetap berjalan, hanya event tidak tersimpan). Tidak ada perubahan API lain. Rilis ini sengaja hanya berisi in-app review; Progres menyusul di 1.4.0.',
       changes: [
         { type: 'feat', text: 'Ulasan Google Play (in-app review): setelah user menekan Selesai pada hasil analisa yang tersimpan dan tidak dikoreksi atau diedit, app menawarkan kartu ulasan bawaan Google Play tanpa keluar dari app. Hanya Android build production; syarat minimal 3 analisa tersimpan, 2 hari sejak analisa pertama, jeda 90 hari, maksimal 3 percobaan, sekali per sesi. Kartu hanya bisa dilihat dari build yang dipasang lewat Google Play. Event requested/completed/error/skipped dicatat ke backend (butuh backend web ≥ 1.22.0 + sql/026) dan GA4. Menambah modul native expo-store-review, jadi butuh build native baru.' },
