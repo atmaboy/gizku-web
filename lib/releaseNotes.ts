@@ -153,6 +153,14 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.26.0',
+      date: '2026-12-17',
+      note: 'Setelah deploy: jalankan `node scripts/upgrade-password-hash.mjs` di container app (hanya menghitung), lalu ulangi dengan `--apply`. Sesudah itu jangan rollback ke versi di bawah 1.26.0, karena versi lama tidak bisa membaca format password yang baru.',
+      changes: [
+        { type: 'improve', text: 'Penyimpanan password user diperkuat (scrypt dengan salt per user). User tidak perlu ganti password atau login ulang, dan app mobile versi lama tetap bisa login.' },
+      ],
+    },
+    {
       version: '1.25.5',
       date: '2026-12-17',
       changes: [

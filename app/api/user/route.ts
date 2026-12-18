@@ -3,7 +3,8 @@ import { sendVerificationEmailInBackground, resendVerification } from '@/lib/ema
 import { db } from '@/lib/db'
 import { users, meals, dailyUsage, telegramUsers, userGoals, premiumInterestEvents } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
-import { verifyToken, extractToken, hashPassword } from '@/lib/auth'
+import { verifyToken, extractToken } from '@/lib/auth'
+import { hashPassword, verifyPassword } from '@/lib/password.mjs'
 import { getGlobalLimit } from '@/lib/admin'
 import { isFakeEmail } from '@/lib/emailDomain.server'
 import { EMAIL_NOT_ALLOWED_CODE, EMAIL_NOT_ALLOWED_MESSAGE } from '@/lib/emailDomain'
@@ -119,8 +120,7 @@ export async function POST(req: NextRequest) {
       .from(users).where(eq(users.id, user.userId)).limit(1)
     if (!userData) return err('User tidak ditemukan', 404)
 
-    const oldHash = await hashPassword(oldPassword)
-    if (oldHash !== userData.passwordHash) return err('Password lama salah', 401)
+    if (!(await verifyPassword(oldPassword, userData.passwordHash))) return err('Password lama salah', 401)
 
     const newHash = await hashPassword(newPassword)
     await db.update(users).set({ passwordHash: newHash, updatedAt: new Date() })

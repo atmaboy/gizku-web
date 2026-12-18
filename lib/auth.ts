@@ -1,12 +1,7 @@
 import { SignJWT, jwtVerify } from 'jose'
-import crypto from 'crypto'
 
 const getSecret = () =>
   new TextEncoder().encode(process.env.JWT_SECRET || 'fallback-change-in-production-32ch')
-
-export async function hashPassword(pwd: string, salt = '') {
-  return crypto.createHash('sha256').update(salt + pwd).digest('hex')
-}
 
 export async function signUserToken(p: { userId: string; username: string }) {
   return new SignJWT({ ...p, role: 'user' })

@@ -1,7 +1,8 @@
 import { NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { users } from '@/drizzle/schema'
-import { hashPassword, signUserToken, verifyToken, extractToken } from '@/lib/auth'
+import { signUserToken, verifyToken, extractToken } from '@/lib/auth'
+import { hashPassword, isLegacyHash, verifyPassword } from '@/lib/password.mjs'
 import { isFakeEmail } from '@/lib/emailDomain.server'
 import { EMAIL_NOT_ALLOWED_CODE, EMAIL_NOT_ALLOWED_MESSAGE } from '@/lib/emailDomain'
 import { ok, err, setCors } from '@/lib/utils'
@@ -9,7 +10,7 @@ import { checkMaintenance, maintenanceResponse } from '@/lib/maintenance'
 import { sendVerificationEmailInBackground } from '@/lib/emailVerification'
 import { getBetaOptinConfig } from '@/lib/betaOptinConfig'
 import { parseAppClient, recordAppClient } from '@/lib/appClient'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
@@ -79,8 +80,18 @@ export async function POST(req: NextRequest) {
       .where(eq(users.username, username.toLowerCase().trim())).limit(1)
     if (!user) return err('Username atau password salah', 401)
     if (!user.isActive) return err('Akun tidak aktif', 403)
-    const hash = await hashPassword(password)
-    if (hash !== user.passwordHash) return err('Username atau password salah', 401)
+    if (!(await verifyPassword(password, user.passwordHash))) return err('Username atau password salah', 401)
+
+    if (isLegacyHash(user.passwordHash)) {
+      // Syarat hash lama di WHERE: jangan menimpa password yang baru saja diganti dari perangkat lain.
+      try {
+        await db.update(users)
+          .set({ passwordHash: await hashPassword(password) })
+          .where(and(eq(users.id, user.id), eq(users.passwordHash, user.passwordHash)))
+      } catch (e) {
+        console.error('[auth] failed to upgrade password hash', e)
+      }
+    }
 
     // Record login timestamp (fire-and-forget — tidak boleh gagalkan login)
     db.update(users)
