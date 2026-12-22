@@ -9,7 +9,7 @@ import { db } from '@/lib/db'
 import { users, passwordResetTokens } from '@/drizzle/schema'
 import { sendEmail } from '@/lib/email'
 import { buildPasswordResetEmailHtml } from '@/lib/emailTemplates/passwordReset'
-import { deactivatePushTokens } from '@/lib/pushTokens.server'
+import { revokeAccountAccess } from '@/lib/accountAccess.server'
 import { maskEmail } from '@/lib/maskEmail'
 import { hashPassword } from '@/lib/password.mjs'
 
@@ -101,6 +101,6 @@ export async function resetPasswordWithToken(rawToken: string, newPassword: stri
       .where(and(eq(passwordResetTokens.userId, row.userId), isNull(passwordResetTokens.consumedAt)))
     return true
   })
-  if (done) await deactivatePushTokens(row.userId)
+  if (done) await revokeAccountAccess(row.userId)
   return done
 }

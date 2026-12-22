@@ -32,15 +32,16 @@ function issuedAtMs(payload: JWTPayload) {
 }
 
 /**
- * Token user gugur kalau password diganti atau direset sesudah token terbit, atau akunnya sudah tidak ada.
+ * Token user gugur kalau password diganti atau direset sesudah token terbit, atau akunnya nonaktif atau sudah
+ * tidak ada.
  * Kalau database gagal dibaca, token diterima: semua pemanggil menjawab 401 untuk error apa pun, dan 401
  * membuat app logout. Gangguan sesaat tidak boleh mengeluarkan semua user.
  */
 async function isRevoked(userId: string, payload: JWTPayload) {
   try {
-    const [user] = await db.select({ passwordChangedAt: users.passwordChangedAt })
+    const [user] = await db.select({ isActive: users.isActive, passwordChangedAt: users.passwordChangedAt })
       .from(users).where(eq(users.id, userId)).limit(1)
-    if (!user) return true
+    if (!user || !user.isActive) return true
     return !!user.passwordChangedAt && issuedAtMs(payload) < user.passwordChangedAt.getTime()
   } catch (e) {
     console.error('[auth] gagal memeriksa pencabutan token', e)
