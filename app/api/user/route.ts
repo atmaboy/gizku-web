@@ -4,7 +4,7 @@ import { db } from '@/lib/db'
 import { users, meals, dailyUsage, telegramUsers, userGoals, premiumInterestEvents } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
 import { verifyToken, extractToken } from '@/lib/auth'
-import { deactivatePushTokens } from '@/lib/pushTokens.server'
+import { revokeAccountAccess } from '@/lib/accountAccess.server'
 import { deleteAccount } from '@/lib/accountDeletion.server'
 import { hashPassword, verifyPassword } from '@/lib/password.mjs'
 import { getGlobalLimit } from '@/lib/admin'
@@ -131,7 +131,7 @@ export async function POST(req: NextRequest) {
       passwordChangedBy: 'user',
       updatedAt:         new Date(),
     }).where(eq(users.id, user.userId))
-    await deactivatePushTokens(user.userId)
+    await revokeAccountAccess(user.userId)
 
     return ok({ message: 'Password berhasil diubah' })
   }

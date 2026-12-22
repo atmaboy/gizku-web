@@ -11,7 +11,7 @@ import { sendVerificationEmailInBackground } from '@/lib/emailVerification'
 import { getBetaOptinConfig } from '@/lib/betaOptinConfig'
 import { parseAppClient, recordAppClient } from '@/lib/appClient'
 import { requestPasswordReset, resetPasswordWithToken } from '@/lib/passwordReset'
-import { deactivatePushTokens } from '@/lib/pushTokens.server'
+import { revokeAccountAccess } from '@/lib/accountAccess.server'
 import { createKeyedLimit } from '@/lib/rateLimiter'
 import { and, eq } from 'drizzle-orm'
 
@@ -197,7 +197,7 @@ export async function POST(req: NextRequest) {
       mustChangePassword: false,
       updatedAt:         new Date(),
     }).where(eq(users.id, user.id))
-    await deactivatePushTokens(user.id)
+    await revokeAccountAccess(user.id)
 
     return ok({ message: 'Password berhasil diubah. Silakan login kembali.' })
   }
