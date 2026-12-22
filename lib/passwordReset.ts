@@ -56,7 +56,7 @@ export async function requestPasswordReset(identifier: string): Promise<ResetReq
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://gizku.com').replace(/\/$/, '')
   await sendEmail({
     to: user.email,
-    subject: 'Atur ulang password Gizku',
+    subject: 'Reset Password Gizku',
     // Token di fragment (#): tidak ikut terkirim ke server, log akses, atau header Referer.
     html: buildPasswordResetEmailHtml({ username: user.username, resetUrl: `${appUrl}/reset-password#token=${raw}`, ttlMinutes: RESET_TTL_MINUTES }),
   })
