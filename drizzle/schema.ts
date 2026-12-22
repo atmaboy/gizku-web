@@ -193,6 +193,19 @@ export const landingPageHistory = pgTable('landing_page_history', {
 // pattern) — the raw token lives only in the emailed link. Old tokens are not
 // deleted when a new one is issued; they stay valid until they expire or are
 // consumed, so a resend never silently breaks a link already in someone's inbox.
+export const passwordResetTokens = pgTable('password_reset_tokens', {
+  id:         uuid('id').primaryKey().defaultRandom(),
+  userId:     uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  tokenHash:  text('token_hash').notNull(),
+  email:      text('email').notNull(), // email tujuan; tautan gugur kalau email akun berubah
+  expiresAt:  timestamp('expires_at', { withTimezone: true }).notNull(),
+  consumedAt: timestamp('consumed_at', { withTimezone: true }),
+  createdAt:  timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, t => ({
+  tokenHashIdx:   index('idx_password_reset_tokens_token_hash').on(t.tokenHash),
+  userCreatedIdx: index('idx_password_reset_tokens_user_created').on(t.userId, t.createdAt),
+}))
+
 export const emailVerificationTokens = pgTable('email_verification_tokens', {
   id:         uuid('id').primaryKey().defaultRandom(),
   userId:     uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),

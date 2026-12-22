@@ -10,11 +10,25 @@ import { checkMaintenance, maintenanceResponse } from '@/lib/maintenance'
 import { sendVerificationEmailInBackground } from '@/lib/emailVerification'
 import { getBetaOptinConfig } from '@/lib/betaOptinConfig'
 import { parseAppClient, recordAppClient } from '@/lib/appClient'
+import { requestPasswordReset, resetPasswordWithToken } from '@/lib/passwordReset'
+import { createKeyedLimit } from '@/lib/rateLimiter'
 import { and, eq } from 'drizzle-orm'
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 }
+
+const HOUR = 60 * 60 * 1000
+const resetByIp = createKeyedLimit({ max: 10, windowMs: HOUR })
+const resetByIdentifier = createKeyedLimit({ max: 3, windowMs: HOUR })
+const confirmByIp = createKeyedLimit({ max: 10, windowMs: HOUR / 4 })
+
+/** Di belakang proxy Coolify: X-Real-Ip, atau hop terakhir X-Forwarded-For (yang ditambahkan proxy). */
+function clientIp(req: NextRequest) {
+  return req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ?? 'unknown'
+}
+
+const TOO_MANY = 'Terlalu banyak percobaan. Coba lagi nanti.'
 
 export async function OPTIONS() {
   const h = new Headers(); setCors(h)
@@ -186,28 +200,30 @@ export async function POST(req: NextRequest) {
     return ok({ message: 'Password berhasil diubah. Silakan login kembali.' })
   }
 
-  // RESET PASSWORD (user belum login — Entry Point 2: Halaman Login)
-  // Konfirmasi identitas via username saja, tanpa email
-  if (action === 'reset_password') {
-    const { username, newPassword } = await req.json()
-    if (!username || !newPassword) return err('Username dan password baru diperlukan')
+  // MINTA TAUTAN RESET (user belum login) — jawabannya selalu sama, akunnya ada atau tidak.
+  if (action === 'request_password_reset') {
+    const { identifier } = await req.json()
+    if (typeof identifier !== 'string' || !identifier.trim()) return err('Username atau email diperlukan')
+    if (!resetByIp(clientIp(req)) || !resetByIdentifier(identifier.trim().toLowerCase())) return err(TOO_MANY, 429, 'too_many_requests')
+    // Tidak ditunggu: lama respons tidak boleh membocorkan apakah akunnya ada.
+    void requestPasswordReset(identifier).catch(e => console.error('[auth] gagal mengirim tautan reset', e))
+    return ok({ message: 'Kalau akun itu punya email, tautan reset sudah dikirim.' })
+  }
+
+  // PASSWORD BARU dari tautan email
+  if (action === 'confirm_password_reset') {
+    const { token, newPassword } = await req.json()
+    if (typeof token !== 'string' || !token || typeof newPassword !== 'string') return err('Tautan dan password baru diperlukan')
     if (newPassword.length < 6) return err('Password minimal 6 karakter')
-
-    const [user] = await db.select().from(users)
-      .where(eq(users.username, username.toLowerCase().trim())).limit(1)
-    if (!user) return err('Username tidak ditemukan', 404)
-    if (!user.isActive) return err('Akun tidak aktif', 403)
-
-    const hash = await hashPassword(newPassword)
-    await db.update(users).set({
-      passwordHash:      hash,
-      passwordChangedAt: new Date(),
-      passwordChangedBy: 'user',
-      mustChangePassword: false,
-      updatedAt:         new Date(),
-    }).where(eq(users.id, user.id))
-
+    if (!confirmByIp(clientIp(req))) return err(TOO_MANY, 429, 'too_many_requests')
+    if (!(await resetPasswordWithToken(token, newPassword))) return err('Tautan tidak berlaku atau sudah kedaluwarsa', 400, 'invalid_reset_token')
     return ok({ message: 'Password berhasil direset. Silakan login dengan password baru.' })
+  }
+
+  // RESET PASSWORD (lama) — ditolak permanen: mengganti password hanya dengan username, tanpa bukti
+  // kepemilikan akun. App mobile lama masih memanggilnya dan menampilkan pesan ini apa adanya.
+  if (action === 'reset_password') {
+    return err('Untuk reset password, buka gizku.com lalu pilih "Lupa password?", atau perbarui aplikasi.', 403, 'reset_disabled')
   }
 
   return err('Action tidak dikenal')

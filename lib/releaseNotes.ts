@@ -53,7 +53,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Tab Progres (info)', description: 'Tab Progres di nav web membuka /main/progres: isi Progres (Gratis/Premium) dan cara membukanya di aplikasi. Premium tidak dijual di web.' },
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
-        { name: 'Reset & ubah password, ubah email', description: 'Dari Settings; admin bisa reset password user (user dipaksa ganti password di login berikutnya).' },
+        { name: 'Reset & ubah password, ubah email', description: 'Lupa password lewat tautan email dari halaman login; ubah password dan email dari Settings; admin bisa reset password user (user dipaksa ganti password di login berikutnya).' },
         { name: 'Dwibahasa (Indonesia/English)', description: 'UI, hasil analisa AI, dan konten legal dalam dua bahasa.' },
         { name: 'Request Kenaikan Limit Analisa', description: 'Ajukan tambahan kuota harian via transfer bank manual (tier, kode unik, bukti transfer) + ledger penggunaan.' },
         { name: 'Integrasi Telegram Bot', description: 'Hubungkan akun via OTP 6 digit, kirim foto ke bot untuk dianalisa dan tercatat ke riwayat.' },
@@ -155,12 +155,27 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.28.0',
+      date: '2026-12-22',
+      note: 'Jalankan sql/030 di database sebelum deploy.',
+      changes: [
+        { type: 'feat', text: 'Lupa password kini lewat tautan ke email akun (berlaku 60 menit, sekali pakai). Akun tanpa email dibantu support. Di app mobile butuh versi 1.5.0; versi lama diarahkan ke gizku.com.' },
+      ],
+    },
+    {
       version: '1.27.0',
       date: '2026-12-22',
       note: 'Jalankan sql/029 di database sebelum deploy.',
       changes: [
         { type: 'feat', text: 'User bisa menghapus akunnya dari app (butuh app mobile 1.5.0). Data pribadi, riwayat, foto, laporan, dan koneksi Telegram dihapus; catatan pembayaran disimpan tanpa data pengirim.' },
         { type: 'feat', text: 'Backoffice menandai user yang menghapus akunnya dengan "Minta hapus"; akunnya tidak bisa diaktifkan atau direset password lagi.' },
+      ],
+    },
+    {
+      version: '1.26.1',
+      date: '2026-12-22',
+      changes: [
+        { type: 'fix', text: 'Reset password dari halaman login dimatikan sementara karena tidak meminta bukti kepemilikan akun. Pengguna yang lupa password diarahkan ke support@gizku.com (admin bisa mereset dari backoffice).' },
       ],
     },
     {
@@ -563,6 +578,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       note: 'Persiapan rilis iOS pertama. Hapus akun butuh backend web ≥ 1.27.0 (jalankan sql/029 sebelum deploy).',
       changes: [
         { type: 'feat', text: 'Hapus akun dari menu Pengaturan, dengan konfirmasi password.' },
+        { type: 'fix', text: 'Lupa password kini mengirim tautan ke email akun, tidak lagi langsung mengganti password dari username saja (butuh backend web ≥ 1.28.0).' },
         { type: 'feat', text: 'iOS: layar izin sebelum foto makanan pertama kali dikirim ke AI (Anthropic).' },
         { type: 'improve', text: 'iOS: ajakan Premium dan fitur terkunci tidak ditampilkan selama penjualan iOS belum dibuka.' },
         { type: 'chore', text: 'iOS dibangun untuk iPhone saja.' },

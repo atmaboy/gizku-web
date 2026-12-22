@@ -10,7 +10,7 @@ import {
   users, meals, dailyUsage, userGoals, premiumInterestEvents, emailVerificationTokens, telegramLinkTokens,
   telegramUsers, pushTokens, userAppClients, userDevices, reviewPromptLog, userNotifications,
   notificationBlasts, notificationBlastRecipients, reports, reportMessages, reportAttachments,
-  premiumOrders, limitRequests,
+  premiumOrders, limitRequests, passwordResetTokens,
 } from '@/drizzle/schema'
 import { and, eq, inArray, or, sql } from 'drizzle-orm'
 import { deleteReportAttachmentByUrl } from '@/lib/storage'
@@ -53,6 +53,7 @@ export async function deleteAccount(userId: string): Promise<void> {
     await tx.delete(userGoals).where(eq(userGoals.userId, userId))
     await tx.delete(premiumInterestEvents).where(eq(premiumInterestEvents.userId, userId))
     await tx.delete(emailVerificationTokens).where(eq(emailVerificationTokens.userId, userId))
+    await tx.delete(passwordResetTokens).where(eq(passwordResetTokens.userId, userId))
     await tx.delete(telegramLinkTokens).where(eq(telegramLinkTokens.userId, userId))
     await tx.delete(telegramUsers).where(eq(telegramUsers.userId, userId))
     await tx.delete(userNotifications).where(eq(userNotifications.userId, userId))
