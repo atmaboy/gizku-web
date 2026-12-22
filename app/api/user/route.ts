@@ -4,6 +4,8 @@ import { db } from '@/lib/db'
 import { users, meals, dailyUsage, telegramUsers, userGoals, premiumInterestEvents } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
 import { verifyToken, extractToken } from '@/lib/auth'
+import { deactivatePushTokens } from '@/lib/pushTokens.server'
+import { deleteAccount } from '@/lib/accountDeletion.server'
 import { hashPassword, verifyPassword } from '@/lib/password.mjs'
 import { getGlobalLimit } from '@/lib/admin'
 import { isFakeEmail } from '@/lib/emailDomain.server'
@@ -123,10 +125,30 @@ export async function POST(req: NextRequest) {
     if (!(await verifyPassword(oldPassword, userData.passwordHash))) return err('Password lama salah', 401)
 
     const newHash = await hashPassword(newPassword)
-    await db.update(users).set({ passwordHash: newHash, updatedAt: new Date() })
-      .where(eq(users.id, user.userId))
+    await db.update(users).set({
+      passwordHash:      newHash,
+      passwordChangedAt: new Date(),
+      passwordChangedBy: 'user',
+      updatedAt:         new Date(),
+    }).where(eq(users.id, user.userId))
+    await deactivatePushTokens(user.userId)
 
     return ok({ message: 'Password berhasil diubah' })
+  }
+
+  if (action === 'delete_account') {
+    const body = await req.json().catch(() => null)
+    const password = body?.password
+    if (typeof password !== 'string' || !password) return err('Password diperlukan')
+
+    const [userData] = await db.select({ passwordHash: users.passwordHash })
+      .from(users).where(eq(users.id, user.userId)).limit(1)
+    if (!userData) return err('User tidak ditemukan', 404)
+    // 403, bukan 401: app menganggap 401 sebagai sesi habis lalu logout.
+    if (!(await verifyPassword(password, userData.passwordHash))) return err('Password salah', 403, 'wrong_password')
+
+    await deleteAccount(user.userId)
+    return ok({ message: 'Akun dihapus' })
   }
 
   if (action === 'update_email') {

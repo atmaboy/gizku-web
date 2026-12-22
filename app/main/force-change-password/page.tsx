@@ -64,6 +64,14 @@ export default function ForceChangePasswordPage() {
         body: JSON.stringify({ username: trimUser, newPassword: trimPass }),
       })
       const data = await res.json()
+      // Sesi sudah dicabut (mis. password direset lagi): kembali ke login, jangan tertahan di sini.
+      if (res.status === 401) {
+        localStorage.removeItem('nl_must_change_password')
+        localStorage.removeItem('nl_token')
+        localStorage.removeItem('nl_user')
+        router.replace('/login')
+        return
+      }
       if (!res.ok) { setError(data.error || t('forceChangePassword.errors.updateFailed')); return }
 
       setSuccess(true)

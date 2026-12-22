@@ -30,8 +30,6 @@ function LoginPageInner() {
   const [tab, setTab] = useState<PageTab>('login')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -66,8 +64,6 @@ function LoginPageInner() {
     setEmail('')
     setUsername('')
     setPassword('')
-    setNewPassword('')
-    setConfirmPassword('')
     setAgreedToTerms(false)
     setBetaOptin(false)
   }
@@ -134,35 +130,35 @@ function LoginPageInner() {
     }
   }
 
-  // ── Handler: Reset Password (user belum login) ────────────────────────
+  // ── Handler: minta tautan reset password (user belum login) ──────────
   async function handleReset(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setSuccessMsg('')
 
-    if (!username.trim()) { setError(t('login.errors.usernameRequired')); return }
-    if (!newPassword) { setError(t('login.errors.newPasswordRequired')); return }
-    if (newPassword.length < 6) { setError(t('login.errors.passwordMin')); return }
-    if (newPassword !== confirmPassword) { setError(t('login.errors.confirmMismatch')); return }
+    if (!username.trim()) { setError(t('login.errors.identifierRequired')); return }
 
     setLoading(true)
     try {
-      const res = await fetch('/api/auth?action=reset_password', {
+      const res = await fetch('/api/auth?action=request_password_reset', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: username.trim().toLowerCase(),
-          newPassword,
-        }),
+        body: JSON.stringify({ identifier: username.trim().toLowerCase() }),
       })
-      const data = await res.json()
-      if (!res.ok) { setError(data.error || t('login.errors.resetFailed')); return }
+      if (res.status === 429) { setError(t('login.errors.tooManyAttempts')); return }
+      if (!res.ok) { setError(t('login.errors.linkSendFailed')); return }
 
-      setSuccessMsg(t('login.resetSuccess'))
+      const data: { status: string; maskedEmail?: string } = await res.json()
+      if (data.status === 'no_email') { setError(t('login.errors.resetNoEmailAccount')); return }
+      if (data.status === 'not_found') { setError(t('login.errors.usernameNotFound')); return }
+
+      const email = data.maskedEmail ?? ''
+      setSuccessMsg(
+        data.status === 'sent' ? t('login.resetLinkSentTo', { email })
+          : data.status === 'limited' ? t('login.resetLinkLimited', { email })
+            : t('login.resetCheckEmail'),
+      )
       setUsername('')
-      setNewPassword('')
-      setConfirmPassword('')
-      setTimeout(() => switchTab('login'), 2000)
     } catch {
       setError(t('common.connectFailed'))
     } finally {
@@ -236,39 +232,21 @@ function LoginPageInner() {
 
             <form onSubmit={handleReset}>
               <TextField
-                label={t('login.usernameLabel')}
+                label={t('login.identifierLabel')}
                 leadingIcon={<IconPerson size={18} color="var(--color-text-tertiary)" />}
                 value={username}
                 onChange={e => setUsername(e.target.value)}
-                placeholder={t('login.usernameConfirmPlaceholder')}
+                placeholder={t('login.identifierPlaceholder')}
                 required
                 autoFocus
               />
-              <TextField
-                label={t('login.newPasswordLabel')}
-                isPassword
-                leadingIcon={<IconLock size={18} color="var(--color-text-tertiary)" strokeWidth={1.8} />}
-                value={newPassword}
-                onChange={e => setNewPassword(e.target.value)}
-                placeholder={t('login.newPasswordPlaceholder')}
-                required
-              />
-              <div>
-                <TextField
-                  label={t('login.confirmPasswordLabel')}
-                  isPassword
-                  leadingIcon={<IconLock size={18} color="var(--color-text-tertiary)" strokeWidth={1.8} />}
-                  value={confirmPassword}
-                  onChange={e => setConfirmPassword(e.target.value)}
-                  placeholder={t('login.confirmPasswordPlaceholder')}
-                  required
-                  errorText={confirmPassword && confirmPassword !== newPassword ? t('login.confirmMismatch') : undefined}
-                />
-              </div>
 
               <div className="mt-1">
                 <Button type="submit" loading={loading}>{t('login.resetSubmit')}</Button>
               </div>
+              {error !== t('login.errors.resetNoEmailAccount') && (
+                <div className="text-xs text-secondary leading-normal mt-3 text-center">{t('login.resetNoEmail')}</div>
+              )}
             </form>
           </div>
         </div>
