@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { deactivatePushTokens } from '@/lib/pushTokens.server'
 import { isDeletedAccount } from '@/lib/accountDeletion.server'
 import { db } from '@/lib/db'
 import { users, meals, reports, reportMessages, reportAttachments, dailyUsage, maintenanceConfig, pushTokens } from '@/drizzle/schema'
@@ -230,6 +231,7 @@ export async function POST(req: NextRequest) {
         adminResetBy:      adminUsername,
         updatedAt:         new Date(),
       }).where(eq(users.id, userId))
+      await deactivatePushTokens(userId)
 
       return ok({ message: 'Password user berhasil direset. User wajib ganti password saat login.' })
     }

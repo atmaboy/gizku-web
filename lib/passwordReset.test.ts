@@ -12,6 +12,7 @@ vi.mock('@/lib/db', async () => {
   return { db: drizzle(pg) }
 })
 vi.mock('@/lib/email', () => ({ sendEmail: async (m: { to: string; html: string }) => { h.sent.push(m) } }))
+vi.mock('@/lib/pushTokens.server', () => ({ deactivatePushTokens: async () => undefined }))
 vi.mock('@/lib/password.mjs', () => ({ hashPassword: async (p: string) => `hash:${p}` }))
 
 import { requestPasswordReset, resetPasswordWithToken, MAX_RESET_EMAILS_PER_DAY } from '@/lib/passwordReset'

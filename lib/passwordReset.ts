@@ -9,6 +9,7 @@ import { db } from '@/lib/db'
 import { users, passwordResetTokens } from '@/drizzle/schema'
 import { sendEmail } from '@/lib/email'
 import { buildPasswordResetEmailHtml } from '@/lib/emailTemplates/passwordReset'
+import { deactivatePushTokens } from '@/lib/pushTokens.server'
 import { maskEmail } from '@/lib/maskEmail'
 import { hashPassword } from '@/lib/password.mjs'
 
@@ -80,7 +81,7 @@ export async function resetPasswordWithToken(rawToken: string, newPassword: stri
   if (user.passwordChangedAt && user.passwordChangedAt.getTime() >= row.createdAt.getTime()) return false
 
   const passwordHash = await hashPassword(newPassword)
-  return db.transaction(async tx => {
+  const done = await db.transaction(async tx => {
     // Klaim token dulu: dua request bersamaan dengan tautan yang sama hanya satu yang lolos.
     const claimed = await tx.update(passwordResetTokens).set({ consumedAt: now })
       .where(and(eq(passwordResetTokens.id, row.id), isNull(passwordResetTokens.consumedAt)))
@@ -89,7 +90,8 @@ export async function resetPasswordWithToken(rawToken: string, newPassword: stri
 
     await tx.update(users).set({
       passwordHash,
-      passwordChangedAt: now,
+      // Bukan `now`: login dengan password lama selama hashing di atas juga harus ikut gugur.
+      passwordChangedAt: new Date(),
       passwordChangedBy: 'user',
       mustChangePassword: false,
       emailVerifiedAt: user.emailVerifiedAt ?? now,
@@ -99,4 +101,6 @@ export async function resetPasswordWithToken(rawToken: string, newPassword: stri
       .where(and(eq(passwordResetTokens.userId, row.userId), isNull(passwordResetTokens.consumedAt)))
     return true
   })
+  if (done) await deactivatePushTokens(row.userId)
+  return done
 }
