@@ -146,9 +146,18 @@ function LoginPageInner() {
         body: JSON.stringify({ identifier: username.trim().toLowerCase() }),
       })
       if (res.status === 429) { setError(t('login.errors.tooManyAttempts')); return }
-      if (!res.ok) { setError(t('login.errors.resetFailed')); return }
+      if (!res.ok) { setError(t('login.errors.linkSendFailed')); return }
 
-      setSuccessMsg(t('login.resetLinkSent'))
+      const data: { status: string; maskedEmail?: string } = await res.json()
+      if (data.status === 'no_email') { setError(t('login.errors.resetNoEmailAccount')); return }
+      if (data.status === 'not_found') { setError(t('login.errors.usernameNotFound')); return }
+
+      const email = data.maskedEmail ?? ''
+      setSuccessMsg(
+        data.status === 'sent' ? t('login.resetLinkSentTo', { email })
+          : data.status === 'limited' ? t('login.resetLinkLimited', { email })
+            : t('login.resetCheckEmail'),
+      )
       setUsername('')
     } catch {
       setError(t('common.connectFailed'))
@@ -235,7 +244,9 @@ function LoginPageInner() {
               <div className="mt-1">
                 <Button type="submit" loading={loading}>{t('login.resetSubmit')}</Button>
               </div>
-              <div className="text-xs text-secondary leading-normal mt-3 text-center">{t('login.resetNoEmail')}</div>
+              {error !== t('login.errors.resetNoEmailAccount') && (
+                <div className="text-xs text-secondary leading-normal mt-3 text-center">{t('login.resetNoEmail')}</div>
+              )}
             </form>
           </div>
         </div>

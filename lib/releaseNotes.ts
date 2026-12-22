@@ -166,7 +166,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       date: '2026-12-22',
       note: 'Jalankan sql/030 di database sebelum deploy.',
       changes: [
-        { type: 'feat', text: 'Lupa password kini lewat tautan ke email akun (berlaku 60 menit, sekali pakai). Akun tanpa email dibantu support. Di app mobile butuh versi 1.5.0; versi lama diarahkan ke gizku.com.' },
+        { type: 'feat', text: 'Lupa password kini lewat tautan ke email akun (berlaku 60 menit, sekali pakai). Kalau diminta lewat username, email tujuan ditampilkan tersamar; akun tanpa email diarahkan ke support. Di app mobile butuh versi 1.5.0; versi lama diarahkan ke gizku.com.' },
       ],
     },
     {

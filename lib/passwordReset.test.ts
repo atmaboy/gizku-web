@@ -51,20 +51,25 @@ describe('requestPasswordReset', () => {
     expect(rows[0].token_hash).not.toBe(raw)
   })
 
+  it('mengembalikan email yang disamarkan', async () => {
+    expect(await requestPasswordReset('budi')).toEqual({ status: 'sent', maskedEmail: '**di@gmail.com' })
+  })
+
   it.each([
-    ['akun tidak ada', 'select 1', 'siapa'],
-    ['tanpa email', 'update users set email = null', 'budi'],
-    ['nonaktif', 'update users set is_active = false', 'budi'],
-    ['sudah dihapus', 'update users set deleted_at = now()', 'budi'],
-  ])('tidak mengirim: %s', async (_name, sql, who) => {
+    ['akun tidak ada', 'select 1', 'siapa', 'not_found'],
+    ['tanpa email', 'update users set email = null', 'budi', 'no_email'],
+    ['nonaktif', 'update users set is_active = false', 'budi', 'no_email'],
+    ['sudah dihapus', 'update users set deleted_at = now()', 'budi', 'not_found'],
+  ])('tidak mengirim: %s', async (_name, sql, who, status) => {
     await h.pg.exec(sql)
-    await requestPasswordReset(who)
+    expect(await requestPasswordReset(who)).toEqual({ status })
     expect(h.sent).toHaveLength(0)
   })
 
   it('dibatasi per akun per 24 jam', async () => {
     for (let i = 0; i < MAX_RESET_EMAILS_PER_DAY + 2; i++) await requestPasswordReset('budi')
     expect(h.sent).toHaveLength(MAX_RESET_EMAILS_PER_DAY)
+    expect((await requestPasswordReset('budi')).status).toBe('limited')
   })
 })
 
