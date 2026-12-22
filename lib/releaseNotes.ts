@@ -566,6 +566,7 @@ export const RELEASES: Record<Platform, Release[]> = {
         { type: 'feat', text: 'iOS: layar izin sebelum foto makanan pertama kali dikirim ke AI (Anthropic).' },
         { type: 'improve', text: 'iOS: ajakan Premium dan fitur terkunci tidak ditampilkan selama penjualan iOS belum dibuka.' },
         { type: 'chore', text: 'iOS dibangun untuk iPhone saja.' },
+        { type: 'improve', text: 'iOS: pengajuan Tambah limit tidak tersedia. Riwayat penggunaan tetap ada.' },
       ],
     },
     {
