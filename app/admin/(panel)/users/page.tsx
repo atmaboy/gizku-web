@@ -23,7 +23,8 @@ function MustChangeLock() {
   )
 }
 
-function StatusBadge({ active }: { active: boolean }) {
+function StatusBadge({ active, deleted }: { active: boolean; deleted: boolean }) {
+  if (deleted) return <Badge variant="honeysoft" size="sm">Minta hapus</Badge>
   return active ? <Badge variant="success" size="sm">Aktif</Badge> : <Badge variant="secondary" size="sm">Nonaktif</Badge>
 }
 
@@ -50,6 +51,7 @@ export default async function UsersPage({
     isActive: users.isActive,
     lastLoginAt: users.lastLoginAt,
     mustChangePassword: users.mustChangePassword,
+    deletedAt: users.deletedAt,
   }).from(users).orderBy(desc(users.createdAt)).limit(pageSize).offset(offset)
 
   // Satu query untuk seluruh halaman (bukan satu per user): sebelumnya sampai 50 query paralel per render
@@ -107,7 +109,7 @@ export default async function UsersPage({
               <div className="flex items-center gap-2.5">
                 <Avatar name={u.username} size={30} />
                 <TrackedLink href={`/admin/users/${u.id}`} className="font-semibold text-primary hover:text-link">{u.username}</TrackedLink>
-                <StatusBadge active={u.isActive} />
+                <StatusBadge active={u.isActive} deleted={!!u.deletedAt} />
                 {u.mustChangePassword && <MustChangeLock />}
               </div>
             ) },
@@ -115,7 +117,7 @@ export default async function UsersPage({
               ? <span className="tabular-nums">{fmtDateTime(u.lastActive)}</span>
               : <span className="italic text-clay-600">—</span> },
             { key: 'm', header: 'Meal Hari Ini', align: 'center', className: 'tabular-nums', render: u => u.todayUsage },
-            { key: 'a', header: 'Aksi', render: u => <UserListActions user={u} riwayatHref={riwayatHref(u.id)} /> },
+            { key: 'a', header: 'Aksi', render: u => u.deletedAt ? null : <UserListActions user={u} riwayatHref={riwayatHref(u.id)} /> },
           ]}
         />
       </Card>
@@ -139,7 +141,7 @@ export default async function UsersPage({
                   {u.mustChangePassword && <MustChangeLock />}
                 </div>
               </div>
-              <StatusBadge active={u.isActive} />
+              <StatusBadge active={u.isActive} deleted={!!u.deletedAt} />
             </div>
             <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
               <div className="px-3.5 py-2.5">
@@ -153,7 +155,7 @@ export default async function UsersPage({
                 <p className="text-lg font-bold tabular-nums text-primary">{u.todayUsage}</p>
               </div>
             </div>
-            <UserListActions user={u} riwayatHref={riwayatHref(u.id)} mobileCard />
+            {u.deletedAt ? null : <UserListActions user={u} riwayatHref={riwayatHref(u.id)} mobileCard />}
           </article>
         ))}
 

@@ -99,6 +99,8 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
         { name: 'Ubah password, lupa password', description: 'Dari halaman Pengaturan.' },
+        { name: 'Hapus akun', description: 'Dari halaman Pengaturan, dengan konfirmasi password. Data pribadi dihapus permanen; catatan pembayaran disimpan.', unreleasedIn: '1.5.0' },
+        { name: 'Izin analisa AI (iOS)', description: 'Sebelum analisa pertama, user diberi tahu data yang dikirim ke Anthropic dan harus menyetujui.', unreleasedIn: '1.5.0' },
         { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.', unreleasedIn: '1.4.0' },
         { name: 'Foto aman saat sesi habis', description: 'Jika sesi login habis saat memotret/menganalisa, foto otomatis disimpan sebagai draft dan menunggu setelah login ulang.' },
         { name: 'Maintenance mode', description: 'Akses diblokir total saat backoffice mengaktifkan mode pemeliharaan.' },
@@ -152,6 +154,15 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.27.0',
+      date: '2026-12-22',
+      note: 'Jalankan sql/029 di database sebelum deploy.',
+      changes: [
+        { type: 'feat', text: 'User bisa menghapus akunnya dari app (butuh app mobile 1.5.0). Data pribadi, riwayat, foto, laporan, dan koneksi Telegram dihapus; catatan pembayaran disimpan tanpa data pengirim.' },
+        { type: 'feat', text: 'Backoffice menandai user yang menghapus akunnya dengan "Minta hapus"; akunnya tidak bisa diaktifkan atau direset password lagi.' },
+      ],
+    },
     {
       version: '1.26.0',
       date: '2026-12-17',
@@ -545,6 +556,18 @@ export const RELEASES: Record<Platform, Release[]> = {
     },
   ],
   mobile: [
+    {
+      version: '1.5.0',
+      date: '2026-12-22',
+      status: 'unreleased',
+      note: 'Persiapan rilis iOS pertama. Hapus akun butuh backend web ≥ 1.27.0 (jalankan sql/029 sebelum deploy).',
+      changes: [
+        { type: 'feat', text: 'Hapus akun dari menu Pengaturan, dengan konfirmasi password.' },
+        { type: 'feat', text: 'iOS: layar izin sebelum foto makanan pertama kali dikirim ke AI (Anthropic).' },
+        { type: 'improve', text: 'iOS: ajakan Premium dan fitur terkunci tidak ditampilkan selama penjualan iOS belum dibuka.' },
+        { type: 'chore', text: 'iOS dibangun untuk iPhone saja.' },
+      ],
+    },
     {
       version: '1.4.0',
       date: '2026-12-13',

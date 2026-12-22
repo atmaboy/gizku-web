@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { isDeletedAccount } from '@/lib/accountDeletion.server'
 import { db } from '@/lib/db'
 import { users, meals, reports, reportMessages, reportAttachments, dailyUsage, maintenanceConfig, pushTokens } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
@@ -153,6 +154,7 @@ export async function POST(req: NextRequest) {
       if (!userId) return err('userId diperlukan')
       if (!adminPassword) return err('Password admin diperlukan')
       if (!(await verifyAdminPwd(adminPassword))) return err('Password admin salah', 401)
+      if (await isDeletedAccount(userId)) return err('User sudah menghapus akunnya', 409)
       const updateData: Record<string, unknown> = { updatedAt: new Date() }
       if (isActive !== undefined) updateData.isActive = isActive
       if (dailyLimit !== undefined) updateData.dailyLimit = dailyLimit === '' ? null : Number(dailyLimit)
@@ -198,6 +200,8 @@ export async function POST(req: NextRequest) {
       if (newPassword.length < 6) return err('Password minimal 6 karakter')
       if (!adminPassword) return err('Password admin diperlukan')
       if (!(await verifyAdminPwd(adminPassword))) return err('Password admin salah', 401)
+
+      if (await isDeletedAccount(userId)) return err('User sudah menghapus akunnya', 409)
 
       // Ambil username admin dari cookie token untuk audit trail
       const adminCookieToken = req.cookies.get('nl_admin_token')?.value
@@ -438,6 +442,7 @@ export async function GET(req: NextRequest) {
         mustChangePassword: users.mustChangePassword,
         adminResetBy:       users.adminResetBy,
         emailVerifiedAt:    users.emailVerifiedAt,
+        deletedAt:          users.deletedAt,
         betaOptinAndroid:   users.betaOptinAndroid,
         betaOptinAndroidAt: users.betaOptinAndroidAt,
       }).from(users).orderBy(desc(users.createdAt))
