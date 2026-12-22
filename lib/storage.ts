@@ -124,3 +124,10 @@ export async function uploadReportAttachment(file: File | Blob, path: string) {
   await ensureReportsBucket()
   return putObject(REPORTS_BUCKET, path, file)
 }
+
+/** Hapus lampiran laporan dari URL publiknya (dipakai saat akun dihapus). URL bukan dari bucket ini diabaikan. */
+export async function deleteReportAttachmentByUrl(publicUrl: string): Promise<void> {
+  const marker = `/${REPORTS_BUCKET}/`
+  const idx = publicUrl.indexOf(marker)
+  if (idx !== -1) await deleteObject(REPORTS_BUCKET, publicUrl.slice(idx + marker.length))
+}

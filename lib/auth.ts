@@ -19,6 +19,10 @@ export async function signAdminToken() {
 
 export async function verifyToken(token: string) {
   const { payload } = await jwtVerify(token, getSecret())
+  if (typeof payload.userId === 'string') {
+    const { isDeletedAccount } = await import('@/lib/accountDeletion.server')
+    if (await isDeletedAccount(payload.userId)) throw new Error('Akun sudah dihapus')
+  }
   return payload as { userId?: string; username?: string; role: string }
 }
 

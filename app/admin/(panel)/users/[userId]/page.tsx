@@ -16,7 +16,7 @@ import { resolveGoal, isPremiumNow } from '@/lib/goals.server'
 import { getUserPremiumInfo } from '@/lib/goalsStats.server'
 import { ageOn } from '@/lib/akg'
 import AdminPage from '@/components/admin/shell/AdminPage'
-import { Avatar, Badge, Button, Card, KeyValue } from '@/components/admin/ui'
+import { Alert, Avatar, Badge, Button, Card, KeyValue } from '@/components/admin/ui'
 export const dynamic = 'force-dynamic'
 
 function AboutRow({ icon: Icon, title, children }: { icon: typeof Mail; title: string; children: React.ReactNode }) {
@@ -62,7 +62,7 @@ export default async function UserDetailPage({
     ? `${user.birthDate.split('-').reverse().join('/')}${age !== null ? ` (${age} tahun)` : ''}`
     : null
 
-  const statusBadge = user.isActive ? <Badge variant="success">Aktif</Badge> : <Badge variant="secondary">Nonaktif</Badge>
+  const statusBadge = user.deletedAt ? <Badge variant="honeysoft">Minta hapus</Badge> : user.isActive ? <Badge variant="success">Aktif</Badge> : <Badge variant="secondary">Nonaktif</Badge>
   const betaBadge = user.betaOptinAndroid ? <Badge variant="soft">Closed Beta Android</Badge> : null
   const limitLabel = user.dailyLimit != null ? `${user.dailyLimit} foto/hari` : `${globalLimit} (global)`
   const riwayatHref = `/admin/riwayat/${user.id}?from=detail`
@@ -75,6 +75,12 @@ export default async function UserDetailPage({
       <div>
         <Button variant="outline" size="sm" icon={ChevronLeft} href="/admin/users">Kembali ke daftar user</Button>
       </div>
+
+      {user.deletedAt ? (
+        <Alert variant="warning" title={`User meminta hapus akun pada ${fmtDateTime(user.deletedAt)}.`}>
+          Data pribadinya sudah dihapus dan akun tidak bisa dipakai lagi. Catatan pembayaran tetap tersimpan.
+        </Alert>
+      ) : null}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 max-lg:gap-4 items-start">
         <div className="xl:col-span-4 flex flex-col gap-5 max-xl:contents">
@@ -211,7 +217,7 @@ export default async function UserDetailPage({
         </div>
 
         <div className="xl:col-span-8 min-w-0 max-xl:order-2 flex flex-col gap-5 max-lg:gap-4">
-          <UserDetailTabs
+          {user.deletedAt ? null : <UserDetailTabs
             user={{
               id: user.id,
               username: user.username,
@@ -225,7 +231,7 @@ export default async function UserDetailPage({
               betaOptinAndroidAt: user.betaOptinAndroidAt,
             }}
             globalLimit={globalLimit}
-          />
+          />}
 
           <Card title="Progres & Premium" icon={Target} subtitle="Target harian dan status Premium user ini">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -238,7 +244,7 @@ export default async function UserDetailPage({
                   ...(goalsInfo.remindSource ? [{ label: 'Sumber', value: goalsInfo.remindSource }] : []),
                   ...(goalsInfo.cta7d > 0 ? [{ label: 'Klik CTA (7 hari)', value: `${goalsInfo.cta7d}×` }] : []),
                 ]} />
-                <PremiumControls userId={user.id} username={user.username} active={premium} />
+                {user.deletedAt ? null : <PremiumControls userId={user.id} username={user.username} active={premium} />}
               </div>
               <div className="rounded-md border border-border p-3">
                 <p className="text-sm font-semibold text-primary mb-1">Target harian</p>

@@ -354,19 +354,21 @@ export default function AdminLimitPage() {
             </div>
           )}
 
-          <div>
-            <p className="text-base font-semibold text-primary mb-1.5">Bukti Transfer</p>
-            <a
-              href={detail.proofImageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Buka bukti transfer ukuran penuh"
-              className="block rounded-sm overflow-hidden border border-border bg-muted hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={detail.proofImageUrl} alt="Bukti transfer (klik untuk perbesar)" className="w-full h-[150px] object-cover" />
-            </a>
-          </div>
+          {detail.proofImageUrl ? (
+            <div>
+              <p className="text-base font-semibold text-primary mb-1.5">Bukti Transfer</p>
+              <a
+                href={detail.proofImageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Buka bukti transfer ukuran penuh"
+                className="block rounded-sm overflow-hidden border border-border bg-muted hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={detail.proofImageUrl} alt="Bukti transfer (klik untuk perbesar)" className="w-full h-[150px] object-cover" />
+              </a>
+            </div>
+          ) : null}
 
           <Button variant="outline" icon={History} fullWidth onClick={() => jumpToLedger(detail.userId, detail.userName)}>
             Lihat Riwayat Limit Lengkap

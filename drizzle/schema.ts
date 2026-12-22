@@ -38,6 +38,7 @@ export const users = pgTable('users', {
   birthDate:      date('birth_date', { mode: 'string' }),
   statsSeenAt:    timestamp('stats_seen_at', { withTimezone: true }),
   premiumUntil:   timestamp('premium_until', { withTimezone: true }), // null = belum Premium
+  deletedAt:      timestamp('deleted_at', { withTimezone: true }), // user menghapus akunnya (sql/029)
 }, t => ({ usernameIdx: index('idx_users_username').on(t.username) }))
 
 export const meals = pgTable('meals', {
