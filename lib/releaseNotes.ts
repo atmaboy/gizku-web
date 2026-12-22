@@ -153,6 +153,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.26.1',
+      date: '2026-12-22',
+      changes: [
+        { type: 'fix', text: 'Reset password dari halaman login dimatikan sementara karena tidak meminta bukti kepemilikan akun. Pengguna yang lupa password diarahkan ke support@gizku.com (admin bisa mereset dari backoffice).' },
+      ],
+    },
+    {
       version: '1.26.0',
       date: '2026-12-17',
       note: 'Setelah deploy: jalankan `node scripts/upgrade-password-hash.mjs` di container app (hanya menghitung), lalu ulangi dengan `--apply`. Sesudah itu jangan rollback ke versi di bawah 1.26.0, karena versi lama tidak bisa membaca format password yang baru.',

@@ -186,28 +186,10 @@ export async function POST(req: NextRequest) {
     return ok({ message: 'Password berhasil diubah. Silakan login kembali.' })
   }
 
-  // RESET PASSWORD (user belum login — Entry Point 2: Halaman Login)
-  // Konfirmasi identitas via username saja, tanpa email
+  // RESET PASSWORD (lama) — dimatikan: mengganti password hanya dengan username, tanpa bukti
+  // kepemilikan akun. App Android lama masih memanggilnya dan menampilkan pesan ini apa adanya.
   if (action === 'reset_password') {
-    const { username, newPassword } = await req.json()
-    if (!username || !newPassword) return err('Username dan password baru diperlukan')
-    if (newPassword.length < 6) return err('Password minimal 6 karakter')
-
-    const [user] = await db.select().from(users)
-      .where(eq(users.username, username.toLowerCase().trim())).limit(1)
-    if (!user) return err('Username tidak ditemukan', 404)
-    if (!user.isActive) return err('Akun tidak aktif', 403)
-
-    const hash = await hashPassword(newPassword)
-    await db.update(users).set({
-      passwordHash:      hash,
-      passwordChangedAt: new Date(),
-      passwordChangedBy: 'user',
-      mustChangePassword: false,
-      updatedAt:         new Date(),
-    }).where(eq(users.id, user.id))
-
-    return ok({ message: 'Password berhasil direset. Silakan login dengan password baru.' })
+    return err('Reset password sementara dinonaktifkan. Hubungi support@gizku.com untuk mengatur ulang password.', 403, 'reset_disabled')
   }
 
   return err('Action tidak dikenal')
