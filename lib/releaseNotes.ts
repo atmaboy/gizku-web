@@ -132,7 +132,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Request Kenaikan Limit Analisa', description: 'Pilih paket, kode unik, upload bukti transfer; lihat status & ledger penggunaan.' },
         { name: 'Kartu limit di Pengaturan', description: 'Ringkas: pemakaian hari ini (mis. 1/3), bar, sisa analisa dan paket aktif, tombol Ajukan Penambahan, dan tombol ikon Riwayat Limit di sampingnya.' },
-        { name: 'Koneksi Telegram', description: 'Generate kode OTP, link/unlink; foto yang dikirim ke bot tercatat ke riwayat.' },
+        { name: 'Koneksi Telegram', description: 'Generate kode OTP, link/unlink; foto yang dikirim ke bot tercatat ke riwayat. Diputus otomatis saat password akun diganti atau direset.' },
         { name: 'Push notification', description: 'Terima blast dari admin; registrasi token otomatis, tracking klik/dibaca.' },
         { name: 'Halaman Notifikasi (inbox)', description: 'Ikon lonceng di header dengan badge belum dibaca. Inbox dari server (sinkron antar perangkat): grup tanggal, filter belum dibaca, swipe tandai dibaca/belum dibaca, Baca semua + Urungkan, banner bila push dimatikan. Tautan web dibuka di webview dalam app (dibatasi whitelist domain). Notifikasi >3 bulan dihapus otomatis.' },
       ],
@@ -154,6 +154,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.28.3',
+      date: '2026-12-22',
+      changes: [
+        { type: 'fix', text: 'Akun yang dinonaktifkan langsung kehilangan akses di semua API, dan bot Telegram tidak lagi menyimpan ke akun itu. Setiap ganti atau reset password kini juga memutus koneksi Telegram; hubungkan ulang dari Pengaturan.' },
+      ],
+    },
     {
       version: '1.28.2',
       date: '2026-12-22',

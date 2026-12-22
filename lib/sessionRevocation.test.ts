@@ -20,6 +20,7 @@ vi.mock('@/lib/password.mjs', () => ({
   verifyPassword: async (p: string, s: string) => s === `hash:${p}` || s === `lama:${p}`,
 }))
 
+import { getOrCreateTelegramUser } from '@/lib/bot'
 import { signUserToken, signAdminToken, verifyToken } from '@/lib/auth'
 import { POST as authPost } from '@/app/api/auth/route'
 import { POST as userPost } from '@/app/api/user/route'
@@ -47,8 +48,8 @@ const pushActive = async () => (await h.pg.query<{ is_active: boolean }>('select
 
 beforeAll(async () => {
   const { getTableConfig } = await import('drizzle-orm/pg-core')
-  const { users, pushTokens } = await import('@/drizzle/schema')
-  for (const table of [users, pushTokens]) {
+  const { users, pushTokens, telegramUsers, telegramLinkTokens } = await import('@/drizzle/schema')
+  for (const table of [users, pushTokens, telegramUsers, telegramLinkTokens]) {
     const { name, columns } = getTableConfig(table)
     // Default diisi seperlunya saja oleh test; yang dibutuhkan hanya nama dan tipe kolom.
     await h.pg.exec(`create table ${name} (${columns.map(c => `"${c.name}" ${c.getSQLType()}`).join(', ')})`)
@@ -56,9 +57,33 @@ beforeAll(async () => {
 }, 30_000)
 
 beforeEach(async () => {
-  await h.pg.exec(`delete from users; delete from push_tokens;
+  await h.pg.exec(`delete from users; delete from push_tokens; delete from telegram_users; delete from telegram_link_tokens;
+    insert into telegram_users (telegram_id, user_id, daily_count) values (42, '${ID}', 0);
+    insert into telegram_link_tokens (token, user_id, expires_at) values ('ABC234', '${ID}', now() + interval '1 hour');
     insert into users (id, username, password_hash, is_active, must_change_password) values ('${ID}', 'budi', 'hash:rahasia1', true, false);
     insert into push_tokens (user_id, token, is_active) values ('${ID}', 'ExpoPushToken[x]', true)`)
+})
+
+const telegramLinked = async () => (await h.pg.query<{ user_id: string | null }>('select user_id from telegram_users')).rows[0].user_id
+const linkCodes = async () => (await h.pg.query('select 1 from telegram_link_tokens')).rows.length
+/** tgUser seperti yang dilihat bot; tanggal dikosongkan di seed jadi hitungan harian ikut direset. */
+const botUser = () => getOrCreateTelegramUser({ from: { id: 42, first_name: 'Budi' } } as never)
+
+describe('akun nonaktif', () => {
+  it('token ditolak, dan berlaku lagi setelah diaktifkan', async () => {
+    const token = await sign()
+    await h.pg.exec('update users set is_active = false')
+    await expect(verifyToken(token)).rejects.toThrow()
+    await h.pg.exec('update users set is_active = true')
+    await expect(verifyToken(token)).resolves.toMatchObject({ userId: ID })
+  })
+
+  it('bot Telegram memperlakukannya seperti belum terhubung, tanpa memutus tautan', async () => {
+    expect((await botUser()).userId).toBe(ID)
+    await h.pg.exec('update users set is_active = false')
+    expect((await botUser()).userId).toBeNull()
+    expect(await telegramLinked()).toBe(ID)
+  })
 })
 
 describe('verifyToken', () => {
@@ -116,6 +141,8 @@ describe('jalur ganti password mencabut sesi lama', () => {
     expect(await verifyStatus(mine)).toBe(401)
     expect(await verifyStatus(other)).toBe(401)
     expect(await pushActive()).toBe(false)
+    expect(await telegramLinked()).toBeNull()
+    expect(await linkCodes()).toBe(0)
 
     await tick()
     const login = await post(authPost, '/api/auth?action=login', { username: 'budi', password: 'rahasia2' })
@@ -131,5 +158,6 @@ describe('jalur ganti password mencabut sesi lama', () => {
     expect(rows[0]).toMatchObject({ password_hash: 'hash:rahasia1', password_changed_at: null })
     expect(await verifyStatus(other)).toBe(200)
     expect(await pushActive()).toBe(true)
+    expect(await telegramLinked()).toBe(ID)
   })
 })

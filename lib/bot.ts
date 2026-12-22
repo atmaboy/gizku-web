@@ -111,8 +111,16 @@ function todayISO(): string {
   return wibDateISO()
 }
 
+/** Akun Gizku yang nonaktif diperlakukan seperti belum terhubung; tautannya tetap ada kalau diaktifkan lagi. */
+export async function getOrCreateTelegramUser(ctx: Context) {
+  const row = await getOrCreateTelegramRow(ctx)
+  if (!row.userId) return row
+  const [account] = await db.select({ isActive: users.isActive }).from(users).where(eq(users.id, row.userId)).limit(1)
+  return account?.isActive ? row : { ...row, userId: null }
+}
+
 /** Get or create a telegram_user row, reset daily count if it's a new day. */
-async function getOrCreateTelegramUser(ctx: Context) {
+async function getOrCreateTelegramRow(ctx: Context) {
   const tgId      = ctx.from!.id
   const username  = ctx.from?.username ?? null
   const firstName = ctx.from?.first_name ?? 'Teman'
