@@ -68,7 +68,7 @@ node scripts/sqlgw.mjs prod --targets         # cek koneksi dan hak token
 Aturan pakai:
 
 - **Production baca-saja tidak melihat kolom rahasia**: `users.password_hash`, `admin_config.value`,
-  `kv_store.value`, `nutrilog_kv.value`, `email_verification_tokens.token_hash`, `push_tokens.token`,
+  `kv_store.value`, `nutrilog_kv.value`, `email_verification_tokens.token_hash`, `password_reset_tokens.token_hash`, `push_tokens.token`,
   `telegram_link_tokens.token`, `limit_requests.sender_account_number`. `select *` pada tabel itu
   ditolak (`permission denied`), jadi sebut kolomnya satu per satu. Jangan mencoba mengakalinya.
 - **Tabel baru tidak otomatis terbaca di production.** Setelah migrasi yang membuat tabel, minta hak

@@ -1,4 +1,6 @@
 import { NextRequest } from 'next/server'
+import { deactivatePushTokens } from '@/lib/pushTokens.server'
+import { isDeletedAccount } from '@/lib/accountDeletion.server'
 import { db } from '@/lib/db'
 import { users, meals, reports, reportMessages, reportAttachments, dailyUsage, maintenanceConfig, pushTokens } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
@@ -153,6 +155,7 @@ export async function POST(req: NextRequest) {
       if (!userId) return err('userId diperlukan')
       if (!adminPassword) return err('Password admin diperlukan')
       if (!(await verifyAdminPwd(adminPassword))) return err('Password admin salah', 401)
+      if (await isDeletedAccount(userId)) return err('User sudah menghapus akunnya', 409)
       const updateData: Record<string, unknown> = { updatedAt: new Date() }
       if (isActive !== undefined) updateData.isActive = isActive
       if (dailyLimit !== undefined) updateData.dailyLimit = dailyLimit === '' ? null : Number(dailyLimit)
@@ -199,6 +202,8 @@ export async function POST(req: NextRequest) {
       if (!adminPassword) return err('Password admin diperlukan')
       if (!(await verifyAdminPwd(adminPassword))) return err('Password admin salah', 401)
 
+      if (await isDeletedAccount(userId)) return err('User sudah menghapus akunnya', 409)
+
       // Ambil username admin dari cookie token untuk audit trail
       const adminCookieToken = req.cookies.get('nl_admin_token')?.value
       let adminUsername = 'admin'
@@ -226,6 +231,7 @@ export async function POST(req: NextRequest) {
         adminResetBy:      adminUsername,
         updatedAt:         new Date(),
       }).where(eq(users.id, userId))
+      await deactivatePushTokens(userId)
 
       return ok({ message: 'Password user berhasil direset. User wajib ganti password saat login.' })
     }
@@ -438,6 +444,7 @@ export async function GET(req: NextRequest) {
         mustChangePassword: users.mustChangePassword,
         adminResetBy:       users.adminResetBy,
         emailVerifiedAt:    users.emailVerifiedAt,
+        deletedAt:          users.deletedAt,
         betaOptinAndroid:   users.betaOptinAndroid,
         betaOptinAndroidAt: users.betaOptinAndroidAt,
       }).from(users).orderBy(desc(users.createdAt))

@@ -38,3 +38,25 @@ export function createRateLimiter(opts: {
     },
   }
 }
+
+/**
+ * Batas per kunci (IP, username) yang menolak, bukan mengantre: `false` = sudah penuh.
+ * Disimpan di memori proses: cukup untuk satu container, hilang saat deploy.
+ */
+export function createKeyedLimit(opts: { max: number; windowMs: number; now?: () => number }) {
+  const { max, windowMs } = opts
+  const now = opts.now ?? Date.now
+  const hits = new Map<string, number[]>()
+
+  return function tryAcquire(key: string): boolean {
+    const since = now() - windowMs
+    if (hits.size > 10_000) {
+      hits.forEach((stamps, k) => { if (stamps[stamps.length - 1] <= since) hits.delete(k) })
+    }
+    const recent = (hits.get(key) ?? []).filter(t => t > since)
+    const allowed = recent.length < max
+    if (allowed) recent.push(now())
+    hits.set(key, recent)
+    return allowed
+  }
+}
