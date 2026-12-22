@@ -89,7 +89,7 @@ export default function ResetPasswordForm() {
                 errorText={confirmPassword && confirmPassword !== newPassword ? t('login.confirmMismatch') : undefined}
               />
               <div className="mt-1">
-                <Button type="submit" loading={loading}>{t('login.resetSubmit')}</Button>
+                <Button type="submit" loading={loading}>{t('login.resetSave')}</Button>
               </div>
             </form>
           )}
