@@ -200,14 +200,24 @@ export async function POST(req: NextRequest) {
     return ok({ message: 'Password berhasil diubah. Silakan login kembali.' })
   }
 
-  // MINTA TAUTAN RESET (user belum login) — jawabannya selalu sama, akunnya ada atau tidak.
+  // MINTA TAUTAN RESET (user belum login). Dengan email: jawabannya selalu sama, terdaftar atau tidak.
+  // Dengan username: statusnya diberitahukan (email disamarkan), supaya user tahu harus cek di mana.
   if (action === 'request_password_reset') {
     const { identifier } = await req.json()
     if (typeof identifier !== 'string' || !identifier.trim()) return err('Username atau email diperlukan')
     if (!resetByIp(clientIp(req)) || !resetByIdentifier(identifier.trim().toLowerCase())) return err(TOO_MANY, 429, 'too_many_requests')
-    // Tidak ditunggu: lama respons tidak boleh membocorkan apakah akunnya ada.
-    void requestPasswordReset(identifier).catch(e => console.error('[auth] gagal mengirim tautan reset', e))
-    return ok({ message: 'Kalau akun itu punya email, tautan reset sudah dikirim.' })
+
+    if (identifier.includes('@')) {
+      // Tidak ditunggu: lama respons tidak boleh membocorkan apakah emailnya terdaftar.
+      void requestPasswordReset(identifier).catch(e => console.error('[auth] gagal mengirim tautan reset', e))
+      return ok({ status: 'check_email' })
+    }
+    try {
+      return ok(await requestPasswordReset(identifier))
+    } catch (e) {
+      console.error('[auth] gagal mengirim tautan reset', e)
+      return err('Gagal mengirim email. Coba lagi nanti.', 502, 'send_failed')
+    }
   }
 
   // PASSWORD BARU dari tautan email
@@ -217,13 +227,13 @@ export async function POST(req: NextRequest) {
     if (newPassword.length < 6) return err('Password minimal 6 karakter')
     if (!confirmByIp(clientIp(req))) return err(TOO_MANY, 429, 'too_many_requests')
     if (!(await resetPasswordWithToken(token, newPassword))) return err('Tautan tidak berlaku atau sudah kedaluwarsa', 400, 'invalid_reset_token')
-    return ok({ message: 'Password berhasil direset. Silakan login dengan password baru.' })
+    return ok({ message: 'Password berhasil direset. Silakan masuk dengan password baru.' })
   }
 
   // RESET PASSWORD (lama) — ditolak permanen: mengganti password hanya dengan username, tanpa bukti
   // kepemilikan akun. App mobile lama masih memanggilnya dan menampilkan pesan ini apa adanya.
   if (action === 'reset_password') {
-    return err('Untuk reset password, buka gizku.com lalu pilih "Lupa password?", atau perbarui aplikasi.', 403, 'reset_disabled')
+    return err('Untuk reset password, buka gizku.com lalu pilih "Lupa password?".', 403, 'reset_disabled')
   }
 
   return err('Action tidak dikenal')

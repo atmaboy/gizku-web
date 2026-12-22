@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { NextRequest } from 'next/server'
 
-const m = vi.hoisted(() => ({ update: vi.fn(), request: vi.fn(async () => {}), reset: vi.fn(async () => true) }))
+const m = vi.hoisted(() => ({ update: vi.fn(), request: vi.fn(async () => ({ status: 'sent', maskedEmail: '**di@gmail.com' })), reset: vi.fn(async () => true) }))
 vi.mock('@/lib/db', () => ({ db: { update: m.update, select: vi.fn(), insert: vi.fn() } }))
 vi.mock('@/lib/maintenance', () => ({ checkMaintenance: async () => ({ enabled: false }), maintenanceResponse: () => new Response() }))
 vi.mock('@/lib/passwordReset', () => ({ requestPasswordReset: m.request, resetPasswordWithToken: m.reset }))
@@ -25,12 +25,19 @@ describe('reset_password lama', () => {
 })
 
 describe('request_password_reset', () => {
-  it('jawaban sama walau pengiriman gagal', async () => {
-    const ok = await call('request_password_reset', { identifier: 'ada' }, '10.0.1.1')
+  it('dengan email: jawaban sama apa pun hasilnya', async () => {
+    const sent = await call('request_password_reset', { identifier: 'ada@gmail.com' }, '10.0.1.1')
     m.request.mockRejectedValueOnce(new Error('resend down'))
-    const failed = await call('request_password_reset', { identifier: 'lain' }, '10.0.1.2')
-    expect(ok.status).toBe(200)
-    expect(await failed.json()).toEqual(await ok.json())
+    const failed = await call('request_password_reset', { identifier: 'lain@gmail.com' }, '10.0.1.2')
+    expect(await sent.json()).toEqual({ status: 'check_email' })
+    expect(await failed.json()).toEqual({ status: 'check_email' })
+  })
+
+  it('dengan username: status diteruskan, gagal kirim dilaporkan', async () => {
+    const sent = await call('request_password_reset', { identifier: 'budi' }, '10.0.3.1')
+    expect(await sent.json()).toEqual({ status: 'sent', maskedEmail: '**di@gmail.com' })
+    m.request.mockRejectedValueOnce(new Error('resend down'))
+    expect((await call('request_password_reset', { identifier: 'ani' }, '10.0.3.2')).status).toBe(502)
   })
 
   it('identifier wajib', async () => {
