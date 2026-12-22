@@ -21,7 +21,9 @@ function PageViewTracker() {
 }
 
 export default function GoogleAnalytics() {
-  if (!GA_MEASUREMENT_ID) return null
+  const pathname = usePathname()
+  // Halaman reset membawa token di URL: jangan sampai terkirim ke GA.
+  if (!GA_MEASUREMENT_ID || pathname === '/reset-password') return null
 
   return (
     <>
