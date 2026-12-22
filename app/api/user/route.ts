@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { users, meals, dailyUsage, telegramUsers, userGoals, premiumInterestEvents } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
 import { verifyToken, extractToken } from '@/lib/auth'
+import { deactivatePushTokens } from '@/lib/pushTokens.server'
 import { deleteAccount } from '@/lib/accountDeletion.server'
 import { hashPassword, verifyPassword } from '@/lib/password.mjs'
 import { getGlobalLimit } from '@/lib/admin'
@@ -124,8 +125,13 @@ export async function POST(req: NextRequest) {
     if (!(await verifyPassword(oldPassword, userData.passwordHash))) return err('Password lama salah', 401)
 
     const newHash = await hashPassword(newPassword)
-    await db.update(users).set({ passwordHash: newHash, updatedAt: new Date() })
-      .where(eq(users.id, user.userId))
+    await db.update(users).set({
+      passwordHash:      newHash,
+      passwordChangedAt: new Date(),
+      passwordChangedBy: 'user',
+      updatedAt:         new Date(),
+    }).where(eq(users.id, user.userId))
+    await deactivatePushTokens(user.userId)
 
     return ok({ message: 'Password berhasil diubah' })
   }

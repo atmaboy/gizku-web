@@ -155,6 +155,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.28.1',
+      date: '2026-12-22',
+      changes: [
+        { type: 'fix', text: 'Setelah password diganti, direset lewat email, atau direset admin, sesi login lama di semua perangkat langsung berakhir dan notifikasi push ke perangkat itu berhenti sampai login lagi. Perangkat yang sudah login sebelum pembaruan ini hanya terdampak kalau password akunnya diubah sesudah login tersebut.' },
+      ],
+    },
+    {
       version: '1.28.0',
       date: '2026-12-22',
       note: 'Jalankan sql/030 di database sebelum deploy.',
