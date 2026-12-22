@@ -148,7 +148,16 @@ function LoginPageInner() {
       if (res.status === 429) { setError(t('login.errors.tooManyAttempts')); return }
       if (!res.ok) { setError(t('login.errors.resetFailed')); return }
 
-      setSuccessMsg(t('login.resetLinkSent'))
+      const data: { status: string; maskedEmail?: string } = await res.json()
+      if (data.status === 'no_email') { setError(t('login.errors.resetNoEmailAccount')); return }
+      if (data.status === 'not_found') { setError(t('login.errors.usernameNotFound')); return }
+
+      const email = data.maskedEmail ?? ''
+      setSuccessMsg(
+        data.status === 'sent' ? t('login.resetLinkSentTo', { email })
+          : data.status === 'limited' ? t('login.resetLinkLimited', { email })
+            : t('login.resetCheckEmail'),
+      )
       setUsername('')
     } catch {
       setError(t('common.connectFailed'))

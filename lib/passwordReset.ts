@@ -9,6 +9,7 @@ import { db } from '@/lib/db'
 import { users, passwordResetTokens } from '@/drizzle/schema'
 import { sendEmail } from '@/lib/email'
 import { buildPasswordResetEmailHtml } from '@/lib/emailTemplates/passwordReset'
+import { maskEmail } from '@/lib/maskEmail'
 import { hashPassword } from '@/lib/password.mjs'
 
 export const RESET_TTL_MINUTES = 60
@@ -16,17 +17,24 @@ export const MAX_RESET_EMAILS_PER_DAY = 3
 
 const hashToken = (raw: string) => crypto.createHash('sha256').update(raw).digest('hex')
 
+export type ResetRequestResult =
+  | { status: 'sent' | 'limited'; maskedEmail: string }
+  | { status: 'no_email' | 'not_found' }
+
 /**
- * Tidak mengembalikan apa pun: pemanggil tidak boleh bisa membedakan akun ada, tidak ada,
- * tanpa email, atau sudah mencapai batas kirim.
+ * Hasilnya hanya boleh ditampilkan untuk permintaan dengan username. Untuk permintaan dengan email,
+ * pemanggil harus menjawab sama apa pun hasilnya. `no_email` juga dipakai untuk akun nonaktif:
+ * keduanya harus menghubungi support.
  */
-export async function requestPasswordReset(identifier: string): Promise<void> {
+export async function requestPasswordReset(identifier: string): Promise<ResetRequestResult> {
   const value = identifier.trim().toLowerCase()
   const [user] = await db.select({
     id: users.id, username: users.username, email: users.email,
     isActive: users.isActive, deletedAt: users.deletedAt,
   }).from(users).where(eq(value.includes('@') ? users.email : users.username, value)).limit(1)
-  if (!user?.email || !user.isActive || user.deletedAt) return
+  if (!user || user.deletedAt) return { status: 'not_found' }
+  if (!user.email || !user.isActive) return { status: 'no_email' }
+  const maskedEmail = maskEmail(user.email)
 
   const now = new Date()
   const recent = await db.select({ id: passwordResetTokens.id }).from(passwordResetTokens)
@@ -34,7 +42,7 @@ export async function requestPasswordReset(identifier: string): Promise<void> {
       eq(passwordResetTokens.userId, user.id),
       gte(passwordResetTokens.createdAt, new Date(now.getTime() - 24 * 60 * 60 * 1000)),
     ))
-  if (recent.length >= MAX_RESET_EMAILS_PER_DAY) return
+  if (recent.length >= MAX_RESET_EMAILS_PER_DAY) return { status: 'limited', maskedEmail }
 
   const raw = crypto.randomBytes(32).toString('base64url')
   await db.insert(passwordResetTokens).values({
@@ -52,6 +60,7 @@ export async function requestPasswordReset(identifier: string): Promise<void> {
     // Token di fragment (#): tidak ikut terkirim ke server, log akses, atau header Referer.
     html: buildPasswordResetEmailHtml({ username: user.username, resetUrl: `${appUrl}/reset-password#token=${raw}`, ttlMinutes: RESET_TTL_MINUTES }),
   })
+  return { status: 'sent', maskedEmail }
 }
 
 /** `false` = tautan tidak berlaku (salah, kedaluwarsa, sudah dipakai, atau akunnya sudah berubah). */
