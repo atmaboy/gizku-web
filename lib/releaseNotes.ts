@@ -155,6 +155,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.28.5',
+      date: '2026-12-24',
+      changes: [
+        { type: 'chore', text: 'Release notes mobile 1.5.0: fitur Premium di iOS tampil dengan label Segera hadir.' },
+      ],
+    },
+    {
       version: '1.28.4',
       date: '2026-12-23',
       changes: [
@@ -608,7 +615,7 @@ export const RELEASES: Record<Platform, Release[]> = {
         { type: 'feat', text: 'Hapus akun dari menu Pengaturan, dengan konfirmasi password.' },
         { type: 'fix', text: 'Lupa password kini mengirim tautan ke email akun, tidak lagi langsung mengganti password dari username saja (butuh backend web ≥ 1.28.0).' },
         { type: 'feat', text: 'iOS: layar izin sebelum foto makanan pertama kali dikirim ke AI (Anthropic).' },
-        { type: 'improve', text: 'iOS: ajakan Premium dan fitur terkunci tidak ditampilkan selama penjualan iOS belum dibuka.' },
+        { type: 'improve', text: 'iOS: fitur Premium tetap tampil dengan label "Segera hadir" selama penjualan iOS belum dibuka, tanpa harga dan tombol beli.' },
         { type: 'chore', text: 'iOS dibangun untuk iPhone saja.' },
         { type: 'improve', text: 'iOS: pengajuan Tambah limit tidak tersedia. Riwayat penggunaan tetap ada.' },
         { type: 'fix', text: 'iOS: app bisa dibangun dengan Xcode 27 dan tidak berhenti di layar pembuka pada iOS 27.' },
