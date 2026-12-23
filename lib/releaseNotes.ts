@@ -155,6 +155,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.28.5',
+      date: '2026-12-24',
+      changes: [
+        { type: 'chore', text: 'Release notes mobile 1.5.0: fitur Premium di iOS tampil dengan label Segera hadir.' },
+      ],
+    },
+    {
       version: '1.28.4',
       date: '2026-12-23',
       changes: [
