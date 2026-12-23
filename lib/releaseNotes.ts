@@ -155,6 +155,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.28.4',
+      date: '2026-12-23',
+      changes: [
+        { type: 'chore', text: 'Release notes mobile 1.5.0: perbaikan build iOS.' },
+      ],
+    },
+    {
       version: '1.28.3',
       date: '2026-12-22',
       changes: [
@@ -604,6 +611,7 @@ export const RELEASES: Record<Platform, Release[]> = {
         { type: 'improve', text: 'iOS: ajakan Premium dan fitur terkunci tidak ditampilkan selama penjualan iOS belum dibuka.' },
         { type: 'chore', text: 'iOS dibangun untuk iPhone saja.' },
         { type: 'improve', text: 'iOS: pengajuan Tambah limit tidak tersedia. Riwayat penggunaan tetap ada.' },
+        { type: 'fix', text: 'iOS: app bisa dibangun dengan Xcode 27 dan tidak berhenti di layar pembuka pada iOS 27.' },
       ],
     },
     {
