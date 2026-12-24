@@ -3,7 +3,8 @@ import { and, desc, inArray, isNull, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { adminConfig, appUpdateLog, users } from '@/drizzle/schema'
 import { getCfg } from '@/lib/admin'
-import { storeVersions } from '@/lib/releaseNotes'
+import { storeVersions, type StorePlatform } from '@/lib/releaseNotes'
+import { compareSemver } from '@/lib/version'
 import {
   MAX_UPDATE_USERS, defaultAppUpdateConfig, describeChanges,parseAppUpdateConfig, toPlatformUpdate, validateAppUpdate,
   type AppUpdateConfig, type UpdateChange, type UpdatePlatform,
@@ -13,6 +14,16 @@ export const APP_UPDATE_KEY = 'app_update_config'
 export const MAX_RESOLVE_TERMS = 500
 const TTL_MS = 10_000
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Versi yang bisa dipilih di backoffice. `APP_UPDATE_TEST_VERSIONS` (mis. "1.5.0,1.6.0") menambah versi
+ * contoh untuk uji coba di staging tanpa menulis data palsu ke release notes. Jangan diisi di production.
+ */
+export function updateVersions(platform: StorePlatform): string[] {
+  const test = (process.env.APP_UPDATE_TEST_VERSIONS ?? '')
+    .split(',').map(v => v.trim()).filter(v => /^\d+\.\d+\.\d+$/.test(v))
+  return [...new Set([...storeVersions(platform), ...test])].sort(compareSemver)
+}
 
 let cache: { config: AppUpdateConfig; ts: number } | null = null
 
@@ -54,7 +65,7 @@ export async function getAppUpdateOverview() {
   const log = await db.select().from(appUpdateLog).orderBy(desc(appUpdateLog.createdAt)).limit(20)
   return {
     config,
-    versions: { android: storeVersions('android'), ios: storeVersions('ios') },
+    versions: { android: updateVersions('android'), ios: updateVersions('ios') },
     usernames,
     log: log.map(r => ({
       id: r.id,
@@ -93,7 +104,7 @@ export async function saveAppUpdatePlatform(platform: UpdatePlatform, input: unk
   if (next.userIds.length > MAX_UPDATE_USERS) return { error: `Maksimal ${MAX_UPDATE_USERS} user` }
   const exists = new Set((await existingUsers(next.userIds)).map(u => u.id))
   next.userIds = next.userIds.filter(id => exists.has(id))
-  const error = validateAppUpdate(platform, next, storeVersions(platform))
+  const error = validateAppUpdate(platform, next, updateVersions(platform))
   if (error) return { error }
 
   const changes = describeChanges(current[platform], next)

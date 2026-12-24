@@ -143,3 +143,14 @@ describe('/api/admin/app-update', () => {
     expect((await post('resolve_users', { terms: Array(501).fill('a') })).status).toBe(400)
   })
 })
+
+describe('APP_UPDATE_TEST_VERSIONS', () => {
+  it('menambah versi contoh hanya bila diisi, tanpa duplikat dan tanpa nilai ngawur', async () => {
+    const { updateVersions } = await import('./appUpdate.server')
+    expect(updateVersions('android')).toEqual(['1.5.0', '1.6.0'])
+    vi.stubEnv('APP_UPDATE_TEST_VERSIONS', ' 1.10.0, 1.6.0, x, 1.7 ')
+    expect(updateVersions('android')).toEqual(['1.5.0', '1.6.0', '1.10.0'])
+    vi.unstubAllEnvs()
+  })
+})
+
