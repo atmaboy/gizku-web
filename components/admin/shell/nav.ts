@@ -1,5 +1,5 @@
 import {
-  LayoutGrid, Users, Crown, History, Gauge, MessageSquare, Bell, Target, Send, Globe, Settings, Rocket, ShieldCheck, type LucideIcon,
+  LayoutGrid, Users, Crown, History, Gauge, MessageSquare, Bell, Target, Send, Globe, Settings, Rocket, ShieldCheck, Smartphone, type LucideIcon,
 } from 'lucide-react'
 import type { AdminNavCounts } from '@/lib/adminCounts'
 
@@ -29,6 +29,7 @@ export const ADMIN_NAV: NavEntry[] = [
       { label: 'Dokumen Legal', href: '/admin/legal' } ] },
   { type: 'header', label: 'Sistem' },
   { type: 'item',   label: 'Rilis & Fitur',      icon: Rocket,        href: '/admin/releases' },
+  { type: 'item',   label: 'Update Aplikasi',    icon: Smartphone,    href: '/admin/app-update' },
   { type: 'item',   label: 'Pengaturan',         icon: Settings,      href: '/admin/config' },
 ]
 
