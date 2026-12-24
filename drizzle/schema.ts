@@ -684,3 +684,13 @@ export const premiumOrders = pgTable('premium_orders', {
 }, t => ({
   userCreatedIdx: index('idx_premium_orders_user_created').on(t.userId, t.createdAt),
 }))
+
+// Riwayat pengaturan force / soft update app mobile (sql/031)
+export const appUpdateLog = pgTable('app_update_log', {
+  id:        uuid('id').primaryKey().defaultRandom(),
+  platform:  text('platform').notNull(), // android | ios
+  changes:   jsonb('changes').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, t => ({
+  createdIdx: index('idx_app_update_log_created').on(t.createdAt),
+}))
