@@ -10,6 +10,8 @@
  * `lib/releaseNotes.test.ts` memeriksa konsistensinya.
  */
 
+import { compareSemver } from './version'
+
 export type Platform = 'web' | 'mobile'
 export type ChangeType = 'feat' | 'fix' | 'improve' | 'chore'
 
@@ -25,6 +27,8 @@ export type Release = {
    * rilis saat merge ke main karena Vercel deploy production).
    */
   status?: 'released' | 'unreleased'
+  /** Khusus mobile: tanggal versi ini tayang di tiap store. Tidak ada = belum tayang di sana. */
+  stores?: { android?: string; ios?: string }
   note?: string
   changes: ReleaseChange[]
 }
@@ -40,6 +44,11 @@ export type FeatureItem = {
 }
 
 export type FeatureGroup = { group: string; items: FeatureItem[] }
+
+export type StorePlatform = 'android' | 'ios'
+
+/** Versi mobile pertama yang bisa diberi force / soft update (lihat lib/appUpdate.ts). */
+export const UPDATE_MIN_VERSION = '1.5.0'
 
 export const PLATFORM_LABEL: Record<Platform, string> = { web: 'Web', mobile: 'Mobile App' }
 
@@ -625,6 +634,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       version: '1.4.0',
       date: '2026-12-17',
       status: 'released',
+      stores: { android: '2026-12-17' },
       note: 'Butuh backend web ≥ 1.25.0 (jalankan sql/025, sql/027, dan sql/028 sebelum deploy). Di backend lama tab Progres tetap tampil; Harian hanya menampilkan hari ini, Mingguan dan Bulanan menampilkan "belum tersedia"; app tetap berjalan normal.',
       changes: [
         { type: 'feat', text: 'Paket Trial: kalau backoffice membuka paket persetujuan, sheet Premium menampilkan "Trial gratis" dan Pilih paket menampilkan kartu Trial (Perlu persetujuan / Menunggu / Bisa minta lagi / Sudah dipakai). Minta paket Trial tanpa pembayaran; setelah disetujui muncul sheet "Premium aktif", badge Premium, dan "Paket Trial" di Pengaturan, Profil, dan Status Premium.' },
@@ -723,4 +733,12 @@ export const RELEASES: Record<Platform, Release[]> = {
 
 export function latestRelease(platform: Platform): Release {
   return RELEASES[platform][0]
+}
+
+/** Versi mobile >= UPDATE_MIN_VERSION yang sudah tayang di store platform itu, urut lama ke baru. */
+export function storeVersions(platform: StorePlatform, releases: Release[] = RELEASES.mobile): string[] {
+  return releases
+    .filter(r => r.stores?.[platform] && compareSemver(r.version, UPDATE_MIN_VERSION) >= 0)
+    .map(r => r.version)
+    .sort(compareSemver)
 }
