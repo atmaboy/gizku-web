@@ -166,6 +166,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '1.29.1',
+      date: '2026-12-24',
+      changes: [
+        { type: 'chore', text: 'Release notes mobile 1.5.0: perbaikan titik merah lonceng notifikasi.' },
+      ],
+    },
+    {
       version: '1.29.0',
       date: '2026-12-24',
       note: 'Jalankan sql/031_app_update_log.sql sebelum deploy (staging dulu, lalu production). Tanpa migrasi ini halaman Update Aplikasi gagal memuat. App lama tidak terpengaruh; force / soft update di app butuh app mobile ≥ 1.5.0 dan baru bisa dipakai saat versi sesudah 1.5.0 tayang.',
@@ -633,6 +640,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       status: 'unreleased',
       note: 'Persiapan rilis iOS pertama. Hapus akun butuh backend web ≥ 1.27.0 (jalankan sql/029 sebelum deploy).',
       changes: [
+        { type: 'fix', text: 'Jumlah notifikasi di ikon lonceng kini diperbarui setiap kembali ke Riwayat atau Progres, tidak lagi kadang hilang.' },
         { type: 'feat', text: 'Gizku memberi tahu saat ada versi baru. Untuk versi yang sudah tidak bisa dipakai, app meminta update dulu (butuh backend web ≥ 1.29.0).' },
         { type: 'feat', text: 'Hapus akun dari menu Pengaturan, dengan konfirmasi password.' },
         { type: 'fix', text: 'Lupa password kini mengirim tautan ke email akun, tidak lagi langsung mengganti password dari username saja (butuh backend web ≥ 1.28.0).' },
