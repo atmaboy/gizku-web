@@ -20,6 +20,10 @@ function fmtDate(iso: string) {
 
 function releaseBadge(r: Release, platform: Platform) {
   if (r.status === 'unreleased') return <Badge variant="honeysoft">Belum dirilis ke store</Badge>
+  if (platform === 'mobile' && r.stores) {
+    const live = [r.stores.android && 'Play Store', r.stores.ios && 'App Store'].filter(Boolean).join(' · ')
+    return <Badge variant="soft">Tayang di {live}</Badge>
+  }
   return <Badge variant="soft">{platform === 'web' ? 'Live di production' : 'Dirilis'}</Badge>
 }
 

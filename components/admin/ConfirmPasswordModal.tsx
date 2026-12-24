@@ -16,7 +16,11 @@ const CONFIRM_VARIANT = { green: 'primary', orange: 'warning', red: 'danger' } a
 
 export type ConfirmRequest = {
   title: string
-  message: string
+  message?: string
+  /** Daftar perubahan yang akan disimpan. */
+  changes?: { label: string; value: string; danger?: boolean }[]
+  /** Peringatan di bawah daftar perubahan. */
+  warning?: string
   confirmLabel: string
   severity: ConfirmSeverity
   /** Label for the password field. Defaults to "Password Anda". */
@@ -91,7 +95,20 @@ export default function ConfirmPasswordModal({
                 </span>
                 <div className="flex-1 min-w-0">
                   <h2 id={titleId} className="text-lg font-semibold text-primary leading-tight">{request.title}</h2>
-                  <p id={descId} className="text-base text-bark-700 mt-1.5 leading-normal">{request.message}</p>
+                  <div id={descId}>
+                    {request.message && <p className="text-base text-bark-700 mt-1.5 leading-normal">{request.message}</p>}
+                    {request.changes && (
+                      <ul className="list-none m-0 p-0 mt-3 flex flex-col gap-2">
+                        {request.changes.map(c => (
+                          <li key={c.label} className={cn('flex gap-2.5 rounded-sm px-3 py-2.5 text-base', c.danger ? 'bg-rose-50 text-rose-600' : 'bg-sunken text-primary')}>
+                            <span className="font-semibold">{c.label}</span>
+                            <span className="ml-auto min-w-0 text-right tabular-nums break-words">{c.value}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {request.warning && <p className="mt-3 text-base text-rose-600 leading-normal">{request.warning}</p>}
+                  </div>
                 </div>
                 <button
                   type="button"
