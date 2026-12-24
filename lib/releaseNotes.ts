@@ -114,6 +114,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.' },
         { name: 'Foto aman saat sesi habis', description: 'Jika sesi login habis saat memotret/menganalisa, foto otomatis disimpan sebagai draft dan menunggu setelah login ulang.' },
         { name: 'Maintenance mode', description: 'Akses diblokir total saat backoffice mengaktifkan mode pemeliharaan.' },
+        { name: 'Force & soft update', description: 'Diatur dari backoffice Update Aplikasi: layar penuh untuk versi yang sudah tidak bisa dipakai, atau ajakan di Riwayat yang bisa ditunda.', unreleasedIn: '1.5.0' },
       ],
     },
     {
@@ -632,6 +633,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       status: 'unreleased',
       note: 'Persiapan rilis iOS pertama. Hapus akun butuh backend web ≥ 1.27.0 (jalankan sql/029 sebelum deploy).',
       changes: [
+        { type: 'feat', text: 'Gizku memberi tahu saat ada versi baru. Untuk versi yang sudah tidak bisa dipakai, app meminta update dulu (butuh backend web ≥ 1.29.0).' },
         { type: 'feat', text: 'Hapus akun dari menu Pengaturan, dengan konfirmasi password.' },
         { type: 'fix', text: 'Lupa password kini mengirim tautan ke email akun, tidak lagi langsung mengganti password dari username saja (butuh backend web ≥ 1.28.0).' },
         { type: 'feat', text: 'iOS: layar izin sebelum foto makanan pertama kali dikirim ke AI (Anthropic).' },
