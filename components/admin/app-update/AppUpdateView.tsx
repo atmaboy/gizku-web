@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Check, ChevronDown, History, Hourglass, Minus, Plus, RotateCw, RotateCcw, TriangleAlert } from 'lucide-react'
 import ConfirmPasswordModal, { type ConfirmRequest } from '@/components/admin/ConfirmPasswordModal'
-import { Button, Card, Input, SectionNumber, SegmentedControl, Select, Skeleton } from '@/components/admin/ui'
+import { Button, Card, Input, SegmentedControl, Select, Skeleton } from '@/components/admin/ui'
 import {
   CHANGE_LABEL, COPY_MAX, PLATFORM_NAME, REPEAT_DAYS, UPDATE_PLATFORMS, VERSION_TOKEN,
   changeText, describeChanges, describeMode, validateAppUpdate,
@@ -55,7 +55,7 @@ function Step({ n, title, last, children }: { n: number; title: string; last?: b
     <section aria-labelledby={`st-${n}`} className={cn('relative', !last && 'pb-7')}>
       {!last && <span aria-hidden className="absolute left-[13px] top-9 bottom-1 w-0.5 bg-border max-lg:hidden" />}
       <div className="flex items-center gap-3.5">
-        <SectionNumber n={n} />
+        <span aria-hidden className="size-7 shrink-0 rounded-full bg-brand text-white text-sm font-semibold flex items-center justify-center">{n}</span>
         <h2 id={`st-${n}`} className="text-md font-semibold text-primary">{title}</h2>
       </div>
       <div className="pt-5 pl-[42px] max-lg:pl-0 flex flex-col gap-5">{children}</div>

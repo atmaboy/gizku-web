@@ -56,7 +56,9 @@ function SoftScreen({ lang, copy }: { lang: UpdateLang; copy: UpdateCopy }) {
         <p className="mt-2 mb-4 text-[24px] font-semibold text-bark-900">{BUTTONS[lang].history}</p>
         {[96, 72, 72, 72].map((h, i) => <div key={i} className="mb-3 rounded-[12px] border border-border bg-sand-50" style={{ height: h }} />)}
       </div>
-      <div className="absolute inset-0 bg-bark-900/[0.32] flex items-end">
+      {/* Warna dari CSS var tidak bisa diberi /opacity di Tailwind, jadi scrim dibuat terpisah. */}
+      <div className="absolute inset-0 bg-bark-900 opacity-30" />
+      <div className="absolute inset-0 flex items-end">
         <div className="w-full box-border rounded-t-[24px] bg-surface px-4 pt-2.5 pb-8">
           <div className="w-10 h-1 rounded-full bg-sand-300 mx-auto mb-5" />
           <div className="flex items-center gap-[18px] mb-6">
