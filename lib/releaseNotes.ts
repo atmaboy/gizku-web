@@ -74,6 +74,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Backoffice',
       items: [
+        { name: 'Update Aplikasi', description: 'Menu Sistem → Update Aplikasi: per platform pilih Mati, Force update (app terkunci), atau Soft update (bisa ditunda 1–30 hari). Versi Terbaru diambil dari release notes yang sudah tayang di store dan wajib dicentang rollout 100%. Sasaran semua user atau maksimal 200 user, teks ID/EN, pratinjau layar app, riwayat perubahan. Setiap simpan wajib password admin. Di app butuh mobile ≥ 1.5.0.' },
         { name: 'Dashboard admin', description: 'Statistik ringkasan, status sistem, recent users, badge laporan open & request limit.' },
         { name: 'Permintaan Paket', description: 'Menu Pengguna → Permintaan Paket: daftar permintaan paket persetujuan (Trial) dengan tab status, aktivitas 30 hari, durasi per permintaan atau massal, Setujui/Tolak/Akhiri, ringkasan rating, dan setelan feedback & notifikasi. Persetujuan mengirim push, inbox, dan email.' },
         { name: 'Paket Premium & pembayaran', description: 'Daftar Paket memuat paket berbayar dan paket persetujuan (Trial) dengan kolom Cara aktif dan Durasi. Menu Pengguna → Paket Premium: status pembelian (Segera hadir / Tester saja / Dibuka), platform, daftar paket + harga (1 / 3 / 12 bulan, sekali bayar), dan pengaturan pembayaran (switch halaman pembayaran, kesiapan, URL, biaya, batas waktu, kuota analisa Premium). Pesanan dikendalikan server dengan pengaman sebelum pesanan dibuat; Premium hanya aktif dari webhook Payment Gateway yang terverifikasi. Setiap simpan wajib password admin.' },
@@ -163,6 +164,16 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '1.29.0',
+      date: '2026-12-24',
+      note: 'Jalankan sql/031_app_update_log.sql sebelum deploy (staging dulu, lalu production). Tanpa migrasi ini halaman Update Aplikasi gagal memuat. App lama tidak terpengaruh; force / soft update di app butuh app mobile ≥ 1.5.0 dan baru bisa dipakai saat versi sesudah 1.5.0 tayang.',
+      changes: [
+        { type: 'feat', text: 'Menu baru Sistem → Update Aplikasi: atur force update atau soft update per platform (Android dan iOS terpisah), untuk semua user atau maksimal 200 user tertentu, lengkap dengan teks ID/EN, pratinjau layar app, dan riwayat perubahan. Setiap simpan wajib password admin.' },
+        { type: 'feat', text: 'API app: GET /api/app-update menjawab apakah versi app harus atau diajak update. Token opsional dan tidak pernah dibalas 401.' },
+        { type: 'improve', text: 'Rilis & Fitur: versi mobile menampilkan store mana yang sudah tayang.' },
+      ],
+    },
     {
       version: '1.28.5',
       date: '2026-12-24',

@@ -24,6 +24,13 @@ perubahan yang sama (PR / commit yang sama):
 Release notes **mobile** juga dikelola di file yang sama (`RELEASES.mobile`, `FEATURES.mobile`) dan
 tampil di backoffice `/admin/releases`. Aturan lengkap sisi mobile ada di `CLAUDE.md` repo gizku-mobile.
 
+### Saat versi mobile tayang di store
+
+Isi `stores.android` atau `stores.ios` pada entry versi itu di `RELEASES.mobile` dengan tanggal tayangnya
+(`YYYY-MM-DD`), bukan hanya mengubah `status`. `status: 'released'` dipakai begitu tayang di minimal satu
+store. Daftar versi di backoffice Update Aplikasi (force / soft update) diambil dari `stores`, jadi versi
+yang tanggalnya belum diisi tidak bisa dipilih.
+
 Perubahan yang tidak perlu entry: typo di komentar, refactor tanpa efek perilaku, perubahan
 dokumentasi/test saja. Kalau ragu, tambahkan entry `chore`.
 
