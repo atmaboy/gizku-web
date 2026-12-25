@@ -1,6 +1,10 @@
+/**
+ * Kerangka `<html>` bersama. Ada dua root layout karena `<html lang>` beda:
+ * app/(site) (Indonesia, seluruh aplikasi) dan app/(en) (landing `/en`).
+ */
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
-import './globals.css'
+import '@/app/globals.css'
 import { Toaster } from 'sonner'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import StagingBanner from '@/components/StagingBanner'
@@ -65,9 +69,9 @@ export const viewport: Viewport = {
   themeColor: '#147a3d',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootDocument({ lang, children }: { lang: 'id' | 'en'; children: React.ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning className={inter.variable}>
+    <html lang={lang} suppressHydrationWarning className={inter.variable}>
       <head>
         {/* DNS prefetch + preconnect untuk Google Fonts CDN */}
         <link rel="dns-prefetch" href="//fonts.gstatic.com" />

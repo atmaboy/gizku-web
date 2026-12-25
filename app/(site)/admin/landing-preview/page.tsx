@@ -10,8 +10,9 @@ import SectionRenderer from '@/components/landing/sections/SectionRenderer'
 import { buildRenderModel, type LegalDocLink } from '@/lib/landing/render'
 import { LandingContent, type BuilderSection } from '@/lib/landing/schema'
 import { applyMetrics, type MetricValues } from '@/lib/landing/stats'
+import type { Lang } from '@/lib/landing/text'
 
-type State = { content: LandingContent; legalDocs: LegalDocLink[]; metrics: MetricValues | null; highlight: BuilderSection | null }
+type State = { content: LandingContent; legalDocs: LegalDocLink[]; metrics: MetricValues | null; highlight: BuilderSection | null; lang: Lang }
 
 export default function LandingPreviewFrame() {
   const [state, setState] = useState<State | null>(null)
@@ -22,7 +23,7 @@ export default function LandingPreviewFrame() {
       if (e.data?.type !== 'lb:state') return
       const parsed = LandingContent.safeParse(e.data.content)
       if (!parsed.success) return
-      setState({ content: parsed.data, legalDocs: e.data.legalDocs ?? [], metrics: e.data.metrics ?? null, highlight: e.data.highlight ?? null })
+      setState({ content: parsed.data, legalDocs: e.data.legalDocs ?? [], metrics: e.data.metrics ?? null, highlight: e.data.highlight ?? null, lang: e.data.lang === 'en' ? 'en' : 'id' })
     }
     window.addEventListener('message', onMsg)
     window.parent?.postMessage({ type: 'lb:ready' }, window.location.origin)
@@ -32,7 +33,7 @@ export default function LandingPreviewFrame() {
   const model = useMemo(() => {
     if (!state) return null
     const content = state.metrics ? applyMetrics(state.content, state.metrics) : state.content
-    return buildRenderModel(content, { legalDocs: state.legalDocs })
+    return buildRenderModel(content, { legalDocs: state.legalDocs, lang: state.lang })
   }, [state])
 
   // Bring the section being edited into view.

@@ -3,10 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { initialOf } from '@/lib/landing/format'
-import { SECTION_ANCHORS, type Testimonial, type Testimonials as TestimonialsData } from '@/lib/landing/schema'
+import type { ViewContent } from '@/lib/landing/render'
+import { SECTION_ANCHORS } from '@/lib/landing/schema'
 import { cn } from '@/lib/utils'
 import { StarIcon } from './icons'
 import { SectionHeading } from './shared'
+
+type TestimonialsData = ViewContent['testimonials']
+type Testimonial = TestimonialsData['items'][number]
 
 const AUTOPLAY_MS = 6000
 const AVATAR_TONES = ['bg-green-300 text-success', 'bg-green-100 text-success', 'bg-grey-100 text-ink-900']

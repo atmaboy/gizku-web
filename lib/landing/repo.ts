@@ -58,7 +58,7 @@ export async function buildFromLegacyTable(): Promise<LandingContent> {
 export async function getLegalDocLinks(): Promise<LegalDocLink[]> {
   try {
     const docs = await db
-      .select({ slug: legalDocuments.slug, title: legalDocuments.titleId })
+      .select({ slug: legalDocuments.slug, title: legalDocuments.titleId, titleEn: legalDocuments.titleEn })
       .from(legalDocuments)
       .orderBy(asc(legalDocuments.createdAt))
     return docs.filter(d => d.slug && d.title.trim())
@@ -124,7 +124,7 @@ async function loadPublishedUncached(): Promise<PublishedLanding> {
   return { content: await buildFromLegacyTable(), legalDocs, publishedAt: null, source: 'legacy' }
 }
 
-const loadPublishedCached = unstable_cache(loadPublishedUncached, ['landing-published-v1'], {
+const loadPublishedCached = unstable_cache(loadPublishedUncached, ['landing-published-v2'], {
   tags: [LANDING_CACHE_TAG],
   revalidate: false,
 })

@@ -12,6 +12,7 @@ import { diffContent, totalChanges, type Changes } from '@/lib/landing/diff'
 import { validateForPublish, type PublishCheck, type PublishIssue } from '@/lib/landing/publish-rules'
 import type { LegalDocLink } from '@/lib/landing/render'
 import type { LandingContent, PatchPath } from '@/lib/landing/schema'
+import type { Lang } from '@/lib/landing/text'
 import type { MetricValues } from '@/lib/landing/stats'
 
 const DEBOUNCE_MS = 800
@@ -25,6 +26,9 @@ type LoadState =
 
 type BuilderValue = {
   load: LoadState
+  /** Bahasa yang sedang diedit (form dan pratinjau). */
+  lang: Lang
+  setLang: (l: Lang) => void
   draft: LandingContent | null
   published: LandingContent | null
   revision: number
@@ -65,6 +69,7 @@ const EMPTY_CHECK: PublishCheck = { errors: [], warnings: [] }
 
 export function BuilderProvider({ children }: { children: React.ReactNode }) {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
+  const [lang, setLang] = useState<Lang>('id')
   const [draft, setDraft] = useState<LandingContent | null>(null)
   const [published, setPublished] = useState<LandingContent | null>(null)
   const [publishedAt, setPublishedAt] = useState<string | null>(null)
@@ -216,7 +221,7 @@ export function BuilderProvider({ children }: { children: React.ReactNode }) {
   const changes = useMemo(() => (draft ? diffContent(published, draft) : {}), [draft, published])
   const check = useMemo(() => (draft ? validateForPublish(draft) : EMPTY_CHECK), [draft])
 
-  const value: BuilderValue = {
+  const value: BuilderValue = { lang, setLang,
     load, draft, published, revision, metrics, legalDocs, changes, total: totalChanges(changes), check,
     saveState, savedAt, conflict, publishedAt, update, flush: saveNow, reload, publish, discard,
   }

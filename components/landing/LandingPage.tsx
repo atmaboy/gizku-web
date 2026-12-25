@@ -1,11 +1,15 @@
+/** Halaman landing untuk `/` (Indonesia) dan `/en` (Inggris). */
 import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
+import { redirect } from 'next/navigation'
 import SectionRenderer from '@/components/landing/sections/SectionRenderer'
 import { hasAdminCookie } from '@/lib/admin'
 import { buildRenderModel, type RenderModel } from '@/lib/landing/render'
 import { getDraftLanding, getPublishedLanding, type PublishedLanding } from '@/lib/landing/repo'
+import type { Lang } from '@/lib/landing/text'
 
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://gizku.com'
+const PATH: Record<Lang, string> = { id: '/', en: '/en' }
 
 /* ─── Content source ─────────────────────────────────────────────────────────
    Visitors: the published document (cached, tag 'landing' — purged on
@@ -18,23 +22,32 @@ async function loadLanding(): Promise<{ data: PublishedLanding; preview: boolean
     try {
       return { data: await getDraftLanding(), preview: true }
     } catch (e) {
-      console.error('[HomePage] gagal memuat draf — menampilkan versi tayang', e)
+      console.error('[landing] gagal memuat draf — menampilkan versi tayang', e)
     }
   }
   return { data: await getPublishedLanding(), preview: false }
 }
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function landingMetadata(lang: Lang): Promise<Metadata> {
   const { data, preview } = await loadLanding()
-  const { title, description, ogImageUrl } = data.content.settings.seo
-  const images = ogImageUrl ? [{ url: ogImageUrl, width: 1200, height: 630 }] : undefined
+  const model = buildRenderModel(data.content, { lang })
+  const { title, description, ogImageUrl } = model.content.settings.seo
+  const enLive = data.content.settings.enPublished
+  const image = { url: ogImageUrl || (lang === 'en' ? '/og/en' : '/opengraph-image'), width: 1200, height: 630 }
   return {
     // `absolute` — the root layout's "%s · Gizku" template would double the brand.
     title: { absolute: title },
     description,
-    alternates: { canonical: '/' },
-    openGraph: { title, description, url: '/', siteName: 'Gizku', locale: 'id_ID', type: 'website', ...(images ? { images } : {}) },
-    twitter: { card: 'summary_large_image', title, description, ...(images ? { images: images.map(i => i.url) } : {}) },
+    alternates: {
+      canonical: PATH[lang],
+      ...(enLive ? { languages: { id: PATH.id, en: PATH.en, 'x-default': PATH.id } } : {}),
+    },
+    openGraph: {
+      title, description, url: PATH[lang], siteName: 'Gizku', type: 'website', images: [image],
+      locale: lang === 'en' ? 'en_US' : 'id_ID',
+      ...(enLive ? { alternateLocale: lang === 'en' ? 'id_ID' : 'en_US' } : {}),
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
     ...(preview ? { robots: { index: false, follow: false } } : {}),
   }
 }
@@ -44,34 +57,35 @@ export async function generateMetadata(): Promise<Metadata> {
        section actually renders. ── */
 function jsonLd(model: RenderModel) {
   const c = model.content
-  const description = c.hero.subtitle || c.settings.seo.description
+  const url = `${SITE_URL}${model.lang === 'en' ? '/en' : ''}`
   const out: Record<string, unknown>[] = [
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: c.header.brandName || 'Gizku',
+      name: 'Gizku',
       url: SITE_URL,
       logo: `${SITE_URL}/icon-512.png`,
-      description,
+      description: c.hero.tagline,
     },
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: c.header.brandName || 'Gizku',
-      url: SITE_URL,
-      description,
+      name: 'Gizku',
+      url,
+      description: c.settings.seo.description,
       applicationCategory: 'HealthApplication',
       operatingSystem: 'Web',
-      inLanguage: 'id',
+      inLanguage: model.lang,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
     },
   ]
   if (model.rendered.has('faq')) {
-    const live = c.faq.items.filter(i => i.status === 'live' && i.question.trim())
+    const live = c.faq.items.filter(i => i.question.trim())
     if (live.length) {
       out.push({
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
+        inLanguage: model.lang,
         mainEntity: live.map(i => ({
           '@type': 'Question',
           name: i.question,
@@ -86,9 +100,11 @@ function jsonLd(model: RenderModel) {
 // JSON-LD is embedded in a <script>; escape "<" so content can't close the tag.
 const ldJson = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 
-export default async function HomePage() {
+export default async function LandingPage({ lang }: { lang: Lang }) {
   const { data, preview } = await loadLanding()
-  const model = buildRenderModel(data.content, { legalDocs: data.legalDocs })
+  // `/en` belum diterbitkan → kembali ke Indonesia (admin tetap bisa pratinjau).
+  if (lang === 'en' && !preview && !data.content.settings.enPublished) redirect('/')
+  const model = buildRenderModel(data.content, { lang, legalDocs: data.legalDocs })
 
   return (
     <>

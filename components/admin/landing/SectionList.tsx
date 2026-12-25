@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ArrowDown, ArrowUp, ChevronRight, Lock, Settings2 } from 'lucide-react'
 import { Switch, TrackedLink } from '@/components/admin/ui'
+import { missingEnglish } from '@/lib/landing/publish-rules'
 import { sectionHasContent } from '@/lib/landing/render'
 import {
   SECTION_LABELS, SECTION_SLUGS, type BuilderSection, type LandingContent, type SectionKey,
@@ -14,12 +15,13 @@ import SortableList, { DragHandle } from './SortableList'
 export function sectionSummary(k: BuilderSection, c: LandingContent): string {
   switch (k) {
     case 'header': return `${c.header.nav.filter(n => n.active).length} menu · tombol kanan`
-    case 'hero': return c.hero.showStoreBadges ? 'Judul, tombol, badge' : 'Judul, tombol'
+    case 'hero': return `${c.hero.foods.length} makanan${c.hero.showStoreBadges ? ' · badge' : ''}`
+    case 'dailyLog': return 'Judul dan deskripsi'
     case 'stats': {
       const auto = c.stats.items.filter(i => i.source === 'auto').length
       return `${c.stats.items.length} angka${auto ? ` · ${auto} otomatis` : ''}`
     }
-    case 'howItWorks': return `${c.howItWorks.items.length} langkah`
+    case 'howItWorks': return `${c.howItWorks.cards.length} kartu`
     case 'features': {
       const n = c.features.rows.reduce((s, r) => s + r.items.length, 0)
       return `${n} fitur · ${c.features.rows.filter(r => r.items.length).length} baris`
@@ -29,7 +31,7 @@ export function sectionSummary(k: BuilderSection, c: LandingContent): string {
       return `${c.testimonials.items.length} testimoni · ${live} aktif`
     }
     case 'faq': return `${c.faq.items.length} pertanyaan · ${c.faq.items.filter(i => i.status === 'live').length} tayang`
-    case 'cta': return c.cta.showBadges ? 'Tombol + badge download' : 'Tombol'
+    case 'cta': return c.cta.showBadges ? 'Tautan + badge download' : 'Tautan'
     case 'footer': return `${c.footer.groups.length} grup link · sosial`
   }
 }
@@ -55,6 +57,8 @@ function Meta({ k, hidden }: { k: BuilderSection; hidden?: boolean }) {
     const empty = k !== 'header' && k !== 'footer' && !sectionHasContent(c, k as SectionKey)
     return <span className="text-sm text-secondary">Disembunyikan{empty ? ' · belum ada isi' : ''}</span>
   }
+  const en = missingEnglish(c)[k] ?? 0
+  if (en > 0) return <span className="text-sm font-semibold text-danger-text">{en} teks Inggris kosong</span>
   if (n > 0) return <span className="text-sm font-semibold text-warning-text">{n} perubahan</span>
   return <span className="text-sm text-secondary">{sectionSummary(k, c)}</span>
 }

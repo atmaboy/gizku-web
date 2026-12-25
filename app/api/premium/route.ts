@@ -120,7 +120,7 @@ export async function GET(req: NextRequest) {
     const { getPublishedLanding } = await import('@/lib/landing/repo')
     const landing = await getPublishedLanding().catch(() => null)
     const st = landing?.content.settings.stores
-    const stores = st ? (['googlePlay', 'appStore'] as const).filter(k => st[k].enabled && !!st[k].url).map(k => (k === 'googlePlay' ? 'Google Play' : 'App Store')) : []
+    const stores = st ? (['googlePlay', 'appStore'] as const).filter(k => st[k].status === 'live' && !!st[k].url).map(k => (k === 'googlePlay' ? 'Google Play' : 'App Store')) : []
     const mask = (e: string | null) => {
       if (!e || !e.includes('@')) return null
       const [name, domain] = e.split('@')
