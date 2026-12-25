@@ -1,5 +1,7 @@
 import { getResendClient } from '@/lib/email'
 import { buildReportReplyEmailHtml } from '@/lib/emailTemplates/reportReply'
+import { resolveEmailLangByAddress } from '@/lib/emailLang.server'
+import { htmlToText } from '@/lib/htmlToText'
 
 /**
  * Kirim balasan helpdesk untuk sebuah `reports` row bersumber email. Dikirim
@@ -24,11 +26,14 @@ export async function sendReportReplyEmail(opts: {
   if (opts.inReplyTo) headers['In-Reply-To'] = opts.inReplyTo
   if (opts.references.length) headers['References'] = opts.references.join(' ')
 
+  const html = buildReportReplyEmailHtml({ bodyText: opts.bodyText, attachments: opts.attachments, lang: await resolveEmailLangByAddress(opts.to) })
+
   const { data, error } = await resend.emails.send({
     from: `Gizku Support <${supportAddress}>`,
     to: opts.to,
     subject: opts.subject,
-    html: buildReportReplyEmailHtml({ bodyText: opts.bodyText, attachments: opts.attachments }),
+    html,
+    text: htmlToText(html),
     headers: Object.keys(headers).length ? headers : undefined,
   })
   if (error) throw new Error(`Resend error: ${error.message}`)

@@ -46,6 +46,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
+  // Cookie dibaca server untuk memilih bahasa email (lib/emailLang.server.ts).
+  useEffect(() => {
+    document.cookie = `${STORAGE_KEY}=${language}; path=/; max-age=31536000; samesite=lax`
+  }, [language])
+
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang)
     try {

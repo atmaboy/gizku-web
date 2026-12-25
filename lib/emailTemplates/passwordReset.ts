@@ -1,21 +1,17 @@
-export function buildPasswordResetEmailHtml(opts: { username: string; resetUrl: string; ttlMinutes: number }): string {
-  const { username, resetUrl, ttlMinutes } = opts
-  return `<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0; padding:32px 16px; background-color:#f5f6f4; font-family:Arial, Helvetica, sans-serif;">
-  <div style="max-width:520px; margin:0 auto; background-color:#ffffff; border:1px solid #e3e6e1; border-radius:16px; padding:32px; color:#5a605a; font-size:15px; line-height:1.6;">
-    <p style="margin:0 0 16px; font-size:20px; font-weight:600; color:#1b1f1b;">Reset Password Gizku</p>
-    <p style="margin:0 0 16px;">Hai ${escapeHtml(username)}, kami menerima permintaan untuk mereset password akunmu.</p>
-    <p style="margin:0 0 16px;"><a href="${resetUrl}" style="display:inline-block; padding:13px 28px; background-color:#147a3d; color:#ffffff; font-weight:600; text-decoration:none; border-radius:10px;">Buat password baru</a></p>
-    <p style="margin:0 0 16px; font-size:13px;">Tautan ini berlaku ${ttlMinutes} menit dan hanya bisa dipakai sekali. Atau salin ke browser:<br>
-    <a href="${resetUrl}" style="color:#1a5fb8; word-break:break-all;">${resetUrl}</a></p>
-    <p style="margin:0; font-size:13px; color:#676d67;">Kalau kamu tidak memintanya, abaikan email ini; password kamu tidak berubah. Bantuan: customer support di support@gizku.com</p>
-  </div>
-</body>
-</html>`
-}
+import { divider, fallbackLink, note, renderEmail, type EmailLang } from './layout'
 
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+const COPY = {
+  id: { subject: 'Buat password baru Gizku', heading: 'Buat password baru', lead: (u: string) => `Hai ${u}, kami menerima permintaan reset password untuk akunmu.`, button: 'Buat password baru', preheader: (m: number) => `Link berlaku ${m} menit dan hanya bisa dipakai sekali.`, expiry: (m: number) => `Link berlaku <strong>${m} menit</strong> dan hanya bisa dipakai sekali.`, safety: 'Bukan kamu yang minta? Abaikan saja, passwordmu tidak berubah.' },
+  en: { subject: 'Create a new Gizku password', heading: 'Create a new password', lead: (u: string) => `Hi ${u}, we got a request to reset your account password.`, button: 'Create new password', preheader: (m: number) => `This link works once, for ${m} minutes.`, expiry: (m: number) => `This link works <strong>once, for ${m} minutes</strong>.`, safety: "Didn't ask for this? Ignore it, your password stays the same." },
+} as const
+
+export function passwordResetEmail(opts: { username: string; resetUrl: string; ttlMinutes: number; lang?: EmailLang }) {
+  const lang = opts.lang ?? 'id'
+  const c = COPY[lang]
+  const html = renderEmail({
+    lang, subject: c.subject, preheader: c.preheader(opts.ttlMinutes),
+    heading: c.heading, lead: c.lead(opts.username), button: { label: c.button, url: opts.resetUrl },
+    body: note(c.expiry(opts.ttlMinutes)) + fallbackLink(lang, opts.resetUrl) + divider() + note(c.safety, true),
+  })
+  return { subject: c.subject, html }
 }
