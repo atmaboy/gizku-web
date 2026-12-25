@@ -1,8 +1,7 @@
 import {
   smallint,
   pgTable, uuid, text, integer, numeric, boolean,
-  serial, date, jsonb, timestamp, bigint, index, uniqueIndex, primaryKey, char,
-} from 'drizzle-orm/pg-core'
+  serial, date, jsonb, timestamp, bigint, index, uniqueIndex, primaryKey, char, type AnyPgColumn } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
 export const adminConfig = pgTable('admin_config', {
@@ -39,6 +38,9 @@ export const users = pgTable('users', {
   statsSeenAt:    timestamp('stats_seen_at', { withTimezone: true }),
   premiumUntil:   timestamp('premium_until', { withTimezone: true }), // null = belum Premium
   deletedAt:      timestamp('deleted_at', { withTimezone: true }), // user menghapus akunnya (sql/029)
+  // Ganti email pada akun terverifikasi: alamat baru menunggu di sini sampai tautannya dibuka (sql/033).
+  pendingEmail:   text('pending_email'),
+  pendingEmailAt: timestamp('pending_email_at', { withTimezone: true }),
 }, t => ({ usernameIdx: index('idx_users_username').on(t.username) }))
 
 export const meals = pgTable('meals', {
@@ -60,7 +62,10 @@ export const meals = pgTable('meals', {
   // (ditandai "dihapus"), tapi TIDAK boleh ikut hitungan user mana pun — selalu filter dengan `liveMeal`
   // (lib/mealQuery.ts). Dihapus permanen oleh cron prune-deleted-meals setelah MEAL_DELETED_RETENTION_DAYS.
   deletedAt:     timestamp('deleted_at', { withTimezone: true }),
+  // Foto ulang: id makanan yang menggantikan baris ini (selalu bersama deletedAt), sql/032.
+  replacedBy:    uuid('replaced_by').references((): AnyPgColumn => meals.id, { onDelete: 'set null' }),
 }, t => ({
+  replacedIdx: index('idx_meals_replaced_by').on(t.replacedBy),
   userIdx:   index('idx_meals_user_id').on(t.userId),
   loggedIdx: index('idx_meals_logged_at').on(t.loggedAt),
   sourceIdx: index('idx_meals_source').on(t.source),
