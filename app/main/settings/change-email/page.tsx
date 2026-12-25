@@ -6,7 +6,8 @@ import { toast } from 'sonner'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import TextField from '@/components/ui/TextField'
 import Button from '@/components/ui/Button'
-import { IconMail, IconCheck, IconClock } from '@/components/ui/icons'
+import Card from '@/components/ui/Card'
+import { IconMail, IconCheck, IconClock, IconAlertCircle } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 import { EMAIL_NOT_ALLOWED_CODE, isPlaceholderEmail } from '@/lib/emailDomain'
 
@@ -20,8 +21,12 @@ export default function ChangeEmailPage() {
   const [currentEmail, setCurrentEmail] = useState('')
   const [emailVerified, setEmailVerified] = useState<boolean | null>(null)
   const [next, setNext] = useState('')
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [resending, setResending] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
+  // "Kirim ulang" mati 60 detik setelah berhasil (sama dengan app).
+  const [cooldown, setCooldown] = useState(0)
   const [error, setError] = useState('')
 
   function loadProfile() {
@@ -32,7 +37,10 @@ export default function ChangeEmailPage() {
       })
       .then(data => {
         if (data?.user?.email) setCurrentEmail(data.user.email)
-        if (data?.user) setEmailVerified(Boolean(data.user.emailVerified))
+        if (data?.user) {
+          setEmailVerified(Boolean(data.user.emailVerified))
+          setPendingEmail(data.user.pendingEmail ?? null)
+        }
       })
       .catch(() => {})
   }
@@ -41,6 +49,27 @@ export default function ChangeEmailPage() {
     loadProfile()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router])
+
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setTimeout(() => setCooldown(n => n - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [cooldown])
+
+  async function cancelChange() {
+    setCancelling(true)
+    try {
+      const res = await fetch('/api/user?action=cancel_email_change', { method: 'POST', headers: authHeaders() })
+      if (res.status === 401) { router.replace('/login'); return }
+      if (!res.ok) { toast.error((await res.json()).error || t('changeEmail.errors.updateFailed')); return }
+      setPendingEmail(null)
+      await loadProfile()
+    } catch {
+      toast.error(t('common.connectFailed'))
+    } finally {
+      setCancelling(false)
+    }
+  }
 
   async function resendVerification() {
     setResending(true)
@@ -55,6 +84,7 @@ export default function ChangeEmailPage() {
       if (res.status === 429) { toast.error(t('changeEmail.resendRateLimited')); return }
       if (!res.ok) { toast.error(data.error || t('changeEmail.resendFailed')); return }
 
+      setCooldown(60)
       toast.success(t('changeEmail.resendSuccess'))
     } catch {
       toast.error(t('common.connectFailed'))
@@ -83,9 +113,15 @@ export default function ChangeEmailPage() {
       if (res.status === 401) { router.replace('/login'); return }
       if (!res.ok) { setError(data.code === EMAIL_NOT_ALLOWED_CODE ? t('changeEmail.errors.emailNotAllowed') : data.error || t('changeEmail.errors.updateFailed')); return }
 
-      toast.success(t('changeEmail.updateSuccess'))
-      setCurrentEmail(trimmed)
-      setEmailVerified(false)
+      if (data.pendingEmail) {
+        // Email lama sudah terverifikasi: tetap aktif sampai yang baru dibuktikan.
+        setPendingEmail(data.pendingEmail)
+        toast.success(t('changeEmail.linkSent'))
+      } else {
+        setPendingEmail(null)
+        toast.success(t('changeEmail.updateSuccess'))
+        await loadProfile()
+      }
       setNext('')
     } catch {
       setError(t('common.connectFailed'))
@@ -98,58 +134,66 @@ export default function ChangeEmailPage() {
     <div className="flex flex-col min-h-0 flex-1">
       <ScreenHeader title={t('changeEmail.title')} onBack={() => router.push('/main/settings')} />
 
-      <div className="flex-1 overflow-auto px-4 pt-5 pb-10">
-        <div className="mb-3.5">
-          <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-1.5">{t('changeEmail.currentEmailLabel')}</div>
-          <div className="h-11 rounded-lg bg-muted flex items-center gap-2.5 px-3.5 box-border">
-            <IconMail size={14} color="var(--color-text-tertiary)" />
-            <span className="flex-1 text-base text-secondary">{currentEmail || '—'}</span>
+      <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
+        <Card className="p-4">
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <label htmlFor="current-email" className="text-sm font-semibold text-primary">{t('changeEmail.currentEmailLabel')}</label>
+            {currentEmail && emailVerified !== null && (
+              <span className={`inline-flex items-center gap-1 h-[26px] px-2.5 rounded-pill text-xs font-semibold ${emailVerified ? 'bg-success-tint text-success' : 'bg-[#fff0e2] text-[#9a4400]'}`}>
+                {emailVerified ? <IconCheck size={13} /> : <IconAlertCircle size={13} />}
+                {t(emailVerified ? 'changeEmail.verified' : 'changeEmail.unverified')}
+              </span>
+            )}
+          </div>
+          <div className="h-[52px] rounded-lg bg-muted flex items-center gap-2.5 px-3.5 box-border mb-3 shadow-[inset_0_0_0_2px_var(--color-border-default)]">
+            <IconMail size={16} color="var(--color-text-secondary)" />
+            <input id="current-email" readOnly value={currentEmail || '—'} className="flex-1 min-w-0 bg-transparent border-none outline-none text-base text-primary" />
           </div>
 
-          {emailVerified === true && (
-            <div className="flex items-center gap-1.5 mt-2 px-0.5">
-              <IconCheck size={13} color="var(--color-text-brand)" />
-              <span className="text-xs font-medium" style={{ color: 'var(--color-text-brand)' }}>
-                {t('changeEmail.verifiedBadge')}
-              </span>
-            </div>
-          )}
-
-          {emailVerified === false && (
-            <div className="flex items-center justify-between gap-3 mt-2 px-0.5">
-              <div className="flex items-center gap-1.5">
-                <IconClock size={13} color="var(--color-warning)" />
-                <span className="text-xs font-medium" style={{ color: 'var(--color-warning)' }}>
-                  {t('changeEmail.unverifiedBadge')}
-                </span>
-              </div>
+          {emailVerified === false && !pendingEmail && currentEmail && (
+            <div className="flex items-center justify-between flex-wrap gap-2 -mt-1 mb-2">
+              <span className="text-sm text-secondary">{t('changeEmail.openInbox')}</span>
               <button
                 type="button"
                 onClick={resendVerification}
-                disabled={resending}
-                className="text-xs font-semibold text-link disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+                disabled={resending || cooldown > 0}
+                className="min-h-[44px] text-sm font-semibold text-link disabled:text-secondary cursor-pointer disabled:cursor-not-allowed"
               >
-                {resending ? t('changeEmail.resendSending') : t('changeEmail.resendButton')}
+                {cooldown > 0 ? t('changeEmail.resendIn', { n: cooldown }) : t('changeEmail.resend')}
               </button>
             </div>
           )}
-        </div>
 
-        <form onSubmit={submit}>
-          <TextField
-            label={t('changeEmail.newEmailLabel')}
-            leadingIcon={<IconMail size={14} color="var(--color-text-tertiary)" />}
-            type="email"
-            value={next}
-            onChange={e => { setNext(e.target.value); setError('') }}
-            placeholder={t('changeEmail.emailPlaceholder')}
-            errorText={error}
-          />
-
-          <div className="mt-2">
-            <Button type="submit" loading={loading}>{t('changeEmail.saveChanges')}</Button>
-          </div>
-        </form>
+          {pendingEmail ? (
+            <div className="rounded-lg p-3.5 flex flex-col gap-2" style={{ background: 'var(--color-bg-info-tint)' }}>
+              <span className="self-start inline-flex items-center gap-1 h-6 px-2 rounded-pill bg-surface text-link text-xs font-semibold">
+                <IconClock size={13} />{t('changeEmail.waiting')}
+              </span>
+              <div className="text-base font-semibold text-primary break-all">{pendingEmail}</div>
+              <div className="flex gap-2 mt-1">
+                <Button variant="outline" size="md" className="bg-surface" onClick={resendVerification} disabled={resending || cooldown > 0}>
+                  {cooldown > 0 ? t('changeEmail.resendIn', { n: cooldown }) : t('changeEmail.resend')}
+                </Button>
+                <Button variant="outline" size="md" className="bg-surface !text-danger-text" onClick={cancelChange} disabled={cancelling}>
+                  {t('changeEmail.cancelChange')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate>
+              <TextField
+                label={t('changeEmail.newEmailLabel')}
+                leadingIcon={<IconMail size={16} color="var(--color-text-tertiary)" />}
+                type="email"
+                value={next}
+                onChange={e => { setNext(e.target.value); setError('') }}
+                placeholder={t('changeEmail.emailPlaceholder')}
+                errorText={error}
+              />
+              <Button type="submit" loading={loading}>{t('changeEmail.saveChanges')}</Button>
+            </form>
+          )}
+        </Card>
       </div>
     </div>
   )

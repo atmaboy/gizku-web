@@ -6,7 +6,8 @@ import { toast } from 'sonner'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import Button from '@/components/ui/Button'
 import TextField from '@/components/ui/TextField'
-import { IconCheck, IconInfo, IconBank, IconUpload } from '@/components/ui/icons'
+import { IconInfo, IconBank, IconUpload, IconChevronRight } from '@/components/ui/icons'
+import { GizkuIcon } from '@/components/GizkuIcon'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
 type Tier = { id: string; label: string; addPerDay: number; price: number; totalPerDay: number; eligible: boolean }
@@ -56,6 +57,7 @@ export default function NewLimitRequestPage() {
   const [tiers, setTiers] = useState<Tier[]>([])
   const [bank, setBank] = useState<Bank | null>(null)
   const [currentEffectiveLimit, setCurrentEffectiveLimit] = useState<number>(0)
+  const [baseLimit, setBaseLimit] = useState<number>(3)
 
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [selectedTierId, setSelectedTierId] = useState<string | null>(null)
@@ -83,6 +85,7 @@ export default function NewLimitRequestPage() {
         setTiers(Array.isArray(data.tiers) ? data.tiers : [])
         setBank(data.bank ?? null)
         setCurrentEffectiveLimit(data.currentEffectiveLimit ?? 0)
+        setBaseLimit(data.baseDailyLimit ?? 3)
         if (prefillTierId && data.tiers?.some((t: Tier) => t.id === prefillTierId && t.eligible)) {
           setSelectedTierId(prefillTierId)
         }
@@ -207,9 +210,9 @@ export default function NewLimitRequestPage() {
         {step === 1 && (
           <>
             <div className="text-sm text-secondary leading-normal mb-4">
-              {t('limitForm.introText')}
+              {t('limitForm.introText', { base: baseLimit })}
             </div>
-            <div className="flex flex-col gap-2.5">
+            <div role="radiogroup" aria-label={t('limitForm.stepPilih')} className="flex flex-col gap-2.5">
               {tiers.map(tier => {
                 const selected = selectedTierId === tier.id
                 const disabled = !tier.eligible
@@ -217,40 +220,37 @@ export default function NewLimitRequestPage() {
                   <button
                     key={tier.id}
                     type="button"
+                    role="radio"
+                    aria-checked={selected}
                     onClick={() => { if (!tier.eligible) return; setSelectedTierId(tier.id) }}
                     disabled={disabled}
-                    aria-disabled={disabled}
-                    className={`w-full text-left rounded-lg p-4 flex items-center gap-3 transition-colors ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-                    style={{
-                      border: `2px solid ${selected ? 'var(--color-border-brand)' : 'var(--color-border-default)'}`,
-                      background: disabled ? 'var(--color-bg-muted)' : selected ? 'var(--color-bg-brand-tint)' : 'var(--color-bg-surface)',
-                    }}
+                    className={`w-full text-left rounded-xl p-4 flex items-center gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${disabled ? 'cursor-not-allowed bg-muted' : 'cursor-pointer'} ${selected ? 'bg-[#fff0e2] shadow-[inset_0_0_0_2px_#ff9a3c]' : 'shadow-[inset_0_0_0_1px_var(--color-border-default)]'}`}
                   >
-                    <div
-                      className="w-5 h-5 rounded-full flex items-center justify-center shrink-0"
-                      style={{
-                        border: `2px solid ${selected ? 'var(--color-border-brand)' : 'var(--color-border-strong)'}`,
-                        background: selected ? 'var(--color-bg-brand)' : 'transparent',
-                      }}
-                    >
-                      {selected && <IconCheck size={11} color="#fff" strokeWidth={3} />}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className={`text-base font-semibold ${disabled ? 'text-secondary' : 'text-primary'}`}>
-                        {t('limitForm.tierTitle', { label: tier.label, add: tier.addPerDay, total: tier.totalPerDay })}
-                      </div>
-                      <div className="text-sm text-secondary mt-0.5">
-                        {t('limitForm.tierSubtitle', { price: fmtRupiah(tier.price) })}
-                      </div>
+                    <span className={`size-5 rounded-full grid place-items-center shrink-0 bg-surface ${selected ? 'shadow-[inset_0_0_0_6px_var(--color-bg-brand)]' : 'shadow-[inset_0_0_0_2px_var(--color-border-strong)]'}`} aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <span className={`block text-md font-semibold ${disabled ? 'text-secondary' : 'text-primary'}`}>{tier.label}</span>
+                      <span className="block text-sm text-secondary">{t('limitForm.tierAdd', { add: tier.addPerDay, total: tier.totalPerDay })}</span>
                       {disabled && (
-                        <div className="text-xs text-secondary mt-1">
-                          {t('limitForm.tierDisabled', { limit: currentEffectiveLimit })}
-                        </div>
+                        <span className="block text-xs text-secondary mt-1">{t('limitForm.tierDisabled', { limit: currentEffectiveLimit })}</span>
                       )}
-                    </div>
+                    </span>
+                    <span className={`text-lg font-bold whitespace-nowrap ${disabled ? 'text-secondary' : 'text-primary'}`}>Rp{fmtRupiah(tier.price)}</span>
                   </button>
                 )
               })}
+
+              <button
+                type="button"
+                onClick={() => router.push('/main/progres')}
+                className="w-full text-left rounded-xl p-4 flex items-center gap-3 cursor-pointer shadow-[inset_0_0_0_1px_var(--color-border-default)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                <span className="size-10 rounded-[10px] bg-brand grid place-items-center shrink-0" aria-hidden><GizkuIcon name="premium" size={20} color="#ffe45c" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-md font-semibold text-primary">{t('limitForm.premiumOnly')}</span>
+                  <span className="block text-sm text-secondary">{t('limitForm.premiumOnlySub')}</span>
+                </span>
+                <IconChevronRight size={14} color="var(--color-text-tertiary)" />
+              </button>
             </div>
           </>
         )}
@@ -264,11 +264,11 @@ export default function NewLimitRequestPage() {
               </div>
             ) : (
               <>
-                <div className="rounded-lg px-4 py-3.5 mb-4" style={{ background: 'var(--color-bg-brand-tint)' }}>
-                  <div className="text-sm font-semibold" style={{ color: 'var(--color-text-brand)' }}>
+                <div className="rounded-xl bg-brand text-white px-4 py-3.5 mb-4">
+                  <div className="text-sm font-semibold">
                     {t('limitForm.summaryStripTitle', { label: reserved.tierLabel, total: reserved.totalPerDay })}
                   </div>
-                  <div className="text-2xl font-bold mt-1" style={{ color: 'var(--color-text-brand)' }}>
+                  <div className="text-2xl font-bold mt-1">
                     Rp {fmtRupiah(reserved.totalTransfer)}
                   </div>
                 </div>
@@ -286,25 +286,24 @@ export default function NewLimitRequestPage() {
                     <div className="text-sm font-semibold text-primary">{t('limitForm.bankDetailsTitle')}</div>
                   </div>
                   <div className="mb-2.5">
-                    <div className="text-2xs text-secondary uppercase tracking-[0.5px] mb-0.5">{t('limitForm.bankLabel')}</div>
+                    <div className="text-xs text-secondary mb-0.5">{t('limitForm.bankLabel')}</div>
                     <div className="text-base font-medium text-primary">{bank?.bankName || '-'}</div>
                   </div>
                   <div className="mb-2.5">
-                    <div className="text-2xs text-secondary uppercase tracking-[0.5px] mb-0.5">{t('limitForm.accountNumberLabel')}</div>
+                    <div className="text-xs text-secondary mb-0.5">{t('limitForm.accountNumberLabel')}</div>
                     <div className="flex items-center justify-between gap-2">
                       <div className="text-base font-semibold text-primary tabular-nums">{bank?.accountNumber || '-'}</div>
                       <button
                         type="button"
                         onClick={copyAccountNumber}
-                        className="shrink-0 text-xs font-semibold px-2.5 py-1.5 rounded-sm cursor-pointer"
-                        style={{ background: 'var(--color-bg-brand-tint)', color: 'var(--color-text-brand)' }}
+                        className="shrink-0 min-h-[44px] text-sm font-semibold px-2 text-link cursor-pointer"
                       >
                         {copied ? t('limitForm.copied') : t('limitForm.copy')}
                       </button>
                     </div>
                   </div>
                   <div>
-                    <div className="text-2xs text-secondary uppercase tracking-[0.5px] mb-0.5">{t('limitForm.accountHolderLabel')}</div>
+                    <div className="text-xs text-secondary mb-0.5">{t('limitForm.accountHolderLabel')}</div>
                     <div className="text-base font-medium text-primary">{bank?.accountHolder || '-'}</div>
                   </div>
                 </div>
@@ -368,13 +367,14 @@ export default function NewLimitRequestPage() {
               {t('limitForm.senderAccountCaption')}
             </div>
 
-            <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-1.5">{t('limitForm.noteLabel')}</div>
+            <label htmlFor="limit-note" className="block text-sm font-semibold text-primary mb-1.5">{t('limitForm.noteLabel')}</label>
             <textarea
+              id="limit-note"
               value={note}
               onChange={e => setNote(e.target.value)}
               placeholder={t('limitForm.notePlaceholder')}
               rows={3}
-              className="w-full box-border rounded-md bg-sunken shadow-hairline border-none outline-none px-3 py-2.5 text-base text-primary resize-none"
+              className="w-full box-border rounded-lg bg-surface border-none outline-none px-3.5 py-3 text-base text-primary placeholder:text-tertiary resize-none shadow-[inset_0_0_0_2px_var(--color-border-default)] focus:shadow-[inset_0_0_0_2px_var(--color-bg-brand)]"
             />
           </>
         )}

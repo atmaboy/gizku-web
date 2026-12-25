@@ -88,16 +88,16 @@ export default function SettingsPage() {
         <div className="h-4" />
 
         {/* Profil */}
-        <Card className="p-4 mb-4 flex items-center gap-3.5">
-          <div className="w-[60px] h-[60px] rounded-full bg-brand flex items-center justify-center shrink-0">
-            <span className="text-2xl font-semibold text-white">{initial}</span>
+        <div className="rounded-xl bg-brand text-white p-4 mb-4 flex items-center gap-3.5">
+          <div className="w-[60px] h-[60px] rounded-full bg-accent text-accent-on flex items-center justify-center shrink-0" aria-hidden>
+            <span className="text-2xl font-bold">{initial}</span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-lg font-semibold text-primary mb-1 truncate">@{profile?.username ?? '…'}</div>
+            <div className="text-lg font-semibold mb-1 truncate">@{profile?.username ?? '…'}</div>
             {profile ? (
               <>
-                <div className="text-xs text-secondary leading-[18px]">{t('settingsHome.registeredSince', { date: fmtJoined(profile.createdAt, locale) })}</div>
-                <div className="text-xs text-secondary leading-[18px]">{t('settingsHome.mealsAnalyzed', { count: profile.totalMeals })}</div>
+                <div className="text-xs opacity-90 leading-[18px]">{t('settingsHome.registeredSince', { date: fmtJoined(profile.createdAt, locale) })}</div>
+                <div className="text-xs opacity-90 leading-[18px]">{t('settingsHome.mealsAnalyzed', { count: profile.totalMeals })}</div>
               </>
             ) : (
               <div className="flex flex-col gap-1.5 mt-0.5">
@@ -106,13 +106,13 @@ export default function SettingsPage() {
               </div>
             )}
           </div>
-        </Card>
+        </div>
 
         {/* Limit analisa: pemakaian hari ini, bar, sisa, Ajukan Penambahan + tombol ikon Riwayat Limit */}
         <Card className="p-4 mb-4 flex flex-col gap-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--color-bg-brand-tint)' }}>
-              <IconTrendingUp size={16} color="var(--color-text-brand)" />
+            <div className="w-[30px] h-[30px] rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--color-bg-muted)' }}>
+              <IconTrendingUp size={16} color="var(--color-text-link)" />
             </div>
             <div className="flex-1 text-md font-semibold text-primary">{t('settingsHome.limitTitle')}</div>
             {limitSummary ? (
@@ -186,7 +186,7 @@ export default function SettingsPage() {
             onClick={() => setLogoutConfirm(true)}
             className="w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
           >
-            <span className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: 'rgba(194,91,88,0.1)' }}>
+            <span className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: 'var(--color-bg-danger-tint)' }}>
               <IconLogout size={15} color="var(--color-danger)" />
             </span>
             <span className="flex-1 text-md font-medium" style={{ color: 'var(--color-danger)' }}>{t('settingsHome.logout')}</span>

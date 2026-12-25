@@ -32,9 +32,6 @@ type RequestDetail = {
 function authHeaders() {
   return { Authorization: `Bearer ${localStorage.getItem('nl_token') || ''}` }
 }
-function fmtDateTime(iso: string, locale: string) {
-  return new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-}
 function fmtDate(iso: string, locale: string) {
   return new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: 'long', year: 'numeric' })
 }
@@ -50,9 +47,9 @@ export default function LimitRequestDetailPage() {
   const [detail, setDetail] = useState<RequestDetail | null | undefined>(undefined)
 
   const STATUS_META = {
-    pending:  { label: t('limitFormat.statusPending'),  color: 'var(--color-warning)', bg: 'rgba(217,155,63,0.12)', icon: IconClock },
-    approved: { label: t('limitFormat.statusApproved'), color: 'var(--color-success)', bg: 'var(--color-bg-brand-tint)', icon: IconCheck },
-    rejected: { label: t('limitFormat.statusRejected'), color: 'var(--color-danger)',  bg: 'rgba(194,91,88,0.1)', icon: IconClose },
+    pending:  { label: t('limitFormat.statusPending'),  color: 'var(--color-text-primary)', bg: 'var(--color-bg-warning-tint)', icon: IconClock },
+    approved: { label: t('limitFormat.statusApproved'), color: 'var(--color-success)', bg: 'var(--color-bg-success-tint)', icon: IconCheck },
+    rejected: { label: t('limitFormat.statusRejected'), color: 'var(--color-text-danger)',  bg: 'var(--color-bg-danger-tint)', icon: IconClose },
   } as const
 
   useEffect(() => {
@@ -86,73 +83,42 @@ export default function LimitRequestDetailPage() {
       <ScreenHeader title={t('limitDetail.title')} onBack={() => router.back()} />
 
       <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
-        <div className="rounded-lg px-4 py-3.5 mb-4 flex items-center gap-3" style={{ background: meta.bg }}>
-          <StatusIcon size={22} color={meta.color} />
-          <div className="min-w-0">
-            <div className="text-base font-semibold" style={{ color: meta.color }}>{meta.label}</div>
-            {statusDate && <div className="text-xs mt-0.5" style={{ color: meta.color }}>{fmtDateTime(statusDate, locale)}</div>}
-          </div>
+        <div className="rounded-xl px-4 py-5 mb-4 flex flex-col items-center gap-1 text-center" style={{ background: meta.bg, color: meta.color }}>
+          <StatusIcon size={24} />
+          <div className="text-md font-semibold">{meta.label}</div>
+          {statusDate && <div className="text-xs text-secondary">{fmtDate(statusDate, locale)}</div>}
         </div>
 
-        <div className="bg-surface shadow-hairline rounded-lg px-4 py-3.5 mb-4">
-          <div className="flex justify-between py-1.5 text-sm">
-            <span className="text-secondary">{t('limitDetail.rowPackage')}</span>
-            <span className="font-medium text-primary text-right">{detail.tierLabel}</span>
-          </div>
-          <div className="flex justify-between py-1.5 text-sm">
-            <span className="text-secondary">{t('limitDetail.rowTotalPerDay')}</span>
-            <span className="font-medium text-primary text-right">{t('limitDetail.rowTotalPerDayValue', { count: detail.totalPerDay })}</span>
-          </div>
-          <div className="flex justify-between py-1.5 text-sm">
-            <span className="text-secondary">{t('limitDetail.rowTransferAmount')}</span>
-            <span className="font-medium text-primary text-right">{t('limitDetail.rowTransferAmountValue', { amount: fmtRupiah(detail.totalTransfer), code: detail.uniqueCode })}</span>
-          </div>
-          <div className="flex justify-between py-1.5 text-sm">
-            <span className="text-secondary">{t('limitDetail.rowValidity')}</span>
-            <span className="font-medium text-primary text-right">{t('limitDetail.rowValidityValue')}</span>
-          </div>
-          <div className="flex justify-between py-1.5 text-sm">
-            <span className="text-secondary">{t('limitDetail.rowSubmittedDate')}</span>
-            <span className="font-medium text-primary text-right">{fmtDateTime(detail.submittedAt, locale)}</span>
-          </div>
-          {detail.note && (
-            <div className="mt-2 pt-2.5 text-sm text-secondary italic" style={{ borderTop: '1px solid var(--color-border-default)' }}>
-              &ldquo;{detail.note}&rdquo;
+        <dl className="bg-surface shadow-hairline rounded-xl px-3.5 m-0 mb-4 divide-y divide-grey-200">
+          {([
+            [t('limitDetail.rowPackage'), detail.tierLabel],
+            [t('limitDetail.rowTotalPerDay'), t('limitDetail.rowTotalPerDayValue', { count: detail.totalPerDay })],
+            [t('limitDetail.rowTransferAmount'), t('limitDetail.rowTransferAmountValue', { amount: fmtRupiah(detail.totalTransfer), code: detail.uniqueCode })],
+            [t('limitDetail.rowValidity'), t('limitDetail.rowValidityValue')],
+            [t('limitDetail.rowSubmittedDate'), fmtDate(detail.submittedAt, locale)],
+            [t('limitDetail.rowSenderBank'), detail.senderBankName],
+            [t('limitDetail.rowSenderName'), detail.senderAccountHolder],
+            [t('limitDetail.rowSenderAccount'), detail.senderAccountNumber],
+          ] as [string, string | null][]).filter(([, value]) => value).map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-3 py-3 text-sm">
+              <dt className="text-secondary">{label}</dt>
+              <dd className="m-0 font-semibold text-primary text-right break-words min-w-0">{value}</dd>
             </div>
-          )}
-        </div>
+          ))}
+        </dl>
 
-        {(detail.senderAccountHolder || detail.senderAccountNumber || detail.senderBankName) && (
-          <div className="bg-surface shadow-hairline rounded-lg px-4 py-3.5 mb-4">
-            {detail.senderBankName && (
-              <div className="flex justify-between py-1.5 text-sm">
-                <span className="text-secondary">{t('limitDetail.rowSenderBank')}</span>
-                <span className="font-medium text-primary text-right">{detail.senderBankName}</span>
-              </div>
-            )}
-            {detail.senderAccountHolder && (
-              <div className="flex justify-between py-1.5 text-sm">
-                <span className="text-secondary">{t('limitDetail.rowSenderName')}</span>
-                <span className="font-medium text-primary text-right">{detail.senderAccountHolder}</span>
-              </div>
-            )}
-            {detail.senderAccountNumber && (
-              <div className="flex justify-between py-1.5 text-sm">
-                <span className="text-secondary">{t('limitDetail.rowSenderAccount')}</span>
-                <span className="font-medium text-primary text-right">{detail.senderAccountNumber}</span>
-              </div>
-            )}
-          </div>
+        {detail.note && (
+          <div className="bg-muted rounded-lg px-3.5 py-3 mb-4 text-sm text-secondary italic">&ldquo;{detail.note}&rdquo;</div>
         )}
 
-        <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-2.5">{t('limitDetail.proofTitle')}</div>
+        <h2 className="text-sm font-semibold text-primary mb-2">{t('limitDetail.proofTitle')}</h2>
         <div className="w-full rounded-lg bg-sunken overflow-hidden mb-4" style={{ minHeight: 180 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={detail.proofImageUrl} alt={t('limitDetail.proofTitle')} className="w-full h-auto block" />
         </div>
 
         {detail.status === 'approved' && (
-          <div className="rounded-lg px-4 py-3.5 mb-4" style={{ background: 'var(--color-bg-brand-tint)' }}>
+          <div className="rounded-xl px-4 py-3.5 mb-4" style={{ background: 'var(--color-bg-success-tint)' }}>
             <div className="text-sm font-semibold mb-1" style={{ color: 'var(--color-text-brand)' }}>{t('limitDetail.approvedTitle')}</div>
             <div className="text-sm" style={{ color: 'var(--color-text-brand)' }}>{t('limitDetail.approvedLimit', { count: detail.totalPerDay })}</div>
             {detail.expiresAt && (
@@ -162,8 +128,8 @@ export default function LimitRequestDetailPage() {
         )}
 
         {detail.status === 'rejected' && (
-          <div className="bg-surface shadow-hairline rounded-lg px-4 py-3.5 mb-4">
-            <div className="text-sm font-bold text-danger mb-1.5">{detail.rejectReason}</div>
+          <div className="bg-surface rounded-xl px-4 py-3.5 mb-4 shadow-[inset_0_0_0_1px_rgba(207,59,54,0.3)]">
+            <div className="text-base font-bold text-danger-text mb-1.5">{detail.rejectReason}</div>
             {detail.rejectNote && <div className="text-sm text-secondary mb-2.5">{detail.rejectNote}</div>}
             <div className="text-xs text-secondary leading-normal mb-3">
               {t('limitDetail.reapplyHint')}

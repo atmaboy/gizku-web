@@ -6,6 +6,8 @@ import { toast } from 'sonner'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import Chip from '@/components/ui/Chip'
 import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import TextField from '@/components/ui/TextField'
 import { IconMail } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
@@ -64,38 +66,38 @@ export default function FeedbackPage() {
     <div className="flex flex-col min-h-0 flex-1">
       <ScreenHeader title={t('feedback.title')} onBack={() => router.push('/main/settings')} />
 
-      <div className="flex-1 overflow-auto px-4 pt-5 pb-10">
-        <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-2">{t('feedback.categoryLabel')}</div>
-        <div className="flex gap-2 mb-[18px] flex-wrap">
-          {(Object.keys(CATEGORY_LABEL) as Category[]).map(c => (
-            <Chip key={c} label={CATEGORY_LABEL[c]} selected={category === c} onClick={() => setCategory(c)} />
-          ))}
-        </div>
+      <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
+        <Card className="p-4">
+          <div id="feedback-category" className="text-sm font-semibold text-primary mb-2">{t('feedback.categoryLabel')}</div>
+          <div role="group" aria-labelledby="feedback-category" className="flex gap-2 mb-4 flex-wrap">
+            {(Object.keys(CATEGORY_LABEL) as Category[]).map(c => (
+              <Chip key={c} label={CATEGORY_LABEL[c]} selected={category === c} onClick={() => setCategory(c)} />
+            ))}
+          </div>
 
-        <form onSubmit={submit}>
-          <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-2">{t('feedback.messageLabel')}</div>
-          <textarea
-            value={message}
-            onChange={e => { setMessage(e.target.value); setError('') }}
-            placeholder={t('feedback.messagePlaceholder')}
-            className="w-full box-border rounded-lg bg-sunken shadow-hairline border-none outline-none px-3.5 py-3 text-base text-primary resize-none mb-1.5"
-            style={{ minHeight: 120 }}
-          />
-          {error ? <div className="text-xs text-danger mb-3.5">{error}</div> : <div className="mb-3.5" />}
+          <form onSubmit={submit}>
+            <label htmlFor="feedback-message" className="block text-sm font-semibold text-primary mb-1.5">{t('feedback.messageLabel')}</label>
+            <textarea
+              id="feedback-message"
+              value={message}
+              onChange={e => { setMessage(e.target.value); setError('') }}
+              placeholder={t('feedback.messagePlaceholder')}
+              className="w-full box-border rounded-lg bg-surface border-none outline-none px-3.5 py-3 text-base text-primary placeholder:text-tertiary resize-none shadow-[inset_0_0_0_2px_var(--color-border-default)] focus:shadow-[inset_0_0_0_2px_var(--color-bg-brand)]"
+              style={{ minHeight: 120 }}
+            />
+            {error ? <div role="alert" className="text-xs text-danger-text mt-1 mb-3">{error}</div> : <div className="mb-3" />}
 
-          <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-1.5">{t('feedback.emailOptionalLabel')}</div>
-          <div className="h-11 rounded-lg bg-sunken flex items-center gap-2.5 px-3.5 box-border mb-[22px]">
-            <IconMail size={14} color="var(--color-text-tertiary)" />
-            <input
+            <TextField
+              label={t('feedback.emailOptionalLabel')}
+              leadingIcon={<IconMail size={16} color="var(--color-text-tertiary)" />}
               value={contact}
               onChange={e => setContact(e.target.value)}
               placeholder={t('feedback.emailOptionalPlaceholder')}
-              className="flex-1 bg-transparent border-none outline-none text-base text-primary placeholder:text-tertiary"
             />
-          </div>
 
-          <Button type="submit" loading={loading}>{t('feedback.submit')}</Button>
-        </form>
+            <Button type="submit" loading={loading}>{t('feedback.submit')}</Button>
+          </form>
+        </Card>
       </div>
     </div>
   )

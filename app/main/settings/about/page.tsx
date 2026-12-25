@@ -6,6 +6,7 @@ import ScreenHeader from '@/components/ui/ScreenHeader'
 import Card from '@/components/ui/Card'
 import ListItem from '@/components/ui/ListItem'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
+import { IconInfo } from '@/components/ui/icons'
 import { fetchLegalContent } from '@/lib/legalContent'
 
 type LegalDocumentSummary = { slug: string; title: string }
@@ -56,8 +57,9 @@ export default function AboutPage() {
           </a>
         </Card>
 
-        <div className="w-full rounded-lg mt-4 p-3" style={{ background: 'var(--color-bg-muted)' }}>
-          <p className="text-xs text-secondary leading-normal">
+        <div className="w-full rounded-lg mt-4 p-3 flex gap-2" style={{ background: 'var(--color-bg-info-tint)' }}>
+          <IconInfo size={16} color="var(--color-text-link)" className="shrink-0 mt-px" />
+          <p className="m-0 text-xs text-secondary leading-normal">
             <span className="font-semibold text-primary">{t('about.disclaimerLabel')}</span>
             {disclaimer ?? t('about.disclaimerText')}
           </p>

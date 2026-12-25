@@ -8,7 +8,7 @@ import { useTranslation } from '@/lib/i18n/LanguageContext'
 
 type WebInfo = { isPremium: boolean; premiumDailyQuota: number; stores: string[]; emailMasked: string | null }
 
-/** Batang dekoratif (7 hari), satu batang madu (hari di atas target). */
+/** Batang dekoratif (7 hari), satu batang lemon (hari di atas target). */
 const BARS = [0.55, 0.72, 0.48, 0.86, 0.64, 1, 0.58]
 
 /**
@@ -52,16 +52,16 @@ export default function ProgresWebPage() {
 
         {/* Pratinjau */}
         <Card className="overflow-hidden mb-4">
-          <div className="relative h-[148px] bg-green-100 flex items-center gap-6 px-6" aria-hidden>
-            <div className="size-[92px] rounded-full grid place-items-center shrink-0" style={{ background: 'conic-gradient(#147a3d 0 68%, #97dfb1 68% 100%)' }}>
-              <div className="size-[70px] rounded-full bg-green-100 grid place-items-center"><GizkuIcon name="kalori" size={28} color="#147a3d" /></div>
+          <div className="relative h-[148px] bg-muted flex items-center gap-6 px-6" aria-hidden>
+            <div className="size-[92px] rounded-full grid place-items-center shrink-0" style={{ background: 'conic-gradient(#656a65 0 68%, #cfe8d6 68% 100%)' }}>
+              <div className="size-[70px] rounded-full bg-muted grid place-items-center"><GizkuIcon name="kalori" size={28} color="#ff9a3c" /></div>
             </div>
-            <div className="flex items-end gap-1.5 h-[84px] flex-1">
-              {BARS.map((h, i) => <div key={i} className="flex-1 rounded-t-[6px]" style={{ height: `${h * 100}%`, background: i === 5 ? '#f0b01e' : '#147a3d', opacity: i === 5 ? 1 : 0.85 }} />)}
+            <div className="flex items-end gap-1.5 h-[76px] flex-1">
+              {BARS.map((h, i) => <div key={i} className="flex-1 rounded-t-[6px]" style={{ height: `${h * 100}%`, background: i === 5 ? '#ffe45c' : '#368c5a' }} />)}
             </div>
             {premium && (
-              <span className="absolute top-3 right-3 inline-flex items-center gap-1 h-7 px-2.5 rounded-pill bg-green-700 text-white text-xs font-semibold">
-                <GizkuIcon name="premium" size={16} color="#fff" />{t('progresWeb.chipPremium')}
+              <span className="absolute top-3 right-3 inline-flex items-center gap-1 h-7 px-2.5 rounded-pill bg-[#ff9a3c] text-[#1b1f1b] text-xs font-semibold">
+                <GizkuIcon name="premium" size={16} color="#1b1f1b" />{t('progresWeb.chipPremium')}
               </span>
             )}
           </div>
@@ -77,13 +77,13 @@ export default function ProgresWebPage() {
           <ul className="list-none m-0 p-0">
             {feats.map((f, i) => (
               <li key={f.icon} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? 'border-t border-grey-200' : ''}`}>
-                <span className={`size-9 rounded-[10px] grid place-items-center shrink-0 ${f.premium ? 'bg-[#fff0e2]' : 'bg-[#e2f5e9]'}`}>
-                  <GizkuIcon name={f.icon} size={20} color={f.premium ? '#ff9a3c' : '#147a3d'} />
+                <span className={`size-9 rounded-[10px] grid place-items-center shrink-0 ${f.premium ? 'bg-brand' : 'bg-success-tint'}`}>
+                  <GizkuIcon name={f.icon} size={20} color={f.premium ? '#ffe45c' : '#1b1f1b'} />
                 </span>
                 <span className="flex-1 text-sm font-medium text-primary">{f.label}</span>
                 {f.premium ? (
-                  <span className="inline-flex items-center gap-1 h-6 px-2 rounded-pill bg-[#fff0e2] text-[#9a4400] text-xs font-semibold">
-                    <GizkuIcon name="premium" size={16} color="#ff9a3c" />{t('progresWeb.premium')}
+                  <span className="inline-flex items-center gap-1 h-6 px-2 rounded-pill bg-[#ff9a3c] text-[#1b1f1b] text-xs font-semibold">
+                    <GizkuIcon name="premium" size={16} color="#1b1f1b" />{t('progresWeb.premium')}
                   </span>
                 ) : <span className="inline-flex items-center h-6 px-2 rounded-pill bg-success-tint text-success text-xs font-semibold">{t('progresWeb.free')}</span>}
               </li>
