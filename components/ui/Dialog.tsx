@@ -1,6 +1,8 @@
 'use client'
 
+import { useId } from 'react'
 import Button from './Button'
+import { useModal } from './useModal'
 
 export type DialogAction = {
   label: string
@@ -26,18 +28,25 @@ export default function Dialog({
   dismissOnBackdrop?: boolean
   children?: React.ReactNode
 }) {
+  const ref = useModal<HTMLDivElement>(open, onClose)
+  const titleId = useId()
   if (!open) return null
   return (
     <div
       onClick={dismissOnBackdrop ? onClose : undefined}
-      className="fixed inset-0 z-[300] flex items-center justify-center p-6"
+      className="fixed inset-0 z-[320] flex items-center justify-center p-6"
       style={{ background: 'var(--color-bg-scrim)' }}
     >
       <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
         onClick={e => e.stopPropagation()}
         className="w-full max-w-[340px] bg-surface rounded-2xl p-6"
       >
-        {title ? <div className="text-lg font-semibold text-primary text-center mb-2">{title}</div> : null}
+        {title ? <div id={titleId} className="text-lg font-semibold text-primary text-center mb-2">{title}</div> : null}
         {description ? <div className="text-sm text-secondary text-center leading-normal mb-5">{description}</div> : null}
         {children}
         {actions && actions.length > 0 ? (

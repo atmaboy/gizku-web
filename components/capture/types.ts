@@ -15,4 +15,7 @@ export type AnalysisResult = {
   healthScore?: number
   assessment?: string
   assessmentEn?: string
+  /** camera_photo | screenshot | screen_photo | printed_image */
+  imageSource?: string
+  imageSourceReason?: string
 }

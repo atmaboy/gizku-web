@@ -14,7 +14,7 @@ const SLICES = [
 ]
 
 /** Loader halaman penuh: cincin berputar + tiga potong makro menyala bergantian. */
-export function PageLoader({ label, size = 64 }: { label: string; size?: number }) {
+export function PageLoader({ label, size = 64, hideLabel = false }: { label: string; size?: number; hideLabel?: boolean }) {
   return (
     <div role="progressbar" aria-label={label} className="flex flex-col items-center gap-4">
       <div className="relative" style={{ width: size, height: size }} aria-hidden>
@@ -27,7 +27,7 @@ export function PageLoader({ label, size = 64 }: { label: string; size?: number 
           <path d="M21.27 9.52A9.6 9.6 0 1 1 15.28 2.98" stroke="var(--color-bg-brand)" strokeWidth={2} strokeLinecap="round" fill="none" />
         </svg>
       </div>
-      <div className="text-[13px] font-medium text-secondary text-center">{label}</div>
+      {!hideLabel && <div className="text-[13px] font-medium text-secondary text-center">{label}</div>}
     </div>
   )
 }
