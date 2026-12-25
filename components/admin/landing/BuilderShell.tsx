@@ -26,7 +26,7 @@ function SavedNote() {
   let dot = 'bg-green-700'
   let text = time ? `Draf tersimpan otomatis · ${time}` : 'Draf tersimpan otomatis'
   if (saveState === 'pending' || saveState === 'saving') { dot = 'bg-warning'; text = 'Menyimpan…' }
-  else if (saveState === 'error') { dot = 'bg-danger'; text = 'Belum tersimpan — coba lagi sebentar' }
+  else if (saveState === 'error') { dot = 'bg-danger'; text = 'Belum tersimpan, coba lagi sebentar' }
   else if (total === 0) text = 'Sama dengan versi tayang'
   return (
     <p className="m-0 flex items-center gap-2 text-sm text-secondary" aria-live="polite">

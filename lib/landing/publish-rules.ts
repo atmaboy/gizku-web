@@ -119,7 +119,7 @@ export function validateForPublish(c: LandingContent): PublishCheck {
   for (const k of ['appStore', 'googlePlay', 'telegram'] as const) {
     const st = s.stores[k]
     if (st.url.trim() && !isHttps(st.url)) err('settings', `Tautan ${storeNames[k]} harus diawali https://`)
-    if (st.status === 'live' && !st.url.trim()) warn('settings', `${storeNames[k]} berstatus Tayang tapi tautannya kosong — badge tidak ditampilkan`)
+    if (st.status === 'live' && !st.url.trim()) warn('settings', `${storeNames[k]} berstatus Tayang tapi tautannya kosong, badge tidak ditampilkan`)
   }
   text('settings', 'Judul halaman (SEO)', s.seo.title, LIMITS.seoTitle, { required: true })
   text('settings', 'Deskripsi (SEO)', s.seo.description, LIMITS.seoDescription, { required: true })
@@ -148,7 +148,7 @@ export function validateForPublish(c: LandingContent): PublishCheck {
     x.foods.forEach((f, i) => text('hero', `Nama makanan #${i + 1}`, f.name, LIMITS.foodName, { required: true, itemId: f.id }))
     BUBBLE_KEYS.forEach(k => text('hero', 'Balon chat', x.bubbles[k], LIMITS.bubble, { required: true }))
     Object.values(x.labels).forEach(t => text('hero', 'Teks tombol', t, LIMITS.buttonText, { required: true }))
-    if (x.foods.length === 0) warn('hero', 'Belum ada makanan — piring tampil kosong')
+    if (x.foods.length === 0) warn('hero', 'Belum ada makanan, piring tampil kosong')
   }
 
   // ── Catatan harian ──
@@ -169,7 +169,7 @@ export function validateForPublish(c: LandingContent): PublishCheck {
         text('howItWorks', 'Balasan', it.reply, LIMITS.chat, { required: true, itemId: it.id })
       }
     })
-    if (x.cards.length === 0) warn('howItWorks', 'Belum ada kartu — section Cara pakai tidak ditampilkan')
+    if (x.cards.length === 0) warn('howItWorks', 'Belum ada kartu, section Cara pakai tidak ditampilkan')
   }
 
   // ── Statistik ──
@@ -186,7 +186,7 @@ export function validateForPublish(c: LandingContent): PublishCheck {
         max('stats', `Nilai angka #${i + 1}`, it.value, LIMITS.statValue, it.id)
       }
     })
-    if (live.length === 0) warn('stats', 'Belum ada angka tayang — section Statistik tidak ditampilkan')
+    if (live.length === 0) warn('stats', 'Belum ada angka tayang, section Statistik tidak ditampilkan')
   }
 
   // ── Fitur ──
@@ -203,7 +203,7 @@ export function validateForPublish(c: LandingContent): PublishCheck {
         text('features', 'Deskripsi fitur', it.description, LIMITS.featureDescription, { itemId: it.id })
       })
     })
-    if (x.rows.every(r => r.items.length === 0)) warn('features', 'Belum ada fitur — section Fitur tidak ditampilkan')
+    if (x.rows.every(r => r.items.length === 0)) warn('features', 'Belum ada fitur, section Fitur tidak ditampilkan')
   }
 
   // ── Testimoni ──
@@ -223,7 +223,7 @@ export function validateForPublish(c: LandingContent): PublishCheck {
       text('testimonials', 'Judul', x.title, LIMITS.sectionTitle, { required: true })
       text('testimonials', 'Deskripsi', x.subtitle, LIMITS.sectionSubtitle)
       if (!x.items.some(it => it.status === 'live' && it.consentAt)) {
-        warn('testimonials', 'Belum ada testimoni Tayang — section Testimoni otomatis disembunyikan')
+        warn('testimonials', 'Belum ada testimoni Tayang, section Testimoni otomatis disembunyikan')
       }
     }
   }
@@ -242,7 +242,7 @@ export function validateForPublish(c: LandingContent): PublishCheck {
         if (htmlTextLength(html) > LIMITS.answer) err('faq', `Jawaban "${it.question.id}" maksimal ${LIMITS.answer} karakter`, it.id)
       }
     })
-    if (!x.items.some(it => it.status === 'live')) warn('faq', 'Belum ada pertanyaan Tayang — section FAQ tidak ditampilkan')
+    if (!x.items.some(it => it.status === 'live')) warn('faq', 'Belum ada pertanyaan Tayang, section FAQ tidak ditampilkan')
   }
 
   // ── CTA ──

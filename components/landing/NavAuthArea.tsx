@@ -8,7 +8,7 @@ function UserAvatar({ username, href, compact }: { username: string; href: strin
   return (
     <a
       href={href}
-      aria-label={`Profil ${username} — buka aplikasi`}
+      aria-label={`Profil ${username}, buka aplikasi`}
       title={username}
       className={cn('flex items-center gap-2 pl-1.5 pr-3.5 rounded-pill bg-brand-tint no-underline shrink-0', compact ? 'h-10' : 'h-11')}
     >

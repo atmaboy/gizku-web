@@ -76,7 +76,7 @@ function LockedRow({ k, active, mobile }: { k: 'header' | 'footer'; active: bool
         mobile && 'bg-surface shadow-card border-transparent min-h-[64px] pl-3',
       )}
     >
-      <span className="w-7 h-9 max-lg:w-auto inline-flex items-center justify-center shrink-0" title="Terkunci — tidak bisa diurutkan atau disembunyikan">
+      <span className="w-7 h-9 max-lg:w-auto inline-flex items-center justify-center shrink-0" title="Terkunci, tidak bisa diurutkan atau disembunyikan">
         <Lock size={15} aria-hidden className="text-secondary" />
       </span>
       <span className="flex-1 min-w-0 py-2">

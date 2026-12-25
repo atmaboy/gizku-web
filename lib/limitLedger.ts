@@ -47,7 +47,7 @@ export type Period = {
   totalPerDay: number
   startDate: string      // YYYY-MM-DD of decidedAt (approval date)
   naturalEndDate: string // YYYY-MM-DD of decidedAt + 30 days
-  end: string             // effective end date, exclusive — naturalEndDate, or the next approval's startDate if superseded early
+  end: string             // effective end date, exclusive: naturalEndDate, or the next approval's startDate if superseded early
   supersededEarly: boolean
 }
 
@@ -146,7 +146,7 @@ export async function computeUserLedger(userId: string): Promise<{ balance: numb
   for (const p of periods) {
     events.push({
       date: p.startDate, order: 0, type: 'tier-approved-reset',
-      title: `Disetujui — ${p.tierLabel} (${p.totalPerDay}/hari)`,
+      title: `Disetujui, ${p.tierLabel} (${p.totalPerDay}/hari)`,
       titleKey: 'tier-approved', titleParams: { tierLabel: p.tierLabel, totalPerDay: p.totalPerDay },
       newLimit: p.totalPerDay,
     })

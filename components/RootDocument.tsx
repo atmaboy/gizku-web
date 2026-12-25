@@ -24,10 +24,10 @@ const IS_PRODUCTION = (process.env.NEXT_PUBLIC_APP_ENV ?? 'production') === 'pro
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Gizku — Analisa Nutrisi Makanan dengan AI',
+    default: 'Gizku: Analisa Nutrisi Makanan dengan AI',
     template: '%s · Gizku',
   },
-  description: 'Cukup foto makananmu — Gizku langsung kenali isinya dan hitung kalori, protein, lemak, dan karbohidrat secara otomatis. Gratis, tanpa perlu mencatat manual.',
+  description: 'Cukup foto makananmu, Gizku langsung kenali isinya dan hitung kalori, protein, lemak, dan karbohidrat secara otomatis. Gratis, tanpa perlu mencatat manual.',
   keywords: [
     'Gizku', 'kalkulator kalori', 'hitung kalori makanan', 'analisa nutrisi AI',
     'aplikasi diet', 'pencatat makanan', 'foto makanan hitung kalori', 'nutrition tracker Indonesia',
@@ -85,7 +85,7 @@ export default function RootDocument({ lang, children }: { lang: 'id' | 'en'; ch
         />
 
         {/* Patch history.pushState/replaceState before Next's router bundle loads and
-            captures its own reference — a patch applied later (e.g. in a useEffect)
+            captures its own reference, a patch applied later (e.g. in a useEffect)
             would run after that capture and never see real navigations. Dispatches a
             DOM event TopLoader listens for to show a progress bar during transitions. */}
         <script

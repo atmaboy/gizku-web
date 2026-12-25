@@ -745,7 +745,7 @@ function PreviewPanel({
       >
         <div className="flex items-center gap-2 px-4 h-14 border-b border-border bg-surface shrink-0">
           <Smartphone size={18} className="text-secondary" aria-hidden />
-          <h2 className="text-md font-semibold text-primary flex-1">Preview — Tentang Aplikasi</h2>
+          <h2 className="text-md font-semibold text-primary flex-1">Preview, Tentang Aplikasi</h2>
           <button type="button" onClick={onClose} aria-label="Tutup preview" className="w-10 h-10 rounded-sm text-secondary hover:bg-muted flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
             <X size={18} aria-hidden />
           </button>

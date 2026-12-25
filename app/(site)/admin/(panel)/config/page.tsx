@@ -163,7 +163,7 @@ export default function ConfigPage() {
               <InputGroup append={<AddonButton label={showKey ? 'Sembunyikan API key' : 'Tampilkan API key'} onClick={() => setShowKey(s => !s)}>{showKey ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}</AddonButton>}>
                 <Input
                   id="cfg-key" type={showKey ? 'text' : 'password'} value={apiKey} onChange={e => setApiKey(e.target.value)}
-                  placeholder={hasApiKey ? '•••••••• (terpasang — isi untuk mengganti)' : 'sk-ant-...'} autoComplete="off"
+                  placeholder={hasApiKey ? '•••••••• (terpasang, isi untuk mengganti)' : 'sk-ant-...'} autoComplete="off"
                 />
               </InputGroup>
             </FormField>
@@ -189,19 +189,19 @@ export default function ConfigPage() {
             >
               <Select id="cfg-model" value={aiModel} onChange={e => setAiModel(e.target.value)}>
                 <optgroup label="Model Terbaru (Recommended)">
-                  <option value="claude-haiku-5-5">claude-haiku-5-5 — Cepat &amp; Hemat</option>
-                  <option value="claude-sonnet-5-5">claude-sonnet-5-5 — Best Balance</option>
-                  <option value="claude-opus-5-5">claude-opus-5-5 — Paling Canggih</option>
+                  <option value="claude-haiku-5-5">claude-haiku-5-5 · Cepat &amp; Hemat</option>
+                  <option value="claude-sonnet-5-5">claude-sonnet-5-5 · Best Balance</option>
+                  <option value="claude-opus-5-5">claude-opus-5-5 · Paling Canggih</option>
                 </optgroup>
                 <optgroup label="Generasi Sebelumnya">
-                  <option value="claude-haiku-4-5">claude-haiku-4-5 — Cepat &amp; Hemat</option>
-                  <option value="claude-sonnet-5">claude-sonnet-5 — Best Balance</option>
-                  <option value="claude-opus-5">claude-opus-5 — Paling Canggih</option>
+                  <option value="claude-haiku-4-5">claude-haiku-4-5 · Cepat &amp; Hemat</option>
+                  <option value="claude-sonnet-5">claude-sonnet-5 · Best Balance</option>
+                  <option value="claude-opus-5">claude-opus-5 · Paling Canggih</option>
                 </optgroup>
                 <optgroup label="Legacy (versi lama, mungkin tidak stabil)">
-                  <option value="claude-sonnet-4-6">claude-sonnet-4-6 — Legacy</option>
-                  <option value="claude-opus-4-7">claude-opus-4-7 — Legacy</option>
-                  <option value="claude-sonnet-4-5">claude-sonnet-4-5 — Legacy</option>
+                  <option value="claude-sonnet-4-6">claude-sonnet-4-6 · Legacy</option>
+                  <option value="claude-opus-4-7">claude-opus-4-7 · Legacy</option>
+                  <option value="claude-sonnet-4-5">claude-sonnet-4-5 · Legacy</option>
                 </optgroup>
               </Select>
             </FormField>
@@ -319,7 +319,7 @@ export default function ConfigPage() {
           >
             <Switch
               checked={mEnabled} onChange={setMEnabled}
-              label={mEnabled ? 'Aktif — aplikasi offline' : 'Nonaktif'}
+              label={mEnabled ? 'Aktif, aplikasi offline' : 'Nonaktif'}
               description="Saat aktif, aplikasi offline dan user aktif otomatis logout."
             />
             <FormField label="Judul" htmlFor="cfg-mtitle">
@@ -431,7 +431,7 @@ function BetaOptinSection({
           <p className="text-base text-ink-900 leading-normal">Tampilkan opsi opt-in program closed tester Android pada halaman registrasi user.</p>
           <Switch checked={content.enabled} onChange={toggleEnabled} label="Aktifkan opsi opt-in" />
           <Alert variant={content.enabled ? 'info' : 'light'}>
-            {content.enabled ? 'Aktif — opsi ini muncul di halaman registrasi.' : 'Nonaktif — opsi ini disembunyikan sepenuhnya dari halaman registrasi.'}
+            {content.enabled ? 'Aktif, opsi ini muncul di halaman registrasi.' : 'Nonaktif, opsi ini disembunyikan sepenuhnya dari halaman registrasi.'}
           </Alert>
         </div>
 

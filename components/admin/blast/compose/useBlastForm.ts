@@ -103,7 +103,7 @@ export function useBlastForm() {
           setTargetType('specific')
           setUsernames(src.targetUsernames.map(v => ({ value: v, label: v })))
         } else if (src.targetType === 'list') {
-          toast.message('Target batch sumber tidak bisa disalin — pilih target penerima lagi.')
+          toast.message('Target batch sumber tidak bisa disalin, pilih target penerima lagi.')
         }
       })
       .catch(() => toast.error('Gagal memuat batch sumber'))
@@ -117,7 +117,7 @@ export function useBlastForm() {
     fetch(`/api/admin/blast?action=image_info&url=${encodeURIComponent(bannerUrl)}`)
       .then(r => r.ok ? r.json() : null)
       .then(d => { if (!cancelled && d?.bytes) setBannerBytes(d.bytes) })
-      .catch(() => { /* ukuran tidak diketahui — server tetap memvalidasi saat kirim */ })
+      .catch(() => { /* ukuran tidak diketahui, server tetap memvalidasi saat kirim */ })
     return () => { cancelled = true }
   }, [bannerUrl, bannerBytes])
 
