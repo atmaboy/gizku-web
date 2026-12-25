@@ -82,20 +82,20 @@ export default function FeedbackPage() {
               value={message}
               onChange={e => { setMessage(e.target.value); setError('') }}
               placeholder={t('feedback.messagePlaceholder')}
-              className="w-full box-border rounded-lg bg-surface border-none outline-none px-3.5 py-3 text-base text-primary placeholder:text-tertiary resize-none shadow-[inset_0_0_0_2px_var(--color-border-default)] focus:shadow-[inset_0_0_0_2px_var(--color-bg-brand)]"
+              className="w-full box-border rounded-lg bg-surface border-none outline-none px-3.5 py-3 text-base text-primary placeholder:text-tertiary resize-none shadow-[inset_0_0_0_2px_var(--color-border-strong)] focus:shadow-[inset_0_0_0_2px_var(--color-bg-brand)]"
               style={{ minHeight: 120 }}
             />
             {error ? <div role="alert" className="text-xs text-danger-text mt-1 mb-3">{error}</div> : <div className="mb-3" />}
 
             <TextField
               label={t('feedback.emailOptionalLabel')}
-              leadingIcon={<IconMail size={16} color="var(--color-text-tertiary)" />}
+              leadingIcon={<IconMail size={16} color="var(--color-text-primary)" />}
               value={contact}
               onChange={e => setContact(e.target.value)}
               placeholder={t('feedback.emailOptionalPlaceholder')}
             />
 
-            <Button type="submit" loading={loading}>{t('feedback.submit')}</Button>
+            <Button type="submit" loading={loading} className="!h-14 !rounded-full">{t('feedback.submit')}</Button>
           </form>
         </Card>
       </div>

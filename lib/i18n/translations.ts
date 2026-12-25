@@ -253,9 +253,9 @@ const id: Dict = {
     categorySaran: 'Saran Fitur',
     categoryLainnya: 'Lainnya',
     messageLabel: 'Pesan',
-    messagePlaceholder: 'Ceritakan bug yang kamu temui atau ide fitur yang kamu inginkan…',
+    messagePlaceholder: 'Tulis masukanmu',
     emailOptionalLabel: 'Email (opsional)',
-    emailOptionalPlaceholder: 'Untuk kami hubungi balik (opsional)',
+    emailOptionalPlaceholder: 'Masukkan email',
     submit: 'Kirim Masukan',
     submitSuccess: 'Masukan berhasil dikirim. Terima kasih!',
     errors: {
@@ -822,9 +822,9 @@ const en: Dict = {
     categorySaran: 'Feature Suggestion',
     categoryLainnya: 'Other',
     messageLabel: 'Message',
-    messagePlaceholder: 'Tell us about the bug you found or the feature idea you have in mind…',
+    messagePlaceholder: 'Write your feedback',
     emailOptionalLabel: 'Email (optional)',
-    emailOptionalPlaceholder: 'So we can reach back out (optional)',
+    emailOptionalPlaceholder: 'Enter your email',
     submit: 'Send Feedback',
     submitSuccess: 'Feedback sent successfully. Thank you!',
     errors: {
