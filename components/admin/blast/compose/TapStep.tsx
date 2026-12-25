@@ -3,6 +3,7 @@ import { Check, ImagePlus } from 'lucide-react'
 import { Button, Input, SegmentedControl, Select } from '@/components/admin/ui'
 import { cn } from '@/lib/utils'
 import { NOTIFICATION_SCREENS, URL_CHECK_MESSAGES, type LinkType } from '@/lib/notificationLinks'
+import ContentRow from './ContentRow'
 import { Row, Step } from './parts'
 import type { BlastForm } from './useBlastForm'
 
@@ -14,7 +15,7 @@ export default function TapStep({ f }: { f: BlastForm }) {
     : c.reason === 'format' ? { tone: 'error', text: URL_CHECK_MESSAGES.format }
     : c.reason === 'https' ? { tone: 'error', text: URL_CHECK_MESSAGES.https }
     : { tone: 'error', text: URL_CHECK_MESSAGES.notWhitelisted(c.host ?? '') }
-  const done = (f.linkType !== 'url' || !!c?.ok) && (f.iconMode === 'default' || !!f.iconUrl)
+  const done = (f.linkType !== 'url' || !!c?.ok) && (f.linkType !== 'detail' || !f.pageBlocks.length || f.pageState.ok) && (f.iconMode === 'default' || !!f.iconUrl)
 
   return (
     <Step n={3} title="Saat diketuk" done={done}>
@@ -22,6 +23,10 @@ export default function TapStep({ f }: { f: BlastForm }) {
         ariaLabel="Saat notifikasi diketuk" mobileGrid={false} value={f.linkType} onChange={f.setLinkType}
         options={[{ value: 'detail', label: 'Detail notifikasi' }, { value: 'screen', label: 'Halaman app' }, { value: 'url', label: 'Tautan web' }]}
       />
+      {f.linkType === 'detail' && (
+        <ContentRow label="Isi halaman" createLabel="Buat isi halaman" href="/admin/blast/new/halaman" blocks={f.pageBlocks} state={f.pageState}
+          note={f.pageBlocks.length ? 'App di bawah 2.0.0 menampilkan judul dan pesan saja.' : 'Opsional. Kalau kosong, app menampilkan judul dan pesan.'} />
+      )}
       {f.linkType === 'screen' && (
         <Row label="Halaman" htmlFor="blast-screen">
           <Select id="blast-screen" className="lg:max-w-[320px]" value={f.screenKey} onChange={e => f.setScreenKey(e.target.value)}>

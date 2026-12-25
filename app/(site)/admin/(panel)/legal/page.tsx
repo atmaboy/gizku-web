@@ -272,11 +272,11 @@ export default function LegalDocumentsPage() {
     }
   }, [view, draft?.id])
 
-  const crumbs = [{ label: 'Halaman Publik' }, { label: 'Dokumen Legal' }]
+  const crumbs = [{ label: 'Halaman publik' }, { label: 'Dokumen legal' }]
 
   if (loading) {
     return (
-      <AdminPage title="Dokumen Legal" breadcrumb={crumbs}>
+      <AdminPage title="Dokumen legal" breadcrumb={crumbs}>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <Skeleton className="xl:col-span-5 h-[360px] rounded-md" />
           <Skeleton className="xl:col-span-7 h-[480px] rounded-md" />
@@ -286,7 +286,7 @@ export default function LegalDocumentsPage() {
   }
 
   return (
-    <AdminPage title="Dokumen Legal" breadcrumb={crumbs}>
+    <AdminPage title="Dokumen legal" breadcrumb={crumbs}>
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 max-lg:gap-4 items-start">
         <div className="xl:col-span-5 flex flex-col gap-5 max-lg:gap-4 min-w-0 max-xl:order-2">
           <ListView
@@ -430,7 +430,7 @@ function ListView({
     <Card
       outline="brand"
       icon={FileText}
-      title="Dokumen Legal"
+      title="Dokumen legal"
       subtitle="Syarat & Ketentuan, Kebijakan Privasi, dan lainnya"
       noPadding
       tools={
@@ -526,7 +526,7 @@ function EditorView({
     <Card
       outline="brand"
       icon={draft.id ? Pencil : FilePlus2}
-      title={draft.id ? 'Edit Dokumen' : 'Dokumen Baru'}
+      title={draft.id ? 'Edit dokumen' : 'Dokumen baru'}
       tools={<Button variant="outline" size="sm" icon={ChevronLeft} onClick={onBack}>Kembali</Button>}
       footer={
         <div className="flex items-center gap-2 flex-wrap max-lg:flex-col-reverse max-lg:items-stretch">

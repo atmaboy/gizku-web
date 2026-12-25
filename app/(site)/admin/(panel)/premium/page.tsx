@@ -212,7 +212,7 @@ export default function PremiumPackagesPage() {
               </div>
               <p className="text-sm text-secondary leading-relaxed">
                 Label hemat dihitung otomatis dari harga 1 bulan. Paket yang dimatikan tidak tampil di app. Paket yang sedang berjalan tidak berubah.
-                Paket persetujuan masuk ke <Link href="/admin/premium/requests" className="text-link font-semibold underline">Permintaan Paket</Link>.
+                Paket persetujuan masuk ke <Link href="/admin/premium/requests" className="text-link font-semibold underline">Permintaan paket</Link>.
               </p>
             </div>
           </Card>

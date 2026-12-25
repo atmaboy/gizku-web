@@ -2,13 +2,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { emailBlockError, parseEmailBlocks, serializeEmailBlocks, type EmailBlock } from '@/lib/blastEmailBlocks'
+import type { EmailBlock } from '@/lib/blastEmailBlocks'
+import type { NotificationBlock } from '@/lib/notificationBlocks'
+import { blocksState, fromEmailBlock, fromLegacyBody, fromPageBlock, toEmailBlock, toPageBlock, type EditorBlock } from '@/components/admin/blast/editor/model'
 import { compressBanner } from '@/lib/clientImage'
 import { BANNER_MAX_BYTES, fmtMB } from '@/lib/pushImage'
 import { TELEGRAM_MAX_IMAGES, buildImageLine, isHttpUrl, splitTelegramBody } from '@/lib/blastContent'
 import { NOTIFICATION_SCREENS, checkWhitelistedUrl, type LinkType, type WhitelistEntry } from '@/lib/notificationLinks'
 import {
-  ACCEPTED_IMAGE_TYPES, BANNER_INPUT_MAX_MB, DEFAULT_WHITELIST, EMAIL_BODY_MAX, EMAIL_RE, MAX_EMAIL_TARGETS, MAX_IMAGE_MB,
+  BANNER_INPUT_MAX_MB, DEFAULT_WHITELIST, EMAIL_RE, MAX_EMAIL_TARGETS, MAX_IMAGE_MB,
   MAX_TARGETS, PUSH_BODY_MAX, SENDER_OPTIONS, TELEGRAM_BODY_MAX, TELEGRAM_IMAGE_TYPES,
   type Channel, type DuplicateMode, type DuplicateState, type Estimate, type FromAddress, type Lang,
 } from './constants'
@@ -51,8 +53,8 @@ export function useBlastForm() {
   const [showConfirm, setShowConfirm] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [uploadingImage, setUploadingImage] = useState(false)
-  const [emailBlocks, setEmailBlocks] = useState<{ id: number; block: EmailBlock }[]>([])
-  const blockId = useRef(0)
+  const [emailBlocks, setEmailBlocks] = useState<EditorBlock[]>([])
+  const [pageBlocks, setPageBlocks] = useState<EditorBlock[]>([])
   const [duplicate, setDuplicate] = useState<DuplicateState | null>(null)
   const [loadingDuplicate, setLoadingDuplicate] = useState(false)
   const bodyRef = useRef<HTMLTextAreaElement>(null)
@@ -62,38 +64,22 @@ export function useBlastForm() {
   const isPush = channel === 'push'
   const maxTargets = isEmail ? MAX_EMAIL_TARGETS : MAX_TARGETS
   const isTelegram = channel === 'telegram'
-  const bodyMax = isEmail ? EMAIL_BODY_MAX : isTelegram ? TELEGRAM_BODY_MAX : PUSH_BODY_MAX
-  const imageTypes = isTelegram ? TELEGRAM_IMAGE_TYPES : ACCEPTED_IMAGE_TYPES
+  const bodyMax = isTelegram ? TELEGRAM_BODY_MAX : PUSH_BODY_MAX
+  const imageTypes = TELEGRAM_IMAGE_TYPES
   const telegramImageCount = isTelegram ? splitTelegramBody(body).images.length : 0
   const dupActive = !!duplicate && duplicate.channel === channel
   const dupCount = duplicate ? duplicate.counts[duplicate.mode] : 0
 
-  const withId = (block: EmailBlock) => ({ id: ++blockId.current, block })
-  /** Isi email selalu diturunkan dari blok, supaya yang disimpan sama dengan yang tampil di editor. */
-  function changeBlocks(next: (prev: { id: number; block: EmailBlock }[]) => { id: number; block: EmailBlock }[]) {
-    setEmailBlocks(prev => {
-      const result = next(prev)
-      setBody(serializeEmailBlocks(result.map(b => b.block)))
-      return result
-    })
-  }
-  /** Teks lama (duplikat, atau pindah dari channel lain) diurai jadi blok. */
-  function loadBlocks(text: string) {
-    const parsed = parseEmailBlocks(text)
-    changeBlocks(() => (parsed.length ? parsed : [{ type: 'text', text: '' } as EmailBlock]).map(withId))
-  }
-  const addEmailBlock = (type: Exclude<EmailBlock['type'], 'image'>) => changeBlocks(prev => [...prev, withId(
-    type === 'list' ? { type, items: [''] } : type === 'button' ? { type, label: '', url: '' } : { type, text: '' })])
-  const updateEmailBlock = (id: number, block: EmailBlock) => changeBlocks(prev => prev.map(b => (b.id === id ? { id, block } : b)))
-  const removeEmailBlock = (id: number) => changeBlocks(prev => prev.filter(b => b.id !== id))
-  const moveEmailBlock = (id: number, dir: -1 | 1) => changeBlocks(prev => {
-    const i = prev.findIndex(b => b.id === id)
-    const j = i + dir
-    if (i < 0 || j < 0 || j >= prev.length) return prev
-    const next = [...prev]
-    ;[next[i], next[j]] = [next[j], next[i]]
-    return next
-  })
+  // Blast lama tidak menyimpan ukuran gambar: diambil dari gambarnya supaya aturan blok bisa dicek.
+  useEffect(() => {
+    for (const b of emailBlocks) {
+      if (b.type !== 'image' || !b.src || b.width) continue
+      const img = new window.Image()
+      img.onload = () => setEmailBlocks(prev => prev.map(x => x.id !== b.id || x.type !== 'image' ? x
+        : { ...x, width: img.naturalWidth, height: img.naturalHeight, fit: img.naturalWidth < 600 ? 'original' : x.fit }))
+      img.src = b.src
+    }
+  }, [emailBlocks])
 
   // Prefill from ?duplicate=<id>[&mode=exclude_failed|only_failed|all].
   useEffect(() => {
@@ -110,8 +96,10 @@ export function useBlastForm() {
         setChannel(src.channel)
         setBatchName(`${src.batchName} (salinan)`.slice(0, 80))
         setTitle(src.title ?? '')
-        if (src.channel === 'email') loadBlocks(src.body)
+        const content = d.blast as { emailBlocks?: EmailBlock[] | null; detailBlocks?: NotificationBlock[] | null }
+        if (src.channel === 'email') setEmailBlocks(content.emailBlocks ? content.emailBlocks.map(fromEmailBlock) : fromLegacyBody(src.title ?? '', src.body))
         else setBody(src.body)
+        setPageBlocks((content.detailBlocks ?? []).map(fromPageBlock))
         if (src.channel === 'email') setFromAddress(src.fromAddress === 'marketing' ? 'marketing' : 'support')
         if (src.channel === 'push') {
           const p = d.blast as { titleEn?: string; bodyEn?: string; imageUrl?: string | null; iconUrl?: string | null; linkType?: LinkType; linkValue?: string | null; delivery?: 'push' | 'silent' }
@@ -258,13 +246,12 @@ export function useBlastForm() {
     })
   }
 
-  /** `replaceId`: blok gambar email yang gambarnya diganti; null = blok baru. */
-  async function handleImageFile(file: File, replaceId: number | null = null) {
+  async function handleImageFile(file: File) {
     if (!imageTypes.includes(file.type)) {
-      toast.error(`Format tidak didukung: ${file.type || 'tidak diketahui'}. Gunakan ${isTelegram ? 'JPEG, PNG, atau WebP' : 'JPEG, PNG, WebP, atau GIF'}.`)
+      toast.error(`Format tidak didukung: ${file.type || 'tidak diketahui'}. Gunakan JPEG, PNG, atau WebP.`)
       return
     }
-    if (isTelegram && telegramImageCount >= TELEGRAM_MAX_IMAGES) {
+    if (telegramImageCount >= TELEGRAM_MAX_IMAGES) {
       toast.error(`Maksimal ${TELEGRAM_MAX_IMAGES} gambar per pesan Telegram`)
       return
     }
@@ -275,10 +262,7 @@ export function useBlastForm() {
     setUploadingImage(true)
     try {
       const url = await uploadBlastImage(file)
-      if (!url) return
-      if (!isEmail) insertAtCursor(`\n${buildImageLine(url)}\n`)
-      else if (replaceId === null) changeBlocks(prev => [...prev, withId({ type: 'image', src: url, alt: '', href: null })])
-      else changeBlocks(prev => prev.map(b => (b.id === replaceId && b.block.type === 'image' ? { id: b.id, block: { ...b.block, src: url } } : b)))
+      if (url) insertAtCursor(`\n${buildImageLine(url)}\n`)
     } catch {
       toast.error('Gagal upload gambar, coba lagi')
     } finally {
@@ -330,7 +314,7 @@ export function useBlastForm() {
   }
 
   function resetForm() {
-    setChannel('push'); setBatchName(''); setTitle(''); setBody(''); setEmailBlocks([]); setFromAddress('support')
+    setChannel('push'); setBatchName(''); setTitle(''); setBody(''); setEmailBlocks([]); setPageBlocks([]); setFromAddress('support')
     setTitleEn(''); setBodyEn(''); setLangTab('id'); setBannerUrl(null); setIconMode('default'); setIconUrl(null)
     setLinkType('detail'); setLinkUrl(''); setDelivery('push'); setBannerBytes(null)
     setTargetType('all'); setUsernames([]); setUsernameInput('')
@@ -340,7 +324,6 @@ export function useBlastForm() {
 
   function changeChannel(next: Channel) {
     setChannel(next)
-    if (next === 'email') loadBlocks(body)
     // Chip yang sudah dipilih dicari berdasarkan identitas channel sebelumnya
     // (username app, username Telegram, atau alamat email) — reset supaya
     // tidak ada chip dengan label yang jadi tidak relevan.
@@ -356,10 +339,18 @@ export function useBlastForm() {
     && !bannerTooLarge
     && !enHalfFilled
   )
-  // Blok yang belum lengkap tidak boleh diam-diam hilang dari email.
-  const emailOk = !isEmail || (body.length <= EMAIL_BODY_MAX && emailBlocks.every(b => !emailBlockError(b.block)))
-  const canSubmit = batchName.trim() !== '' && body.trim() !== ''
+  const whitelistEntries = whitelist ?? DEFAULT_WHITELIST
+  const emailState = blocksState(emailBlocks, 'email', whitelistEntries)
+  const pageState = blocksState(pageBlocks, 'page', whitelistEntries)
+  // Isi halaman opsional dan hanya dipakai untuk tujuan "Detail notifikasi".
+  const usesPage = isPush && linkType === 'detail' && pageBlocks.length > 0
+  const hasBody = isEmail ? emailBlocks.length > 0 : body.trim() !== ''
+  const emailOk = !isEmail || emailState.ok
+  const canSubmit = batchName.trim() !== '' && hasBody
     && emailOk
+    && (!usesPage || pageState.ok)
+    // Semua penerima yang dipilih sudah berhenti menerima email blast.
+    && !(isEmail && !dupActive && estimate?.targeted === 0)
     && (channel === 'telegram' || title.trim() !== '')
     && pushOk
     && (dupActive ? dupCount > 0 : (targetType === 'all' || usernames.length > 0))
@@ -368,7 +359,7 @@ export function useBlastForm() {
   const targetUnitLabel = isEmail ? 'email' : 'username'
   const targetCountLabel = dupActive
     ? `${dupCount} ${isEmail ? 'email' : 'penerima'}`
-    : targetType === 'all' ? `~${estimate?.targeted ?? 0} user` : `${usernames.length} ${targetUnitLabel}`
+    : targetType === 'all' ? `~${estimate?.targeted ?? 0} user` : `${isEmail ? estimate?.targeted ?? usernames.length : usernames.length} ${targetUnitLabel}`
   const actionVerb = sendMode === 'schedule' ? 'Jadwalkan Pengiriman' : 'Kirim Sekarang'
   const selectedSender = SENDER_OPTIONS.find(s => s.value === fromAddress)!
 
@@ -388,7 +379,9 @@ export function useBlastForm() {
           channel,
           batchName: batchName.trim(),
           title: channel === 'telegram' ? undefined : title.trim(),
-          body: body.trim(),
+          body: isEmail ? undefined : body.trim(),
+          blocks: isEmail ? emailBlocks.map(toEmailBlock) : undefined,
+          detailBlocks: usesPage ? pageBlocks.map(toPageBlock) : null,
           fromAddress: isEmail ? fromAddress : undefined,
           ...(isPush ? {
             titleEn: titleEn.trim(), bodyEn: bodyEn.trim(),
@@ -427,7 +420,7 @@ export function useBlastForm() {
     sendMode, setSendMode, date, setDate, hour, setHour, estimate,
     showConfirm, setShowConfirm, submitting, submit,
     uploadingImage, imageInputRef, imageTypes, handleImageFile, telegramImageCount,
-    emailBlocks, emailOk, addEmailBlock, updateEmailBlock, removeEmailBlock, moveEmailBlock,
+    emailBlocks, setEmailBlocks, emailState, emailOk, pageBlocks, setPageBlocks, pageState, hasBody, whitelistEntries,
     duplicate, setDuplicate, loadingDuplicate, dupActive, dupCount,
     bodyRef, bodyMax, isEmail, isPush, isTelegram, canSubmit, targetUnitLabel, targetCountLabel, resetForm,
   }

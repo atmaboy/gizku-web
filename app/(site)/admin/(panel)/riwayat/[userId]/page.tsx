@@ -33,8 +33,8 @@ export default async function RiwayatDetailPage({
 
   return (
     <AdminPage
-      title="Riwayat Analisa Makanan"
-      breadcrumb={[{ label: 'Riwayat Analisa', href: '/admin/riwayat' }, { label: `@${user.username}` }]}
+      title="Riwayat analisa makanan"
+      breadcrumb={[{ label: 'Riwayat analisa', href: '/admin/riwayat' }, { label: `@${user.username}` }]}
     >
       <div className="flex items-center gap-3 flex-wrap">
         <Button variant="outline" size="sm" icon={ChevronLeft} href={backHref}>Kembali</Button>

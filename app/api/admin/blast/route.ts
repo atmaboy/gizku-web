@@ -12,13 +12,14 @@
  * POST ?action=cancel                     — batalkan batch yang masih 'scheduled'
  * POST ?action=check_receipts             — cek status delivery asli (Expo push receipts) untuk 1 batch
  */
-import { emailBlockError, parseEmailBlocks } from '@/lib/blastEmailBlocks'
+import { emailBlocksToText, readEmailBlocks, type EmailBlock } from '@/lib/blastEmailBlocks'
+import { readNotificationBlocks, type NotificationBlock } from '@/lib/notificationBlocks'
 import { NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { users, telegramUsers, notificationBlasts, notificationBlastRecipients } from '@/drizzle/schema'
 import { requireAdmin } from '@/lib/admin'
 import { ok, err, setCors } from '@/lib/utils'
-import { dispatchBlast, estimateRecipients, getProviderBreakdown, searchUsernamesForChannel, resolveUsernameForChannel, checkPushReceipts, getDuplicateAudience, DUPLICATE_MODES, type DuplicateMode } from '@/lib/blast'
+import { dispatchBlast, estimateRecipients, getProviderBreakdown, searchUsernamesForChannel, resolveUsernameForChannel, checkPushReceipts, getDuplicateAudience, resolveEmailTargets, DUPLICATE_MODES, type DuplicateMode } from '@/lib/blast'
 import { eq, and, desc, count, inArray } from 'drizzle-orm'
 import { TELEGRAM_MAX_IMAGES, splitTelegramBody } from '@/lib/blastContent'
 import { LINK_TYPES, NOTIFICATION_SCREENS, checkWhitelistedUrl, urlCheckError, type LinkType } from '@/lib/notificationLinks'
@@ -32,7 +33,6 @@ const MAX_SPECIFIC_TARGETS = 10
 const MAX_SPECIFIC_EMAIL_TARGETS = 100
 const MAX_BODY_LENGTH = 300
 const MAX_PUSH_TITLE_LENGTH = 65
-const MAX_EMAIL_BODY_LENGTH = 5000
 // Telegram text becomes a photo caption when the blast has images (Telegram caps captions at 1024).
 const MAX_TELEGRAM_BODY_LENGTH = 1024
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -177,18 +177,22 @@ async function handleGet(req: NextRequest) {
     const a = await getDuplicateAudience(id)
     if (!a) return err('Batch tidak ditemukan', 404)
     const { source } = a
+    // Email: penerima yang berhenti menerima email blast tidak ikut dihitung.
+    const sizeOf = async (keys: string[]) => (source.channel === 'email' ? (await resolveEmailTargets('list', keys)).length : keys.length)
+    const [all, excludeFailed, onlyFailed] = await Promise.all([sizeOf(a.keys.all), sizeOf(a.keys.exclude_failed), sizeOf(a.keys.only_failed)])
     return ok({
       blast: {
         id: source.id, channel: source.channel, batchName: source.batchName, title: source.title, body: source.body,
         fromAddress: source.fromAddress, targetType: source.targetType, targetUsernames: source.targetUsernames, status: source.status,
         titleEn: source.titleEn, bodyEn: source.bodyEn, imageUrl: source.imageUrl, iconUrl: source.iconUrl,
         linkType: source.linkType, linkValue: source.linkValue, delivery: source.delivery,
+        emailBlocks: source.emailBlocks, detailBlocks: source.detailBlocks,
       },
       audience: {
         hasRecipients: a.hasRecipients,
-        all: a.keys.all.length,
-        excludeFailed: a.keys.exclude_failed.length,
-        onlyFailed: a.keys.only_failed.length,
+        all,
+        excludeFailed,
+        onlyFailed,
       },
     })
   }
@@ -236,23 +240,26 @@ async function handlePost(req: NextRequest) {
     const channel = resolveChannel(body.channel)
     const batchName = String(body.batchName ?? '').trim()
     const title = channel === 'telegram' ? '' : String(body.title ?? '').trim()
-    const messageBody = String(body.body ?? '').trim()
+    let messageBody = String(body.body ?? '').trim()
     const targetType = body.targetType === 'specific' ? 'specific' : body.targetType === 'list' ? 'list' : 'all'
     const scheduledAtRaw = body.scheduledAt ? new Date(body.scheduledAt) : null
-    const maxBodyLength = channel === 'email' ? MAX_EMAIL_BODY_LENGTH : channel === 'telegram' ? MAX_TELEGRAM_BODY_LENGTH : MAX_BODY_LENGTH
+    const maxBodyLength = channel === 'telegram' ? MAX_TELEGRAM_BODY_LENGTH : MAX_BODY_LENGTH
 
     const fromAddress = channel === 'email' ? (body.fromAddress === 'marketing' ? 'marketing' : 'support') : null
 
     if (!batchName) return err('Nama batch diperlukan')
     if (channel === 'push' && !title) return err('Judul notifikasi diperlukan')
     if (channel === 'email' && !title) return err('Subjek email diperlukan')
-    if (!messageBody) return err(channel === 'telegram' ? 'Isi chat Telegram diperlukan' : channel === 'email' ? 'Isi email diperlukan' : 'Isi pesan diperlukan')
-    if (messageBody.length > maxBodyLength) return err(`Isi pesan maksimum ${maxBodyLength} karakter`)
+    // Email: isinya blok. body diisi versi teksnya untuk daftar, pencarian, dan email teks biasa.
+    let emailBlocks: EmailBlock[] | null = null
     if (channel === 'email') {
-      const blocks = parseEmailBlocks(messageBody)
-      if (!blocks.length) return err('Isi email diperlukan')
-      const blockError = blocks.map(emailBlockError).find(Boolean)
-      if (blockError) return err(blockError)
+      const read = readEmailBlocks(body.blocks)
+      if (!read.ok) return err(read.error)
+      emailBlocks = read.blocks
+      messageBody = emailBlocksToText(read.blocks)
+    } else {
+      if (!messageBody) return err(channel === 'telegram' ? 'Isi chat Telegram diperlukan' : 'Isi pesan diperlukan')
+      if (messageBody.length > maxBodyLength) return err(`Isi pesan maksimum ${maxBodyLength} karakter`)
     }
     if (channel === 'telegram') {
       const { images, text } = splitTelegramBody(messageBody)
@@ -263,6 +270,7 @@ async function handlePost(req: NextRequest) {
     // Push v2: dwibahasa, gambar banner, ikon, tautan tujuan, mode kirim. Channel lain tidak memakainya.
     let titleEn = '', bodyEn = '', imageUrl: string | null = null, iconUrl: string | null = null
     let linkType: LinkType = 'detail', linkValue: string | null = null, delivery: 'push' | 'silent' = 'push'
+    let detailBlocks: NotificationBlock[] | null = null
     if (channel === 'push') {
       if (title.length > MAX_PUSH_TITLE_LENGTH) return err(`Judul maksimum ${MAX_PUSH_TITLE_LENGTH} karakter`)
       titleEn = String(body.titleEn ?? '').trim()
@@ -297,6 +305,12 @@ async function handlePost(req: NextRequest) {
         linkValue = String(body.linkValue ?? '').trim()
         const check = checkWhitelistedUrl(linkValue, await getWhitelistEntries())
         if (!check.ok) return err(urlCheckError(check))
+      }
+      // Isi halaman hanya dipakai kalau tujuannya Detail notifikasi.
+      if (linkType === 'detail' && body.detailBlocks != null) {
+        const read = readNotificationBlocks(body.detailBlocks, await getWhitelistEntries())
+        if (!read.ok) return err(read.error)
+        detailBlocks = read.blocks
       }
     }
 
@@ -370,6 +384,7 @@ async function handlePost(req: NextRequest) {
       title,
       body: messageBody,
       titleEn, bodyEn, imageUrl, iconUrl, linkType, linkValue, delivery,
+      emailBlocks, detailBlocks,
       targetType,
       targetUsernames,
       fromAddress,

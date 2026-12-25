@@ -195,6 +195,20 @@ export async function POST(req: NextRequest) {
       return ok({ message: 'User diperbarui' })
     }
 
+    // Berhenti / terima lagi email blast (sql/035). Saklar di Detail user, langsung tersimpan.
+    if (action === 'set_email_blast') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
+      const { userId, receive } = await req.json()
+      if (!userId || typeof receive !== 'boolean') return err('userId dan receive diperlukan')
+      if (await isDeletedAccount(userId)) return err('User sudah menghapus akunnya', 409)
+      const stoppedAt = receive ? null : new Date()
+      const [updated] = await db.update(users).set({ emailBlastStoppedAt: stoppedAt, updatedAt: new Date() })
+        .where(eq(users.id, userId)).returning({ id: users.id })
+      if (!updated) return err('User tidak ditemukan', 404)
+      return ok({ stoppedAt: stoppedAt?.toISOString() ?? null })
+    }
+
     // RESET USER PASSWORD (Entry Point 3 — Backoffice admin)
     // Admin set password sembarang, user WAJIB ganti saat login berikutnya
     if (action === 'reset_user_password') {

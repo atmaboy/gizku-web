@@ -4,6 +4,9 @@ import EmailPreview from '@/components/admin/blast/EmailPreview'
 import { TelegramBodyPreview } from '@/components/admin/blast/BlastBodyPreview'
 import { Card } from '@/components/admin/ui'
 import { cn } from '@/lib/utils'
+import { useMemo } from 'react'
+import { PagePreview } from '@/components/admin/blast/editor/BlockView'
+import { toEmailBlock } from '@/components/admin/blast/editor/model'
 import AppScreenMock, { screenName } from './AppScreenMock'
 import { InfoTip } from './parts'
 import type { BlastForm } from './useBlastForm'
@@ -61,7 +64,14 @@ function PushPreview({ f }: { f: BlastForm }) {
           <span className="text-primary truncate">{f.linkType === 'detail' ? 'Detail notifikasi' : f.linkType === 'screen' ? screenName(f.screenKey) : host}</span>
         </p>
         <div aria-hidden className="mx-auto w-[220px] h-[230px] overflow-hidden rounded-t-[28px] border-[3px] border-b-0 border-ink-900 bg-surface px-3 pt-4">
-          {f.linkType === 'detail' && <>
+          {f.linkType === 'detail' && f.pageBlocks.length > 0 && (
+            // Diperkecil dari lebar app 390 px supaya pas di bingkai pratinjau.
+            <div className="-mx-3 -mt-4 w-[390px] origin-top-left" style={{ transform: 'scale(0.5487)' }}>
+              <p className="text-base font-bold text-center border-b border-border py-4">Notifikasi</p>
+              <PagePreview blocks={f.pageBlocks} date="Hari ini, 14.32" icon={f.iconMode === 'custom' ? f.iconUrl : null} />
+            </div>
+          )}
+          {f.linkType === 'detail' && !f.pageBlocks.length && <>
             <p className="text-xs font-semibold text-center border-b border-border pb-2">Notifikasi</p>
             <p className="text-sm font-bold text-primary mt-2.5 line-clamp-3 break-words">{title}</p>
             <p className="text-[11px] text-secondary">Hari ini, 14.32</p>
@@ -73,6 +83,25 @@ function PushPreview({ f }: { f: BlastForm }) {
             <p className="text-xs text-secondary mt-3 break-all">{f.linkUrl || 'https://'}</p>
           </>}
         </div>
+      </div>
+    </div>
+  )
+}
+
+function MailPreview({ f }: { f: BlastForm }) {
+  const blocks = useMemo(() => (f.emailBlocks.length ? f.emailBlocks.map(toEmailBlock) : null), [f.emailBlocks])
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <p className={label}>Di kotak masuk</p>
+        <div className="rounded-md border border-border px-3.5 py-2.5">
+          <p className="text-sm font-bold text-primary">{f.selectedSender.label}</p>
+          <p className="text-sm text-ink-900 truncate">{f.title || 'Subjek email'}</p>
+        </div>
+      </div>
+      <div>
+        <p className={label}>Isi email</p>
+        <EmailPreview subject={f.title} body="" sender={f.fromAddress} blocks={blocks} />
       </div>
     </div>
   )
@@ -91,12 +120,12 @@ export default function BlastPreview({ f }: { f: BlastForm }) {
       </div>
     )
   }
-  return <EmailPreview subject={f.title} body={f.body} sender={f.fromAddress} />
+  return <MailPreview f={f} />
 }
 
 export function RecipientCard({ f }: { f: BlastForm }) {
   const e = f.estimate
-  const total = f.dupActive ? f.dupCount : f.targetType === 'all' ? e?.targeted : f.usernames.length
+  const total = f.dupActive ? f.dupCount : f.targetType === 'all' || f.isEmail ? e?.targeted ?? 0 : f.usernames.length
   // Pembagian banner hanya berarti untuk push: berdasarkan jumlah token per platform dari server.
   const parts = f.isPush && !f.dupActive && e ? (() => {
     const silent = f.delivery === 'silent'

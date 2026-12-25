@@ -3,7 +3,7 @@ import { Card, LoadingPanel } from '@/components/admin/ui'
 
 export default function Loading() {
   return (
-    <AdminPage title="Detail User" back="/admin/users" breadcrumb={[{ label: 'Manajemen User', href: '/admin/users' }, { label: 'Memuat...' }]}>
+    <AdminPage title="Detail user" back="/admin/users" breadcrumb={[{ label: 'Manajemen user', href: '/admin/users' }, { label: 'Memuat...' }]}>
       <Card outline="brand"><LoadingPanel label="Memuat detail user..." /></Card>
     </AdminPage>
   )

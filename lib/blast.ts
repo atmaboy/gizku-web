@@ -1,12 +1,13 @@
 import { db } from '@/lib/db'
 import { users, pushTokens, telegramUsers, notificationBlasts, notificationBlastRecipients, userNotifications } from '@/drizzle/schema'
 import { eq, and, inArray, ilike, sql, count, isNotNull } from 'drizzle-orm'
-import { TELEGRAM_CAPTION_MAX, splitTelegramBody } from '@/lib/blastContent'
+import { TELEGRAM_CAPTION_MAX, parseBlastBody, splitTelegramBody } from '@/lib/blastContent'
 import { Api, GrammyError } from 'grammy'
 import { sendEmail, BLAST_SENDERS, BlastSenderKey, EmailSendError } from '@/lib/email'
 import { createRateLimiter, type RateLimiter } from '@/lib/rateLimiter'
 import { buildBlastEmailHtml } from '@/lib/emailTemplates/blast'
-import { emailBlocksToText, parseEmailBlocks } from '@/lib/blastEmailBlocks'
+import { emailBlocksToText, readEmailBlocks } from '@/lib/blastEmailBlocks'
+import { readNotificationBlocks } from '@/lib/notificationBlocks'
 import { checkWhitelistedUrl, urlCheckError } from '@/lib/notificationLinks'
 import { getWhitelistEntries } from '@/lib/linkWhitelist'
 import { sendFcmMessages, isFcmConfigured, type FcmResult } from '@/lib/fcm'
@@ -128,19 +129,34 @@ type EmailTarget = { email: string; userId: string | null }
  * compose form (not necessarily tied to any Gizku account, unlike push/telegram
  * which target by username) — matched back against `users` only to attach a
  * userId when one exists, purely for display in the recipient log.
+ *
+ * User yang berhenti menerima email blast (sql/035) dilewati di sini, yaitu saat
+ * mengirim, jadi blast terjadwal dan "Kirim ulang yang gagal" ikut melewati mereka.
  */
-async function resolveEmailTargets(targetType: string, targetEmails: string[] | null): Promise<EmailTarget[]> {
-  if (targetType === 'all') {
-    const rows = await db.select({ id: users.id, email: users.email })
-      .from(users).where(and(eq(users.isActive, true), isNotNull(users.email)))
-    return rows.map(r => ({ email: r.email!, userId: r.id }))
-  }
-  if (!targetEmails || targetEmails.length === 0) return []
+export async function resolveEmailTargets(targetType: string, targetEmails: string[] | null): Promise<EmailTarget[]> {
+  return (await emailAudience(targetType, targetEmails)).targets
+}
 
-  const matches = await db.select({ id: users.id, email: users.email })
-    .from(users).where(inArray(users.email, targetEmails))
-  const userIdByEmail = new Map(matches.filter(m => m.email).map(m => [m.email!.toLowerCase(), m.id]))
-  return targetEmails.map(email => ({ email, userId: userIdByEmail.get(email.toLowerCase()) ?? null }))
+/** Penerima email plus jumlah yang dilewati karena berhenti menerima. */
+async function emailAudience(targetType: string, targetEmails: string[] | null): Promise<{ targets: EmailTarget[]; skipped: number }> {
+  if (targetType === 'all') {
+    const rows = await db.select({ id: users.id, email: users.email, stoppedAt: users.emailBlastStoppedAt })
+      .from(users).where(and(eq(users.isActive, true), isNotNull(users.email)))
+    const targets = rows.filter(r => !r.stoppedAt).map(r => ({ email: r.email!, userId: r.id }))
+    return { targets, skipped: rows.length - targets.length }
+  }
+  if (!targetEmails || targetEmails.length === 0) return { targets: [], skipped: 0 }
+
+  // Dicocokkan tanpa membedakan huruf besar: alamat di akun bisa tersimpan beda kapital.
+  const wanted = targetEmails.map(e => e.trim().toLowerCase())
+  const matches = await db.select({ id: users.id, email: users.email, stoppedAt: users.emailBlastStoppedAt })
+    .from(users).where(inArray(sql`lower(${users.email})`, wanted))
+  const stopped = new Set(matches.filter(m => m.stoppedAt).map(m => m.email!.toLowerCase()))
+  const userIdByEmail = new Map(matches.map(m => [m.email!.toLowerCase(), m.id]))
+  const targets = targetEmails
+    .filter(e => !stopped.has(e.trim().toLowerCase()))
+    .map(email => ({ email, userId: userIdByEmail.get(email.trim().toLowerCase()) ?? null }))
+  return { targets, skipped: targetEmails.length - targets.length }
 }
 
 /**
@@ -253,18 +269,13 @@ export function splitDuplicateAudience(channel: string, rows: AudienceRow[]): Re
 
 /** Estimasi jumlah penerima + berapa yang bisa dijangkau lewat channel terpilih, dipakai saat compose. */
 export async function estimateRecipients(channel: string, targetType: string, targetUsernames: string[] | null) {
-  if (targetType === 'list' && channel !== 'push') {
+  if (targetType === 'list' && channel === 'telegram') {
     const n = (targetUsernames ?? []).length
     return { targeted: n, reachable: n, platforms: { ios: 0, android: 0 } }
   }
   if (channel === 'email') {
-    if (targetType === 'all') {
-      const [{ c }] = await db.select({ c: count() }).from(users)
-        .where(and(eq(users.isActive, true), isNotNull(users.email)))
-      return { targeted: c, reachable: c, platforms: { ios: 0, android: 0 } }
-    }
-    const n = (targetUsernames ?? []).length
-    return { targeted: n, reachable: n, platforms: { ios: 0, android: 0 } }
+    const { targets, skipped } = await emailAudience(targetType, targetUsernames)
+    return { targeted: targets.length, reachable: targets.length, skipped, platforms: { ios: 0, android: 0 } }
   }
 
   if (channel === 'telegram') {
@@ -580,8 +591,15 @@ export async function sendEmailsRateLimited<T extends { email: string }>(
 async function dispatchEmailChannel(blast: typeof notificationBlasts.$inferSelect, targets: EmailTarget[]) {
   const senderKey: BlastSenderKey = blast.fromAddress === 'marketing' ? 'marketing' : 'support'
   const from = BLAST_SENDERS[senderKey]
-  const html = buildBlastEmailHtml({ subject: blast.title, bodyText: blast.body, sender: senderKey })
-  const text = `${emailBlocksToText(parseEmailBlocks(blast.body))}\n\nTidak mau menerima email seperti ini lagi? Tulis ke support@gizku.com.`
+  // Blast lama tidak punya blok dan tetap dirender dari body.
+  const stored = blast.emailBlocks ? readEmailBlocks(blast.emailBlocks) : null
+  if (stored && !stored.ok) throw new Error(`Isi email tidak valid: ${stored.error}`)
+  const blocks = stored?.ok ? stored.blocks : null
+  const html = buildBlastEmailHtml({ subject: blast.title, bodyText: blast.body, sender: senderKey, blocks })
+  const plainBody = blocks
+    ? emailBlocksToText(blocks)
+    : parseBlastBody(blast.body).map(b => (b.type === 'text' ? b.text : b.href ?? b.src)).join('\n').trim()
+  const text = `${plainBody}\n\nTidak mau menerima email seperti ini lagi? Tulis ke support@gizku.com.`
   return sendEmailsRateLimited(targets, t => sendEmail({ to: t.email, subject: blast.title, html, text, from }))
 }
 
@@ -654,6 +672,17 @@ export async function dispatchBlast(blastId: string): Promise<void> {
       if (!check.ok) {
         await db.update(notificationBlasts)
           .set({ status: 'failed', failureReason: `Tautan dibatalkan: ${urlCheckError(check)}`, updatedAt: new Date() })
+          .where(eq(notificationBlasts.id, blast.id))
+        return
+      }
+    }
+
+    if (blast.detailBlocks) {
+      // Tautan di isi halaman ikut aturan yang sama: whitelist bisa berubah sejak dijadwalkan.
+      const check = readNotificationBlocks(blast.detailBlocks, await getWhitelistEntries())
+      if (!check.ok) {
+        await db.update(notificationBlasts)
+          .set({ status: 'failed', failureReason: `Isi halaman dibatalkan: ${check.error}`, updatedAt: new Date() })
           .where(eq(notificationBlasts.id, blast.id))
         return
       }

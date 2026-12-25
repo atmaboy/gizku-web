@@ -58,7 +58,7 @@ export default function RecipientStep({ f, n }: { f: BlastForm; n: number }) {
           />
           <p id="blast-target-help" className={cn('text-sm', f.targetType === 'specific' && full ? 'text-ink-900 font-medium' : 'text-secondary')}>
             {f.targetType === 'all'
-              ? estimate ? `${estimate.targeted} ${allLabel}${channel === 'telegram' ? ', terhubung akun Gizku atau belum' : ''}` : 'Menghitung…'
+              ? estimate ? `${estimate.targeted} ${allLabel}${channel === 'telegram' ? ', terhubung akun Gizku atau belum' : ''}${estimate.skipped ? `, ${estimate.skipped} dilewati karena berhenti menerima email` : ''}` : 'Menghitung…'
               : `${usernames.length}/${maxTargets}, ${full ? 'maksimum per batch tercapai' : 'tekan Enter untuk menambah'}`}
           </p>
         </div>

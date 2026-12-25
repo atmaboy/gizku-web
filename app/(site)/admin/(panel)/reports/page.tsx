@@ -136,7 +136,7 @@ function ReportsInbox() {
   )
 
   return (
-    <AdminPage title="Laporan & Helpdesk" breadcrumb={[{ label: 'Laporan & Helpdesk' }]}>
+    <AdminPage title="Laporan & helpdesk" breadcrumb={[{ label: 'Laporan & helpdesk' }]}>
       {/* ── Desktop: AdminLTE mailbox ── */}
       <div className="max-lg:hidden grid grid-cols-12 gap-5 items-start">
         <FolderCard counts={counts} active={labelFilter ? null : statusFilter} onSelect={k => changeFilter(k)} className="col-span-3"

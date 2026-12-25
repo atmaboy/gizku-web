@@ -116,7 +116,7 @@ export default async function UsersPage({
   )
 
   return (
-    <AdminPage title="Manajemen User" breadcrumb={[{ label: 'Manajemen User' }]}>
+    <AdminPage title="Manajemen user" breadcrumb={[{ label: 'Manajemen user' }]}>
       <Alert variant="info" title={`Limit global: ${globalLimit} foto/hari.`}>
         User tanpa limit khusus mengikuti nilai ini. Ubah di menu{' '}
         <TrackedLink href="/admin/config" className="text-link font-semibold underline hover:text-blue-700">Pengaturan</TrackedLink>.

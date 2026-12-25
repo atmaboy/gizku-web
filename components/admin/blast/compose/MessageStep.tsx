@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { fmtMB } from '@/lib/pushImage'
 import { TELEGRAM_MAX_IMAGES } from '@/lib/blastContent'
 import { BANNER_INPUT_MAX_MB, MAX_IMAGE_MB, PUSH_BODY_MAX, PUSH_TITLE_MAX, TELEGRAM_IMAGE_TYPES, type Lang } from './constants'
-import EmailBlocks from './EmailBlocks'
+import ContentRow from './ContentRow'
 import { Count, Row, Step } from './parts'
 import type { BlastForm } from './useBlastForm'
 
@@ -17,7 +17,7 @@ export default function MessageStep({ f }: { f: BlastForm }) {
   const titleMax = isEmail ? 150 : PUSH_TITLE_MAX
   const bodyMax = isPush ? PUSH_BODY_MAX : f.bodyMax
   const both = !!(f.title.trim() && f.body.trim() && f.titleEn.trim() && f.bodyEn.trim())
-  const done = !!f.batchName.trim() && !!f.body.trim() && (isTelegram || !!f.title.trim()) && f.emailOk && !f.enHalfFilled && !f.bannerTooLarge
+  const done = !!f.batchName.trim() && f.hasBody && (isTelegram || !!f.title.trim()) && f.emailOk && !f.enHalfFilled && !f.bannerTooLarge
 
   return (
     <Step n={2} title="Pesan" done={done}>
@@ -44,7 +44,9 @@ export default function MessageStep({ f }: { f: BlastForm }) {
         </Row>
       )}
 
-      {isEmail ? <EmailBlocks f={f} /> : (
+      {isEmail ? (
+        <ContentRow label="Isi email" createLabel="Buat isi email" href="/admin/blast/new/email" blocks={f.emailBlocks} state={f.emailState} />
+      ) : (
       <Row label="Isi" htmlFor="blast-body">
         <Textarea
           id="blast-body"

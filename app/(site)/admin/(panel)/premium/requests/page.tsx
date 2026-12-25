@@ -165,8 +165,8 @@ export default function PlanRequestsPage() {
 
   return (
     <AdminPage
-      title="Permintaan Paket"
-      breadcrumb={[{ label: 'Paket Premium', href: '/admin/premium' }, { label: 'Permintaan Paket' }]}
+      title="Permintaan paket"
+      breadcrumb={[{ label: 'Paket Premium', href: '/admin/premium' }, { label: 'Permintaan paket' }]}
       actions={<Badge variant={counts.requested ? 'danger' : 'light'} pill>{counts.requested} menunggu</Badge>}
     >
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 max-lg:gap-4 items-start">
