@@ -3,7 +3,9 @@ import { db } from '@/lib/db'
 import { users, emailVerificationTokens } from '@/drizzle/schema'
 import { getCfg } from '@/lib/admin'
 import { sendEmail } from '@/lib/email'
-import { buildVerificationEmailHtml } from '@/lib/emailTemplates/verification'
+import { verificationEmail } from '@/lib/emailTemplates/verification'
+import type { EmailLang } from '@/lib/emailTemplates/layout'
+import { resolveEmailLang } from '@/lib/emailLang.server'
 import { eq, and, gte, isNull } from 'drizzle-orm'
 
 const DEFAULT_EXPIRY_HOURS = 72
@@ -52,6 +54,8 @@ export async function createAndSendVerification(opts: {
   userId: string
   email: string
   username: string
+  /** Bahasa dari permintaan yang memicu email; kosong = ikut bahasa app di perangkat. */
+  lang?: EmailLang
 }): Promise<void> {
   const { userId, email, username } = opts
   const expiryHours = await getVerificationExpiryHours()
@@ -68,22 +72,25 @@ export async function createAndSendVerification(opts: {
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://gizku.com').replace(/\/$/, '')
   const verifyUrl = `${appUrl}/verify?token=${raw}`
 
-  await sendEmail({
-    to: email,
-    subject: 'Verifikasi email Gizku kamu',
-    html: buildVerificationEmailHtml({ username, verifyUrl, expiryHours }),
+  // Alamat yang masih menunggu = ganti email: teksnya menjelaskan email lama tetap aktif.
+  const [account] = await db.select({ pendingEmail: users.pendingEmail }).from(users).where(eq(users.id, userId)).limit(1)
+  const { subject, html } = verificationEmail({
+    username, verifyUrl, expiryHours,
+    reason: account?.pendingEmail === email ? 'change' : 'signup',
+    lang: await resolveEmailLang(userId, opts.lang),
   })
+  await sendEmail({ to: email, subject, html })
 }
 
 /** Trigger otomatis (register, ganti email) — tidak boleh gagalkan alur utama. */
-export function sendVerificationEmailInBackground(opts: { userId: string; email: string; username: string }) {
+export function sendVerificationEmailInBackground(opts: { userId: string; email: string; username: string; lang?: EmailLang }) {
   createAndSendVerification(opts).catch(e =>
     console.error('[emailVerification] gagal mengirim email verifikasi', opts.userId, e)
   )
 }
 
 /** Dipanggil dari POST /api/user?action=resend_verification (Settings → Email). */
-export async function resendVerification(userId: string): Promise<ResendResult> {
+export async function resendVerification(userId: string, lang?: EmailLang): Promise<ResendResult> {
   const [user] = await db.select({
     email: users.email,
     username: users.username,
@@ -97,7 +104,7 @@ export async function resendVerification(userId: string): Promise<ResendResult> 
   const recentSends = await countRecentSends(userId)
   if (recentSends >= MAX_SENDS_PER_WINDOW) return { ok: false, code: 'rate_limited' }
 
-  await createAndSendVerification({ userId, email: target, username: user.username })
+  await createAndSendVerification({ userId, email: target, username: user.username, lang })
   return { ok: true }
 }
 

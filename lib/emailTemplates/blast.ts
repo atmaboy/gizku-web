@@ -1,153 +1,45 @@
-import { BlastSenderKey } from '@/lib/email'
-import { parseBlastBody } from '@/lib/blastContent'
+import type { BlastSenderKey } from '@/lib/email'
+import { parseEmailBlocks, type EmailBlock } from '@/lib/blastEmailBlocks'
+import { divider, escapeHtml, link, note, renderEmail, SUPPORT_ADDRESS, text } from './layout'
 
-// Email blast sent from the admin backoffice (app/admin/blast) via one of the
-// two BLAST_SENDERS identities. Structure mirrors reportReply.ts/verification.ts
-// (table-based inline-styled, Outlook/Gmail/dark-mode safe).
+const FONT = "Inter, -apple-system, 'Segoe UI', Roboto, Arial, Helvetica, sans-serif"
 const SENDER_META: Record<BlastSenderKey, { displayName: string; address: string }> = {
   support: { displayName: 'Gizku Support', address: 'support@gizku.com' },
   marketing: { displayName: 'Gizku Connect', address: 'connect@gizku.com' },
 }
-// The only inbox that receives email (lib/emailInbound.ts) — connect@ is
-// send-only, so the "hubungi kami" link always points here.
-const CONTACT_ADDRESS = 'support@gizku.com'
 
-export function buildBlastEmailHtml(opts: {
-  subject: string
-  bodyText: string
-  sender: BlastSenderKey
-}): string {
-  const { subject, bodyText, sender } = opts
-  const { displayName, address } = SENDER_META[sender]
-  const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://gizku.com'}/gizku-logo-email.jpg?v=2`
-  const bodyHtml = renderBodyHtml(bodyText)
-
-  return `<!DOCTYPE html>
-<html lang="id" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="color-scheme" content="light dark">
-<meta name="supported-color-schemes" content="light dark">
-<title>${escapeHtml(subject)}</title>
-<!--[if mso]>
-<noscript>
-<xml>
-<o:OfficeDocumentSettings>
-<o:PixelsPerInch>96</o:PixelsPerInch>
-</o:OfficeDocumentSettings>
-</xml>
-</noscript>
-<![endif]-->
-<style>
-  body, table, td { font-family: Arial, Helvetica, sans-serif; }
-  body { margin:0; padding:0; width:100% !important; background-color:#f5f6f4; }
-  table { border-collapse: collapse; }
-  img { border:0; line-height:100%; outline:none; text-decoration:none; }
-  a.plain-link:hover { color:#0e6331 !important; }
-  @media (prefers-color-scheme: dark) {
-    .bg-page { background-color:#1b1f1b !important; }
-    .bg-card { background-color:#22261f !important; }
-    .text-primary { color:#eef0ec !important; }
-    .text-secondary { color:#cdd2ca !important; }
-    .border-card { border-color:#1b1f1b !important; }
-  }
-</style>
-</head>
-<body style="margin:0; padding:0; background-color:#f5f6f4;">
-  <span style="display:none; font-size:1px; color:#f5f6f4; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
-    ${escapeHtml(subject)}
-  </span>
-
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg-page" style="background-color:#f5f6f4;">
-    <tr>
-      <td align="center" style="padding:40px 16px;">
-
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="bg-card border-card" style="width:600px; max-width:600px; background-color:#ffffff; border-radius:16px; border:1px solid #e3e6e1;">
-          <tr>
-            <td align="center" style="padding:36px 40px 20px 40px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td align="center" valign="middle" style="width:44px; height:44px;">
-                    <img src="${logoUrl}" width="44" height="44" alt="Gizku" style="display:block; width:44px; height:44px; border-radius:12px;">
-                  </td>
-                  <td style="width:10px;">&nbsp;</td>
-                  <td valign="middle" style="font-family: Arial, Helvetica, sans-serif; font-size:20px; font-weight:600; color:#1b1f1b; letter-spacing:-0.2px;" class="text-primary">
-                    ${escapeHtml(displayName)}
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <tr>
-            <td align="center" style="padding:8px 40px 0 40px;">
-              <p style="margin:0; font-family: Arial, Helvetica, sans-serif; font-size:20px; line-height:1.4; font-weight:600; color:#1b1f1b;" class="text-primary">
-                ${escapeHtml(subject)}
-              </p>
-            </td>
-          </tr>
-
-          <tr>
-            <td style="padding:16px 40px 0 40px; font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#5a605a;" class="text-secondary">
-              ${bodyHtml}
-            </td>
-          </tr>
-
-          <tr>
-            <td style="padding:28px 40px 0 40px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr><td style="border-top:1px solid #e3e6e1; font-size:1px; line-height:1px;" class="border-card">&nbsp;</td></tr>
-              </table>
-            </td>
-          </tr>
-
-          <tr>
-            <td style="padding:20px 40px 36px 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#676d67;">
-              Butuh bantuan atau tidak ingin menerima email seperti ini lagi? Hubungi kami di <a href="mailto:${CONTACT_ADDRESS}" class="plain-link" style="color:#1a5fb8; text-decoration:underline;">${CONTACT_ADDRESS}</a>.
-            </td>
-          </tr>
-        </table>
-
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
-          <tr>
-            <td align="center" style="padding:24px 24px 0 24px; font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#676d67;">
-              ${escapeHtml(displayName)} · ${address}
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:6px 24px 32px 24px; font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#cdd2ca;">
-              © 2026 Gizku. All rights reserved.
-            </td>
-          </tr>
-        </table>
-
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`
+export function buildBlastEmailHtml(opts: { subject: string; bodyText: string; sender: BlastSenderKey }): string {
+  const { displayName, address } = SENDER_META[opts.sender]
+  const blocks = parseEmailBlocks(opts.bodyText)
+  const first = blocks.find(b => b.type === 'text')
+  return renderEmail({
+    lang: 'id', subject: opts.subject, brand: displayName, heading: opts.subject,
+    preheader: first?.type === 'text' ? first.text.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 110) : opts.subject,
+    body: blocks.map(renderBlock).join('') + divider()
+      // connect@ hanya bisa mengirim, jadi kontaknya selalu support@.
+      + note(`Tidak mau menerima email seperti ini lagi? Tulis ke ${link(`mailto:${SUPPORT_ADDRESS}`, SUPPORT_ADDRESS)}.`, true),
+    footer: `${escapeHtml(displayName)} · ${address}`,
+  })
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
-}
+const rich = (s: string) => escapeHtml(s).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
 
-// Compose page (app/admin/blast/new) inserts uploaded images as
-// `![](https://…)` lines, or `[![](https://…)](https://tujuan)` when the admin
-// gave the image a click-through URL — see lib/blastContent.ts. Image lines
-// render as <img> (wrapped in <a> when linked); everything else is an escaped
-// paragraph. Only http(s) URLs match, so a typed line can't become a
-// javascript:/data: URI in the sent HTML.
-function renderBodyHtml(bodyText: string): string {
-  return parseBlastBody(bodyText).map(block => {
-    if (block.type === 'image') {
-      const img = `<img src="${escapeHtml(block.src)}" alt="" style="max-width:100%; height:auto; border-radius:8px; display:block; margin:0 0 12px 0; border:0;">`
-      return block.href
-        ? `<a href="${escapeHtml(block.href)}" target="_blank" rel="noopener" style="display:block; text-decoration:none;">${img}</a>`
-        : img
+// Hanya URL http(s) yang lolos parseEmailBlocks, jadi baris yang diketik tidak bisa menjadi javascript: atau data:.
+function renderBlock(b: EmailBlock): string {
+  switch (b.type) {
+    case 'text':
+      return b.text.split('\n').filter(l => l.trim()).map(l => text(rich(l))).join('')
+    case 'heading':
+      return `<h2 class="t1" style="margin:10px 0 10px 0; font-family:${FONT}; font-size:20px; line-height:27px; font-weight:700; letter-spacing:-0.2px; color:#1b1f1b;">${rich(b.text)}</h2>`
+    case 'list':
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px 0;">${b.items.map(i =>
+        `<tr><td valign="top" class="gr" style="width:22px; padding:0 0 8px 0; font-family:${FONT}; font-size:16px; line-height:25px; font-weight:700; color:#147a3d;">•</td><td valign="top" class="t1" style="padding:0 0 8px 0; font-family:${FONT}; font-size:16px; line-height:25px; color:#1b1f1b;">${rich(i)}</td></tr>`).join('')}</table>`
+    case 'image': {
+      // Ukuran huruf di sini dipakai aplikasi email untuk menampilkan keterangan saat gambar diblokir.
+      const img = `<img src="${escapeHtml(b.src)}" alt="${escapeHtml(b.alt)}" class="t2" style="max-width:100%; height:auto; border-radius:14px; display:block; margin:4px 0 18px 0; border:0; font-family:${FONT}; font-size:14px; line-height:21px; color:#5a605a;">`
+      return b.href ? `<a href="${escapeHtml(b.href)}" target="_blank" rel="noopener" style="display:block; text-decoration:none;">${img}</a>` : img
     }
-    return `<p style="margin:0 0 12px 0;">${escapeHtml(block.text) || '&nbsp;'}</p>`
-  }).join('')
+    case 'button':
+      return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px 0;"><tr><td align="center" bgcolor="#147a3d" style="background-color:#147a3d; border-radius:14px;"><a href="${escapeHtml(b.url)}" target="_blank" rel="noopener" style="display:block; padding:15px 28px; font-family:${FONT}; font-size:16px; line-height:20px; font-weight:700; color:#ffffff; text-decoration:none; border-radius:14px;">${escapeHtml(b.label)}</a></td></tr></table>`
+  }
 }

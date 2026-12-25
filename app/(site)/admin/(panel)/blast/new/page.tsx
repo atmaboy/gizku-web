@@ -1,7 +1,7 @@
 'use client'
-import { ImagePlus, Link2, Send } from 'lucide-react'
+import { Send } from 'lucide-react'
 import AdminPage from '@/components/admin/shell/AdminPage'
-import { Button, Card, FormField, Input, LoadingPanel, Modal } from '@/components/admin/ui'
+import { Button, Card, LoadingPanel, Modal } from '@/components/admin/ui'
 import ChannelStep from '@/components/admin/blast/compose/ChannelStep'
 import MessageStep from '@/components/admin/blast/compose/MessageStep'
 import TapStep from '@/components/admin/blast/compose/TapStep'
@@ -51,38 +51,6 @@ export default function BlastComposePage() {
           <RecipientCard f={f} />
         </div>
       </div>
-
-      <Modal
-        open={!!f.pendingImage}
-        onClose={() => f.setPendingImage(null)}
-        title="Sisipkan Gambar"
-        size="sm"
-        footer={<>
-          <Button variant="outline" onClick={() => f.setPendingImage(null)}>Batal</Button>
-          <Button icon={ImagePlus} onClick={f.confirmPendingImage} disabled={f.pendingHrefInvalid}>Sisipkan</Button>
-        </>}
-      >
-        {f.pendingImage && (
-          <div className="flex flex-col gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={f.pendingImage.src} alt="" className="max-h-56 w-auto max-w-full mx-auto rounded-sm border border-border" />
-            <FormField
-              label="URL tujuan saat gambar diklik (opsional)"
-              htmlFor="blast-image-href"
-              help="Kosongkan kalau gambar tidak perlu bisa diklik. Contoh: https://play.google.com/store/apps/details?id=…"
-              error={f.pendingHrefInvalid ? 'URL harus diawali https:// (atau http://)' : undefined}
-            >
-              <Input
-                id="blast-image-href" autoFocus inputMode="url" placeholder="https://"
-                value={f.pendingImage.href} invalid={f.pendingHrefInvalid}
-                onChange={e => f.setPendingImage({ ...f.pendingImage!, href: e.target.value })}
-                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); f.confirmPendingImage() } }}
-              />
-            </FormField>
-            <p className="flex items-center gap-1.5 text-sm text-secondary"><Link2 size={14} aria-hidden />Tautan juga bisa diubah langsung di baris gambar pada isi email.</p>
-          </div>
-        )}
-      </Modal>
 
       <Modal
         open={f.showConfirm}

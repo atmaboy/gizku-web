@@ -6,6 +6,7 @@ import { Api, GrammyError } from 'grammy'
 import { sendEmail, BLAST_SENDERS, BlastSenderKey, EmailSendError } from '@/lib/email'
 import { createRateLimiter, type RateLimiter } from '@/lib/rateLimiter'
 import { buildBlastEmailHtml } from '@/lib/emailTemplates/blast'
+import { emailBlocksToText, parseEmailBlocks } from '@/lib/blastEmailBlocks'
 import { checkWhitelistedUrl, urlCheckError } from '@/lib/notificationLinks'
 import { getWhitelistEntries } from '@/lib/linkWhitelist'
 import { sendFcmMessages, isFcmConfigured, type FcmResult } from '@/lib/fcm'
@@ -580,7 +581,8 @@ async function dispatchEmailChannel(blast: typeof notificationBlasts.$inferSelec
   const senderKey: BlastSenderKey = blast.fromAddress === 'marketing' ? 'marketing' : 'support'
   const from = BLAST_SENDERS[senderKey]
   const html = buildBlastEmailHtml({ subject: blast.title, bodyText: blast.body, sender: senderKey })
-  return sendEmailsRateLimited(targets, t => sendEmail({ to: t.email, subject: blast.title, html, from }))
+  const text = `${emailBlocksToText(parseEmailBlocks(blast.body))}\n\nTidak mau menerima email seperti ini lagi? Tulis ke support@gizku.com.`
+  return sendEmailsRateLimited(targets, t => sendEmail({ to: t.email, subject: blast.title, html, text, from }))
 }
 
 /**

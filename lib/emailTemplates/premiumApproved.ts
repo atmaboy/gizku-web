@@ -1,43 +1,33 @@
-// Email "Premium aktif" saat paket persetujuan (Trial) disetujui admin. Pengirim: halo@gizku.com.
-// Struktur table + inline style seperti template lain (aman untuk Outlook/Gmail).
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+import { escapeHtml, renderEmail, text, type EmailLang } from './layout'
 
 export const PREMIUM_APPROVED_FROM = 'Gizku <halo@gizku.com>'
 
 const COPY = {
   id: {
-    subject: 'Premium Gizku kamu sudah aktif',
-    title: 'Premium kamu sudah aktif',
-    lead: (plan: string, date: string) => `Paket ${plan} aktif untuk akunmu, gratis sampai ${date}.`,
-    perks: (quota: number) => ['Progres lengkap: harian, mingguan, dan bulanan', 'Target protein, karbo, dan lemak sendiri', `${quota} analisa foto per hari`],
+    subject: 'Premium Gizku kamu sudah aktif', heading: 'Premium kamu sudah aktif',
+    lead: (plan: string, date: string) => `Paket ${plan} gratis sampai ${date}.`,
+    title: 'Yang sekarang terbuka:',
+    perks: (quota: number) => ['Progres harian, mingguan, dan bulanan', 'Target protein, karbo, dan lemak sendiri', `${quota} analisa foto per hari`],
     cta: 'Buka Gizku',
-    footer: 'Kamu menerima email ini karena paket Premium di akun Gizku kamu disetujui.',
   },
   en: {
-    subject: 'Your Gizku Premium is active',
-    title: 'Your Premium is active',
-    lead: (plan: string, date: string) => `The ${plan} plan is active on your account, free until ${date}.`,
-    perks: (quota: number) => ['Full progress: daily, weekly, and monthly', 'Your own protein, carb, and fat targets', `${quota} photo analyses a day`],
+    subject: 'Your Gizku Premium is active', heading: 'Your Premium is active',
+    lead: (plan: string, date: string) => `The ${plan} plan is free until ${date}.`,
+    title: 'Now unlocked:',
+    perks: (quota: number) => ['Daily, weekly, and monthly progress', 'Your own protein, carb, and fat targets', `${quota} photo analyses a day`],
     cta: 'Open Gizku',
-    footer: 'You are receiving this email because a Premium plan on your Gizku account was approved.',
   },
 } as const
 
-export function premiumApprovedEmail(opts: { lang: 'id' | 'en'; planName: string; untilLabel: string; quota: number; linkUrl: string }) {
+const perk = (s: string) => `<tr><td valign="top" style="width:28px; padding:0 0 12px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#e2f5e9" style="width:24px; height:24px; background-color:#e2f5e9; border-radius:12px; font-family:Arial, sans-serif; font-size:13px; line-height:24px; font-weight:700; color:#147a3d;">&#10003;</td></tr></table></td><td valign="top" style="padding:0 0 12px 10px;">${text(escapeHtml(s), true)}</td></tr>`
+
+export function premiumApprovedEmail(opts: { lang: EmailLang; planName: string; untilLabel: string; quota: number; linkUrl: string }) {
   const c = COPY[opts.lang]
-  const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://gizku.com'}/gizku-logo-email.jpg?v=2`
-  const perks = c.perks(opts.quota).map(p => `<tr><td style="padding:6px 0;font-size:14px;line-height:20px;color:#1b1f1b;">&#10003;&nbsp; ${esc(p)}</td></tr>`).join('')
-  const html = `<!DOCTYPE html>
-<html lang="${opts.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${esc(c.subject)}</title></head>
-<body style="margin:0;padding:0;background-color:#f5f6f4;font-family:Arial,Helvetica,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f6f4;"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background-color:#ffffff;border:1px solid #e3e6e1;border-radius:16px;">
-<tr><td style="padding:28px 28px 8px;"><img src="${logoUrl}" alt="Gizku" width="96" style="display:block;border:0;"></td></tr>
-<tr><td style="padding:8px 28px 0;font-size:22px;line-height:28px;font-weight:700;color:#1b1f1b;">${esc(c.title)}</td></tr>
-<tr><td style="padding:10px 28px 0;font-size:15px;line-height:22px;color:#1b1f1b;">${esc(c.lead(opts.planName, opts.untilLabel))}</td></tr>
-<tr><td style="padding:14px 28px 0;"><table role="presentation" cellpadding="0" cellspacing="0">${perks}</table></td></tr>
-<tr><td style="padding:22px 28px 8px;"><a href="${esc(opts.linkUrl)}" style="display:inline-block;background-color:#147a3d;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;line-height:20px;padding:13px 26px;border-radius:999px;">${esc(c.cta)}</a></td></tr>
-<tr><td style="padding:18px 28px 26px;font-size:12px;line-height:18px;color:#5a605a;">${esc(c.footer)}</td></tr>
-</table></td></tr></table></body></html>`
+  const lead = c.lead(opts.planName, opts.untilLabel)
+  const html = renderEmail({
+    lang: opts.lang, subject: c.subject, preheader: lead, tag: 'Premium',
+    heading: c.heading, lead, button: { label: c.cta, url: opts.linkUrl },
+    body: text(`<strong>${c.title}</strong>`) + `<table role="presentation" cellpadding="0" cellspacing="0" border="0">${c.perks(opts.quota).map(perk).join('')}</table>`,
+  })
   return { subject: c.subject, html }
 }

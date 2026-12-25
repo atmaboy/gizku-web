@@ -1,5 +1,6 @@
 'use client'
-import { EmailBodyPreview, TelegramBodyPreview } from '@/components/admin/blast/BlastBodyPreview'
+import EmailPreview from '@/components/admin/blast/EmailPreview'
+import { TelegramBodyPreview } from '@/components/admin/blast/BlastBodyPreview'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { toast } from 'sonner'
@@ -269,7 +270,7 @@ export default function BlastDetailPage() {
           )}
           <p className="text-sm text-secondary">{isChannelPush ? 'Isi Pesan' : isChannelEmail ? 'Isi Email' : 'Isi Chat Telegram'}</p>
           {isChannelEmail ? (
-            <div className="text-base text-ink-900 leading-normal"><EmailBodyPreview text={blast.body} /></div>
+            <div className="mt-2 max-w-[560px]"><EmailPreview subject={blast.title} body={blast.body} sender={blast.fromAddress === 'marketing' ? 'marketing' : 'support'} /></div>
           ) : isChannelPush ? (
             <p className="text-base text-ink-900 leading-normal whitespace-pre-wrap break-words">{blast.body}</p>
           ) : (
