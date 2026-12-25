@@ -22,12 +22,15 @@ export type EmailLayout = {
   preheader: string
   /** Nama di sebelah logo. */
   brand?: string
-  heading: string
+  /** Tanpa heading, area hijau tidak ditampilkan. */
+  heading?: string
   /** Kalimat pembuka di area hijau. Teks biasa, di-escape di sini. */
   lead?: string
   button?: { label: string; url: string }
   /** Label oranye di atas judul, khusus Premium. */
   tag?: string
+  /** Baris <tr> yang sudah aman, di antara area hijau dan body. Dipakai blok email blast. */
+  rows?: string
   /** HTML yang sudah aman, isi area putih. */
   body: string
   /** HTML yang sudah aman, keterangan di bawah kartu. */
@@ -91,7 +94,7 @@ export function renderEmail(e: EmailLayout): string {
 <tr><td align="center" style="padding:28px 14px;">
 <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="cd" style="width:100%; max-width:560px; background-color:#ffffff; border:1px solid #e3e6e1; border-radius:22px;">
-<tr><td bgcolor="#147a3d" class="px" style="background-color:#147a3d; border-radius:21px 21px 0 0; padding:26px 36px 32px 36px;">
+${e.heading ? `<tr><td bgcolor="#147a3d" class="px" style="background-color:#147a3d; border-radius:21px 21px 0 0; padding:26px 36px 32px 36px;">
   <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
     <td valign="middle" style="width:40px;"><img src="${logoUrl()}" width="40" height="40" alt="" style="display:block; width:40px; height:40px;"></td>
     <td valign="middle" style="padding-left:10px; font-family:${FONT}; font-size:19px; line-height:24px; font-weight:700; color:#ffffff;">${escapeHtml(brand)}</td>
@@ -100,8 +103,10 @@ export function renderEmail(e: EmailLayout): string {
   <h1 class="h1" style="margin:${e.tag ? 14 : 26}px 0 0 0; font-family:${FONT}; font-size:32px; line-height:39px; font-weight:700; letter-spacing:-0.6px; color:#ffffff;">${escapeHtml(e.heading)}</h1>
   ${e.lead ? `<p style="margin:10px 0 0 0; font-family:${FONT}; font-size:16px; line-height:25px; color:#e6f7ec;">${escapeHtml(e.lead)}</p>` : ''}
   ${e.button ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;"><tr><td align="center" bgcolor="#ffe45c" style="background-color:#ffe45c; border-radius:14px;"><a href="${escapeHtml(e.button.url)}" style="display:block; padding:15px 28px; font-family:${FONT}; font-size:16px; line-height:20px; font-weight:700; color:#1b1f1b; text-decoration:none; border-radius:14px;">${escapeHtml(e.button.label)}</a></td></tr></table>` : ''}
-</td></tr>
-<tr><td class="px" style="padding:28px 36px 30px 36px;">
+</td></tr>` : ''}
+${e.rows ? `<tr><td class="gap" style="height:${e.heading ? 14 : 0}px; font-size:1px; line-height:1px;"></td></tr>
+${e.rows}` : ''}
+<tr><td class="px" style="padding:${e.rows ? 14 : 28}px 36px 30px 36px;">
 ${e.body}
 </td></tr>
 </table>

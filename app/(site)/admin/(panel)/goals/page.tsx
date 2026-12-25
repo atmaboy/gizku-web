@@ -69,7 +69,7 @@ export default function GoalsPage() {
 
   if (!cfg || !saved) {
     return (
-      <AdminPage title="Goals & Tracker" breadcrumb={[{ label: 'Goals & Tracker' }]}>
+      <AdminPage title="Goals & tracker" breadcrumb={[{ label: 'Goals & tracker' }]}>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <div className="xl:col-span-8 flex flex-col gap-5">{[0, 1, 2].map(i => <Skeleton key={i} className="h-[220px] rounded-md" />)}</div>
           <div className="xl:col-span-4 flex flex-col gap-5">{[0, 1].map(i => <Skeleton key={i} className="h-[260px] rounded-md" />)}</div>
@@ -113,8 +113,8 @@ export default function GoalsPage() {
 
   return (
     <AdminPage
-      title="Goals & Tracker"
-      breadcrumb={[{ label: 'Goals & Tracker' }]}
+      title="Goals & tracker"
+      breadcrumb={[{ label: 'Goals & tracker' }]}
       actions={<Badge variant={saved.enabled ? 'soft' : 'light'}>{saved.enabled ? 'Fitur aktif' : 'Fitur nonaktif'}</Badge>}
     >
       <Alert variant="light" icon={Shield}>Setiap perubahan di halaman ini wajib dikonfirmasi dengan password admin.</Alert>

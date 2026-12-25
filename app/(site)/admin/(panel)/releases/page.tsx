@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 export default function ReleasesPage() {
   return (
-    <AdminPage title="Rilis & Fitur" breadcrumb={[{ label: 'Sistem' }, { label: 'Rilis & Fitur' }]}>
+    <AdminPage title="Rilis & fitur" breadcrumb={[{ label: 'Sistem' }, { label: 'Rilis & fitur' }]}>
       <ReleasesView
         data={{
           web: { features: FEATURES.web, releases: RELEASES.web },

@@ -81,7 +81,7 @@ export default function WhitelistPage() {
   const msgTone = msg.kind === 'error' ? 'text-danger-text' : msg.kind === 'success' ? 'text-success' : 'text-secondary'
 
   return (
-    <AdminPage title="Whitelist Domain" breadcrumb={[{ label: 'Blast Notifikasi', href: '/admin/blast' }, { label: 'Whitelist Domain' }]}>
+    <AdminPage title="Whitelist domain" breadcrumb={[{ label: 'Blast notifikasi', href: '/admin/blast' }, { label: 'Whitelist domain' }]}>
       <Alert variant="info" icon={Globe}>
         Blast Push hanya boleh membuka tautan web dari domain di daftar ini. Tautan dibuka di webview dalam aplikasi Gizku, dan app ikut mengecek daftar ini sebelum membukanya.
       </Alert>

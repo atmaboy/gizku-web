@@ -194,7 +194,7 @@ export default function TelegramAdminPage() {
   )
 
   if (loading && !summary) return (
-    <AdminPage title="Telegram Bot" breadcrumb={[{ label: 'Telegram Bot' }]}>
+    <AdminPage title="Telegram bot" breadcrumb={[{ label: 'Telegram bot' }]}>
       {header}
       <div className="grid grid-cols-2 xl:grid-cols-3 gap-5 max-lg:gap-3">{[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} className="h-[90px] rounded-md" />)}</div>
       <Skeleton className="h-[320px] rounded-md" />
@@ -202,7 +202,7 @@ export default function TelegramAdminPage() {
   )
 
   if (error) return (
-    <AdminPage title="Telegram Bot" breadcrumb={[{ label: 'Telegram Bot' }]}>
+    <AdminPage title="Telegram bot" breadcrumb={[{ label: 'Telegram bot' }]}>
       <Alert variant="danger" icon={AlertOctagon} title="Error:" action={<Button variant="outline-danger" size="sm" icon={RefreshCw} onClick={fetchData}>Coba lagi</Button>}>
         {error}
       </Alert>
@@ -222,7 +222,7 @@ export default function TelegramAdminPage() {
   ]
 
   return (
-    <AdminPage title="Telegram Bot" breadcrumb={[{ label: 'Telegram Bot' }]}>
+    <AdminPage title="Telegram bot" breadcrumb={[{ label: 'Telegram bot' }]}>
       {header}
 
       {summary && (

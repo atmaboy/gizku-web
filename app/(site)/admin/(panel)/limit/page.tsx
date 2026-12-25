@@ -398,7 +398,7 @@ export default function AdminLimitPage() {
   )
 
   return (
-    <AdminPage title="Request Limit" breadcrumb={[{ label: 'Request Limit' }]}>
+    <AdminPage title="Request limit" breadcrumb={[{ label: 'Request limit' }]}>
       <Alert variant="light">
         Review pengajuan penambahan limit analisa harian, riwayat limit user, dan konfigurasi rekening/tier/fitur.
       </Alert>
@@ -546,7 +546,7 @@ export default function AdminLimitPage() {
 
               <Card
                 icon={History}
-                title={ledgerUserName ?? 'Riwayat Limit'}
+                title={ledgerUserName ?? 'Riwayat limit'}
                 subtitle="Riwayat pemakaian & penambahan limit"
                 className="xl:col-span-8"
                 noPadding

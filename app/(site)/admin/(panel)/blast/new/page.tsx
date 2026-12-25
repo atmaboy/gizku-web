@@ -8,19 +8,19 @@ import TapStep from '@/components/admin/blast/compose/TapStep'
 import RecipientStep from '@/components/admin/blast/compose/RecipientStep'
 import SendStep from '@/components/admin/blast/compose/SendStep'
 import BlastPreview, { RecipientCard } from '@/components/admin/blast/compose/Preview'
-import { useBlastForm } from '@/components/admin/blast/compose/useBlastForm'
+import { useBlast } from '@/components/admin/blast/compose/BlastFormContext'
 
 export default function BlastComposePage() {
-  const f = useBlastForm()
+  const f = useBlast()
   const schedule = f.sendMode === 'schedule'
-  const count = f.dupActive ? f.dupCount : f.targetType === 'all' ? f.estimate?.targeted ?? 0 : f.usernames.length
+  const count = f.dupActive ? f.dupCount : f.targetType === 'all' || f.isEmail ? f.estimate?.targeted ?? 0 : f.usernames.length
   const unit = f.isEmail ? 'email' : 'user'
   const channelName = f.isPush ? 'Push' : f.isTelegram ? 'Telegram' : 'Email'
   const when = f.date && f.hour ? `${f.date.split('-').reverse().join('/')} ${f.hour}.00 WIB` : ''
 
   if (f.loadingDuplicate) {
     return (
-      <AdminPage title="Duplikat Blast" breadcrumb={[{ label: 'Blast Notifikasi', href: '/admin/blast' }, { label: 'Duplikat' }]}>
+      <AdminPage title="Duplikat blast" breadcrumb={[{ label: 'Blast notifikasi', href: '/admin/blast' }, { label: 'Duplikat' }]}>
         <Card><LoadingPanel label="Memuat batch sumber..." /></Card>
       </AdminPage>
     )
@@ -37,7 +37,7 @@ export default function BlastComposePage() {
   )
 
   return (
-    <AdminPage title={f.duplicate ? 'Duplikat Blast' : 'Buat Blast Baru'} breadcrumb={[{ label: 'Blast Notifikasi', href: '/admin/blast' }, { label: 'Kirim Baru' }]}>
+    <AdminPage title={f.duplicate ? 'Duplikat blast' : 'Buat blast baru'} breadcrumb={[{ label: 'Blast notifikasi', href: '/admin/blast' }, { label: 'Kirim baru' }]}>
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 max-lg:gap-4 items-start">
         <Card outline="brand" className="xl:col-span-8" footer={actions}>
           <ChannelStep f={f} />

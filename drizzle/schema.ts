@@ -4,6 +4,9 @@ import {
   serial, date, jsonb, timestamp, bigint, index, uniqueIndex, primaryKey, char, type AnyPgColumn } from 'drizzle-orm/pg-core'
 import { relations } from 'drizzle-orm'
 
+import type { EmailBlock } from '../lib/blastEmailBlocks'
+import type { NotificationBlock } from '../lib/notificationBlocks'
+
 export const adminConfig = pgTable('admin_config', {
   id:        serial('id').primaryKey(),
   key:       text('key').unique().notNull(),
@@ -41,6 +44,7 @@ export const users = pgTable('users', {
   // Ganti email pada akun terverifikasi: alamat baru menunggu di sini sampai tautannya dibuka (sql/033).
   pendingEmail:   text('pending_email'),
   pendingEmailAt: timestamp('pending_email_at', { withTimezone: true }),
+  emailBlastStoppedAt: timestamp('email_blast_stopped_at', { withTimezone: true }), // tidak menerima email blast (sql/035)
 }, t => ({ usernameIdx: index('idx_users_username').on(t.username) }))
 
 export const meals = pgTable('meals', {
@@ -346,6 +350,8 @@ export const notificationBlasts = pgTable('notification_blasts', {
   linkType:        text('link_type').notNull().default('detail'), // 'detail' | 'screen' | 'url'
   linkValue:       text('link_value'),
   delivery:        text('delivery').notNull().default('push'),    // 'push' (banner + inbox) | 'silent' (inbox only)
+  emailBlocks:     jsonb('email_blocks').$type<EmailBlock[]>(),          // isi email dari editor blok (sql/034)
+  detailBlocks:    jsonb('detail_blocks').$type<NotificationBlock[]>(),  // isi halaman detail notifikasi (sql/036)
   failureReason:   text('failure_reason'),                         // why the whole blast failed before sending (e.g. link domain no longer whitelisted)
   status:          text('status').notNull().default('scheduled'), // scheduled|sending|completed|cancelled|failed
   scheduledAt:     timestamp('scheduled_at', { withTimezone: true }),

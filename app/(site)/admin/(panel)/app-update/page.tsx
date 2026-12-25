@@ -3,7 +3,7 @@ import AppUpdateView from '@/components/admin/app-update/AppUpdateView'
 
 export default function AppUpdatePage() {
   return (
-    <AdminPage title="Update Aplikasi" breadcrumb={[{ label: 'Sistem' }, { label: 'Update Aplikasi' }]}>
+    <AdminPage title="Update aplikasi" breadcrumb={[{ label: 'Sistem' }, { label: 'Update aplikasi' }]}>
       <AppUpdateView />
     </AdminPage>
   )
