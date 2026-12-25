@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { htmlToText } from '@/lib/htmlToText'
 
 const FROM = 'Gizku <no-reply@gizku.com>'
 
@@ -31,7 +32,7 @@ export function getResendClient(): Resend | null {
  * ganti email — tidak boleh memblokir/menggagalkan alur utama), atau `await`
  * untuk trigger manual (resend, blast) yang perlu melapor sukses/gagal ke user.
  */
-export async function sendEmail(opts: { to: string; subject: string; html: string; from?: string }): Promise<{ id: string | null }> {
+export async function sendEmail(opts: { to: string; subject: string; html: string; text?: string; from?: string }): Promise<{ id: string | null }> {
   const resend = getResendClient()
   if (!resend) throw new Error('RESEND_API_KEY tidak diset')
 
@@ -40,6 +41,7 @@ export async function sendEmail(opts: { to: string; subject: string; html: strin
     to: opts.to,
     subject: opts.subject,
     html: opts.html,
+    text: opts.text ?? htmlToText(opts.html),
   })
   if (error) throw new EmailSendError(`Resend error: ${error.message}`, error.name, error.statusCode)
   return { id: data?.id ?? null }

@@ -11,6 +11,7 @@ import { sendVerificationEmailInBackground } from '@/lib/emailVerification'
 import { getBetaOptinConfig } from '@/lib/betaOptinConfig'
 import { parseAppClient, recordAppClient } from '@/lib/appClient'
 import { requestPasswordReset, resetPasswordWithToken } from '@/lib/passwordReset'
+import { requestLang } from '@/lib/emailLang.server'
 import { revokeAccountAccess } from '@/lib/accountAccess.server'
 import { createKeyedLimit } from '@/lib/rateLimiter'
 import { and, eq } from 'drizzle-orm'
@@ -79,7 +80,7 @@ export async function POST(req: NextRequest) {
       const token = await signUserToken({ userId: user.id, username: user.username })
 
       // Non-blocking — verifikasi email bukan syarat menyelesaikan pendaftaran.
-      sendVerificationEmailInBackground({ userId: user.id, email: trimmedEmail, username: user.username })
+      sendVerificationEmailInBackground({ userId: user.id, email: trimmedEmail, username: user.username, lang: requestLang(req) })
 
       return ok({ token, user: { id: user.id, username: user.username } })
     } catch {
@@ -211,11 +212,11 @@ export async function POST(req: NextRequest) {
 
     if (identifier.includes('@')) {
       // Tidak ditunggu: lama respons tidak boleh membocorkan apakah emailnya terdaftar.
-      void requestPasswordReset(identifier).catch(e => console.error('[auth] gagal mengirim tautan reset', e))
+      void requestPasswordReset(identifier, requestLang(req)).catch(e => console.error('[auth] gagal mengirim tautan reset', e))
       return ok({ status: 'check_email' })
     }
     try {
-      return ok(await requestPasswordReset(identifier))
+      return ok(await requestPasswordReset(identifier, requestLang(req)))
     } catch (e) {
       console.error('[auth] gagal mengirim tautan reset', e)
       return err('Gagal mengirim email. Coba lagi nanti.', 502, 'send_failed')

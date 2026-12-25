@@ -12,6 +12,7 @@
  * POST ?action=cancel                     — batalkan batch yang masih 'scheduled'
  * POST ?action=check_receipts             — cek status delivery asli (Expo push receipts) untuk 1 batch
  */
+import { emailBlockError, parseEmailBlocks } from '@/lib/blastEmailBlocks'
 import { NextRequest } from 'next/server'
 import { db } from '@/lib/db'
 import { users, telegramUsers, notificationBlasts, notificationBlastRecipients } from '@/drizzle/schema'
@@ -247,6 +248,12 @@ async function handlePost(req: NextRequest) {
     if (channel === 'email' && !title) return err('Subjek email diperlukan')
     if (!messageBody) return err(channel === 'telegram' ? 'Isi chat Telegram diperlukan' : channel === 'email' ? 'Isi email diperlukan' : 'Isi pesan diperlukan')
     if (messageBody.length > maxBodyLength) return err(`Isi pesan maksimum ${maxBodyLength} karakter`)
+    if (channel === 'email') {
+      const blocks = parseEmailBlocks(messageBody)
+      if (!blocks.length) return err('Isi email diperlukan')
+      const blockError = blocks.map(emailBlockError).find(Boolean)
+      if (blockError) return err(blockError)
+    }
     if (channel === 'telegram') {
       const { images, text } = splitTelegramBody(messageBody)
       if (images.length > TELEGRAM_MAX_IMAGES) return err(`Maksimal ${TELEGRAM_MAX_IMAGES} gambar per pesan Telegram`)

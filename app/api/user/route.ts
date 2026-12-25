@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { sendVerificationEmailInBackground, resendVerification, cancelEmailChange } from '@/lib/emailVerification'
+import { requestLang } from '@/lib/emailLang.server'
 import { db } from '@/lib/db'
 import { users, meals, dailyUsage, telegramUsers, userGoals, premiumInterestEvents } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
@@ -176,7 +177,7 @@ export async function POST(req: NextRequest) {
       // Email terverifikasi tetap aktif (termasuk untuk lupa password) sampai alamat baru dibuktikan.
       await db.update(users).set({ pendingEmail: trimmedEmail, pendingEmailAt: new Date(), updatedAt: new Date() })
         .where(eq(users.id, user.userId))
-      sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username })
+      sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username, lang: requestLang(req) })
       return ok({ message: 'Tautan verifikasi dikirim ke email baru', pendingEmail: trimmedEmail })
     }
 
@@ -185,13 +186,13 @@ export async function POST(req: NextRequest) {
     // atau belum.
     await db.update(users).set({ email: trimmedEmail, emailVerifiedAt: null, pendingEmail: null, pendingEmailAt: null, updatedAt: new Date() })
       .where(eq(users.id, user.userId))
-    sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username })
+    sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username, lang: requestLang(req) })
 
     return ok({ message: 'Email berhasil disimpan' })
   }
 
   if (action === 'resend_verification') {
-    const result = await resendVerification(user.userId)
+    const result = await resendVerification(user.userId, requestLang(req))
     if (!result.ok && result.code === 'already_verified') return err('Email sudah terverifikasi', 409)
     if (!result.ok && result.code === 'rate_limited')
       return err('Batas 3x pengiriman dalam 24 jam tercapai, coba lagi nanti', 429)

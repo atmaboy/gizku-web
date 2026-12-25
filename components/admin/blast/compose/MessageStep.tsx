@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { fmtMB } from '@/lib/pushImage'
 import { TELEGRAM_MAX_IMAGES } from '@/lib/blastContent'
 import { BANNER_INPUT_MAX_MB, MAX_IMAGE_MB, PUSH_BODY_MAX, PUSH_TITLE_MAX, TELEGRAM_IMAGE_TYPES, type Lang } from './constants'
+import EmailBlocks from './EmailBlocks'
 import { Count, Row, Step } from './parts'
 import type { BlastForm } from './useBlastForm'
 
@@ -16,7 +17,7 @@ export default function MessageStep({ f }: { f: BlastForm }) {
   const titleMax = isEmail ? 150 : PUSH_TITLE_MAX
   const bodyMax = isPush ? PUSH_BODY_MAX : f.bodyMax
   const both = !!(f.title.trim() && f.body.trim() && f.titleEn.trim() && f.bodyEn.trim())
-  const done = !!f.batchName.trim() && !!f.body.trim() && (isTelegram || !!f.title.trim()) && !f.enHalfFilled && !f.bannerTooLarge
+  const done = !!f.batchName.trim() && !!f.body.trim() && (isTelegram || !!f.title.trim()) && f.emailOk && !f.enHalfFilled && !f.bannerTooLarge
 
   return (
     <Step n={2} title="Pesan" done={done}>
@@ -43,17 +44,19 @@ export default function MessageStep({ f }: { f: BlastForm }) {
         </Row>
       )}
 
+      {isEmail ? <EmailBlocks f={f} /> : (
       <Row label="Isi" htmlFor="blast-body">
         <Textarea
           id="blast-body"
           ref={f.bodyRef}
           value={body}
           onChange={e => (en ? f.setBodyEn : f.setBody)(e.target.value.slice(0, bodyMax))}
-          rows={isEmail ? 10 : 4}
+          rows={4}
           placeholder={en ? 'Write the message here...' : 'Tulis isi pesan di sini...'}
         />
         <Count n={body.length} max={bodyMax} />
       </Row>
+      )}
 
       {isPush ? (
         <Row label="Gambar" info={<>JPEG/PNG/WebP, maks {BANNER_INPUT_MAX_MB}MB. Otomatis di-crop 2:1 dan dikompres ke bawah 1 MB (batas push Android). Hanya tampil di banner push, tidak di halaman Notifikasi.</>}>
@@ -77,22 +80,20 @@ export default function MessageStep({ f }: { f: BlastForm }) {
             </p>
           )}
         </Row>
-      ) : (
+      ) : isTelegram && (
         <Row
           label="Gambar"
-          info={isTelegram
-            ? <>JPEG/PNG/WebP, maks {MAX_IMAGE_MB}MB. Gambar dikirim sebagai foto (album kalau lebih dari satu), teksnya jadi caption.</>
-            : <>JPEG/PNG/WebP/GIF, maks {MAX_IMAGE_MB}MB, bisa diberi tautan. Baris gambar di isi email: <code>![](url)</code> atau <code>[![](url)](tujuan)</code>.</>}
+          info={<>JPEG/PNG/WebP, maks {MAX_IMAGE_MB}MB. Gambar dikirim sebagai foto (album kalau lebih dari satu), teksnya jadi caption.</>}
         >
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline" size="sm" icon={ImagePlus} loading={f.uploadingImage}
-              disabled={f.uploadingImage || (isTelegram && f.telegramImageCount >= TELEGRAM_MAX_IMAGES)}
+              disabled={f.uploadingImage || f.telegramImageCount >= TELEGRAM_MAX_IMAGES}
               onClick={() => f.imageInputRef.current?.click()}
             >
               {f.uploadingImage ? 'Mengupload…' : 'Sisipkan gambar'}
             </Button>
-            {isTelegram && <span className="text-sm text-secondary tabular-nums">{f.telegramImageCount}/{TELEGRAM_MAX_IMAGES} gambar</span>}
+            <span className="text-sm text-secondary tabular-nums">{f.telegramImageCount}/{TELEGRAM_MAX_IMAGES} gambar</span>
           </div>
           <input ref={f.imageInputRef} type="file" accept={f.imageTypes.join(',')} className="hidden"
             onChange={e => { const file = e.target.files?.[0]; if (file) f.handleImageFile(file); e.target.value = '' }} />

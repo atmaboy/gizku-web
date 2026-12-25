@@ -1,6 +1,7 @@
 'use client'
 import GizkuLogo from '@/components/GizkuLogo'
-import { EmailBodyPreview, TelegramBodyPreview } from '@/components/admin/blast/BlastBodyPreview'
+import EmailPreview from '@/components/admin/blast/EmailPreview'
+import { TelegramBodyPreview } from '@/components/admin/blast/BlastBodyPreview'
 import { Card } from '@/components/admin/ui'
 import { cn } from '@/lib/utils'
 import AppScreenMock, { screenName } from './AppScreenMock'
@@ -90,17 +91,7 @@ export default function BlastPreview({ f }: { f: BlastForm }) {
       </div>
     )
   }
-  return (
-    <div className="rounded-md overflow-hidden border border-border">
-      <div className="px-3.5 py-2.5 border-b border-border bg-sunken">
-        <p className="text-base font-semibold text-primary break-words">{f.title || 'Subjek email'}</p>
-        <p className="text-sm text-secondary break-words">{f.selectedSender.label} &lt;{f.selectedSender.address}&gt;</p>
-      </div>
-      <div className="px-3.5 py-3 max-h-[360px] overflow-y-auto text-[13px] text-ink-900 leading-relaxed">
-        <EmailBodyPreview text={f.body} />
-      </div>
-    </div>
-  )
+  return <EmailPreview subject={f.title} body={f.body} sender={f.fromAddress} />
 }
 
 export function RecipientCard({ f }: { f: BlastForm }) {
