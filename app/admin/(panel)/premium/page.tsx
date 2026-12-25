@@ -122,9 +122,9 @@ export default function PremiumPackagesPage() {
               <div role="radiogroup" aria-label="Status pembelian" className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                 {MODES.map(m => (
                   <button key={m.key} type="button" role="radio" aria-checked={sale.mode === m.key} onClick={() => set(c => { c.mode = m.key })}
-                    className={cn('text-left rounded-md px-3.5 py-3 flex gap-2.5 items-start border', sale.mode === m.key ? 'border-2 border-brand bg-green-50' : 'border-border-strong bg-surface')}>
-                    <span className={cn('mt-0.5 size-4 rounded-full shrink-0 bg-white', sale.mode === m.key ? 'border-[5px] border-brand' : 'border-[1.5px] border-sand-400')} />
-                    <span><span className="block text-base font-semibold text-primary">{m.title}</span><span className="block text-sm text-bark-700 mt-0.5">{m.sub}</span></span>
+                    className={cn('text-left rounded-md px-3.5 py-3 flex gap-2.5 items-start border', sale.mode === m.key ? 'border-2 border-brand bg-green-100' : 'border-border-strong bg-surface')}>
+                    <span className={cn('mt-0.5 size-4 rounded-full shrink-0 bg-white', sale.mode === m.key ? 'border-[5px] border-brand' : 'border-[1.5px] border-ink-500')} />
+                    <span><span className="block text-base font-semibold text-primary">{m.title}</span><span className="block text-sm text-ink-900 mt-0.5">{m.sub}</span></span>
                   </button>
                 ))}
               </div>
@@ -142,7 +142,7 @@ export default function PremiumPackagesPage() {
                   </div>
                   <div className="flex items-center gap-3 p-2.5 border border-border rounded-md">
                     <Switch checked={sale.platforms.ios} onChange={v => set(c => { c.platforms.ios = v })} ariaLabel="iOS" />
-                    <div><div className="text-base font-semibold">iOS</div><div className="text-sm text-honey-700">Biarkan mati sampai In-App Purchase tersedia.</div></div>
+                    <div><div className="text-base font-semibold">iOS</div><div className="text-sm text-warning-text">Biarkan mati sampai In-App Purchase tersedia.</div></div>
                   </div>
                 </div>
               </fieldset>
@@ -173,14 +173,14 @@ export default function PremiumPackagesPage() {
                       const appr = p.kind === 'approval'
                       const name = planName(p)
                       return (
-                        <tr key={p.key} className={cn('border-t border-border', appr && 'bg-[#fdfbf7]')}>
+                        <tr key={p.key} className={cn('border-t border-border', appr && 'bg-grey-50')}>
                           <td className="p-2.5"><Switch checked={p.active} onChange={v => setPlan(p.key, x => { x.active = v })} ariaLabel={`Aktifkan paket ${name}`} /></td>
                           <td className="p-2.5 font-semibold">{appr ? cap(p.key) : name}</td>
                           <td className="p-2.5">
                             {appr ? (
-                              <span title={DAYS_TOOLTIP} className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full bg-[#e2edde] text-[#305f29]"><ShieldCheck size={14} aria-hidden />Persetujuan admin</span>
+                              <span title={DAYS_TOOLTIP} className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full bg-success-tint text-success"><ShieldCheck size={14} aria-hidden />Persetujuan admin</span>
                             ) : (
-                              <span title={PAY_TOOLTIP} className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full bg-[#f3ecdf] text-[#4a4038]"><CreditCard size={14} aria-hidden />Bayar</span>
+                              <span title={PAY_TOOLTIP} className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full bg-grey-100 text-ink-900"><CreditCard size={14} aria-hidden />Bayar</span>
                             )}
                           </td>
                           <td className="p-2.5">
@@ -188,9 +188,9 @@ export default function PremiumPackagesPage() {
                               <span className="inline-flex items-center gap-1.5">
                                 <Input type="number" inputMode="numeric" min={1} max={365} className="w-[80px]" aria-label={`Durasi ${name} (hari)`} value={p.duration.value}
                                   onChange={e => setPlan(p.key, x => { x.duration.value = Math.round(Number(e.target.value) || 0) })} />
-                                <span className="text-sm text-bark-700">hari</span>
+                                <span className="text-sm text-ink-900">hari</span>
                               </span>
-                            ) : <span className="text-bark-700">{p.duration.value} bulan kalender</span>}
+                            ) : <span className="text-ink-900">{p.duration.value} bulan kalender</span>}
                           </td>
                           <td className="p-2.5">
                             {appr ? (
@@ -200,10 +200,10 @@ export default function PremiumPackagesPage() {
                                 onChange={e => setPlan(p.key, x => { x.priceIdr = Math.round(Number(e.target.value) || 0) })} />
                             )}
                           </td>
-                          <td className="p-2.5 text-bark-700">{appr ? '-' : `${rp(p.priceIdr / p.duration.value)}/bulan`}</td>
+                          <td className="p-2.5 text-ink-900">{appr ? '-' : `${rp(p.priceIdr / p.duration.value)}/bulan`}</td>
                           <td className="p-2.5">{!appr && pct > 0 ? `Hemat ${pct}%` : '-'}</td>
                           <td className="p-2.5"><input type="radio" name="defplan" aria-label={`Terpilih awal ${name}`} checked={sale.defaultPlan === p.key}
-                            onChange={() => set(c => { c.defaultPlan = p.key })} className="size-[18px] accent-[#3d7833]" /></td>
+                            onChange={() => set(c => { c.defaultPlan = p.key })} className="size-[18px] accent-green-700" /></td>
                         </tr>
                       )
                     })}
@@ -212,7 +212,7 @@ export default function PremiumPackagesPage() {
               </div>
               <p className="text-sm text-secondary leading-relaxed">
                 Label hemat dihitung otomatis dari harga 1 bulan. Paket yang dimatikan tidak tampil di app. Paket yang sedang berjalan tidak berubah.
-                Paket persetujuan masuk ke <Link href="/admin/premium/requests" className="text-green-700 font-semibold underline">Permintaan Paket</Link>.
+                Paket persetujuan masuk ke <Link href="/admin/premium/requests" className="text-link font-semibold underline">Permintaan Paket</Link>.
               </p>
             </div>
           </Card>
@@ -229,10 +229,10 @@ export default function PremiumPackagesPage() {
                   <Switch checked={sale.payment.enabled} onChange={v => set(c => { c.payment.enabled = v })} ariaLabel="Halaman pembayaran aktif" />
                   <div><div className="text-base font-semibold">Halaman pembayaran aktif</div><div className="text-sm text-secondary">Matikan kalau Payment Gateway sedang bermasalah.</div></div>
                 </div>
-                <div role="status" className={cn('flex items-start gap-2.5 px-3.5 py-3 rounded-md border text-sm leading-normal', local.ready ? 'bg-green-50 border-green-200 text-green-800' : 'bg-honey-50 border-honey-300 text-bark-800')}>
-                  <span className={cn('mt-1.5 size-2.5 rounded-full shrink-0', local.ready ? 'bg-brand' : 'bg-honey-500')} />
+                <div role="status" className={cn('flex items-start gap-2.5 px-3.5 py-3 rounded-md border text-sm leading-normal', local.ready ? 'bg-green-100 border-grey-200 text-success' : 'bg-warning-tint border-warning-border text-ink-900')}>
+                  <span className={cn('mt-1.5 size-2.5 rounded-full shrink-0', local.ready ? 'bg-brand' : 'bg-warning')} />
                   <div><strong className="font-semibold">{rd.title}</strong><div>{rd.body}</div>
-                    {serverNotReady && <div className="mt-1 text-honey-700">Server belum siap untuk provider ini (kredensial env belum diatur), jadi user tetap melihat &quot;Pembayaran belum tersedia&quot;.</div>}
+                    {serverNotReady && <div className="mt-1 text-warning-text">Server belum siap untuk provider ini (kredensial env belum diatur), jadi user tetap melihat &quot;Pembayaran belum tersedia&quot;.</div>}
                   </div>
                 </div>
               </div>
@@ -272,7 +272,7 @@ export default function PremiumPackagesPage() {
           <Card icon={Smartphone} title="Pratinjau di app" subtitle="Daftar paket seperti yang dilihat user.">
             <div className="flex flex-col gap-2">
               {preview.map(p => (
-                <div key={p.key} className={cn('flex items-center gap-2.5 px-3 py-2.5 rounded-xl border', p.key === sale.defaultPlan ? 'border-2 border-brand bg-green-50' : 'border-border bg-surface')}>
+                <div key={p.key} className={cn('flex items-center gap-2.5 px-3 py-2.5 rounded-xl border', p.key === sale.defaultPlan ? 'border-2 border-brand bg-green-100' : 'border-border bg-surface')}>
                   <div className="flex-1 min-w-0">
                     {p.kind === 'approval' ? (
                       <>
@@ -281,7 +281,7 @@ export default function PremiumPackagesPage() {
                       </>
                     ) : (
                       <>
-                        <div className="text-base font-semibold">{p.months} bulan {p.savePct > 0 && <span className="text-[11px] font-bold px-1.5 py-px rounded-full bg-[#e2edde] text-[#305f29]">Hemat {p.savePct}%</span>}</div>
+                        <div className="text-base font-semibold">{p.months} bulan {p.savePct > 0 && <span className="text-[11px] font-bold px-1.5 py-px rounded-full bg-success-tint text-success">Hemat {p.savePct}%</span>}</div>
                         <div className="text-xs text-secondary">{rp(p.perMonthIdr)}/bulan</div>
                       </>
                     )}
@@ -294,11 +294,11 @@ export default function PremiumPackagesPage() {
                   <Lock size={14} aria-hidden />{paidSoonLabel} · Segera
                 </div>
               )}
-              {preview.length === 0 && <p className="text-sm text-rose-600">Tidak ada paket aktif. Tombol Aktifkan di app akan kembali ke &quot;Segera hadir&quot;.</p>}
+              {preview.length === 0 && <p className="text-sm text-danger-text">Tidak ada paket aktif. Tombol Aktifkan di app akan kembali ke &quot;Segera hadir&quot;.</p>}
             </div>
           </Card>
           <Card icon={Shield} title="Catatan kepatuhan">
-            <div className="text-sm leading-relaxed text-bark-700 flex flex-col gap-2">
+            <div className="text-sm leading-relaxed text-ink-900 flex flex-col gap-2">
               <p>Google Play mewajibkan Google Play Billing untuk langganan digital. Pembayaran lewat webview Payment Gateway hanya diizinkan lewat program User Choice Billing (Indonesia termasuk), dengan Google Play Billing tetap ditawarkan berdampingan.</p>
               <p>App Store mewajibkan In-App Purchase untuk iOS.</p>
             </div>

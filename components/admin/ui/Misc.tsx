@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const AVATAR_TONE = {
-  green:    'bg-green-100 text-green-800',
+  green:    'bg-green-100 text-success',
   brand:    'bg-brand text-white',
   telegram: 'bg-tgc-50 text-tgc-700',
   sand:     'bg-muted text-secondary',
@@ -27,7 +27,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
 }) {
   return (
     <div className={cn('flex flex-col items-center justify-center text-center p-12 max-lg:p-8', className)}>
-      <Icon size={36} className="text-sand-300 mb-3" aria-hidden />
+      <Icon size={36} className="text-grey-300 mb-3" aria-hidden />
       <p className="text-base font-semibold text-primary">{title}</p>
       {description && <p className="text-sm text-secondary mt-1 max-w-md leading-normal">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -44,7 +44,7 @@ export function ListRow({ leading, title, meta, trailing, href, onClick, classNa
   leading?: React.ReactNode; title: React.ReactNode; meta?: React.ReactNode; trailing?: React.ReactNode
   href?: string; onClick?: () => void; className?: string
 }) {
-  const cls = cn('flex items-center gap-3 px-3.5 py-3 min-h-11 border-t border-border first:border-t-0 w-full text-left', (href || onClick) && 'hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500', className)
+  const cls = cn('flex items-center gap-3 px-3.5 py-3 min-h-11 border-t border-border first:border-t-0 w-full text-left', (href || onClick) && 'hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600', className)
   const inner = (
     <>
       {leading}
@@ -82,10 +82,10 @@ export function KeyValue({ items, className, dense }: { items: { label: React.Re
 
 /** Inline code chip used for slugs, IDs, model names. */
 export function Code({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <code className={cn('px-1.5 py-0.5 rounded-xs bg-muted text-bark-800 text-[12.5px] font-mono break-all', className)}>{children}</code>
+  return <code className={cn('px-1.5 py-0.5 rounded-xs bg-muted text-ink-900 text-[12.5px] font-mono break-all', className)}>{children}</code>
 }
 
 /** Numbered section header (Blast New). */
 export function SectionNumber({ n }: { n: number }) {
-  return <span aria-hidden className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-green-50 text-green-700 text-sm font-bold shrink-0">{n}</span>
+  return <span aria-hidden className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-green-100 text-green-700 text-sm font-bold shrink-0">{n}</span>
 }

@@ -47,14 +47,14 @@ export default function Tabs<T extends string>({ items, value, onChange, variant
             onKeyDown={e => onKey(e, i)}
             className={cn(
               'inline-flex items-center justify-center gap-1.5 text-base whitespace-nowrap transition-colors',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
               variant === 'tabs'
                 ? cn('lg:px-4 lg:py-2.5 lg:rounded-t-sm lg:border lg:border-transparent',
                     active ? 'lg:bg-surface lg:border-border lg:border-b-surface lg:font-semibold lg:text-primary' : 'lg:text-link lg:hover:bg-muted')
                 : cn('lg:px-3.5 lg:py-2 lg:rounded-sm',
                     active ? 'lg:bg-brand lg:text-white lg:font-semibold' : 'lg:text-link lg:hover:bg-muted'),
               'max-lg:min-h-11 max-lg:px-2 max-lg:rounded-sm max-lg:text-[15px]',
-              active ? 'max-lg:bg-brand max-lg:text-white max-lg:font-semibold max-lg:shadow-xs' : 'max-lg:text-bark-800',
+              active ? 'max-lg:bg-brand max-lg:text-white max-lg:font-semibold max-lg:shadow-xs' : 'max-lg:text-ink-900',
             )}
           >
             {it.mobileLabel ? (<><span className="lg:hidden truncate">{it.mobileLabel}</span><span className="max-lg:hidden">{it.label}</span></>) : <span className="truncate">{it.label}</span>}

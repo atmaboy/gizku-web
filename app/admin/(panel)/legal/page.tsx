@@ -308,7 +308,7 @@ export default function LegalDocumentsPage() {
               </>
             }
           >
-            <p className="text-base text-bark-700 leading-normal">{about.id.description || <em className="not-italic text-secondary">Belum diisi</em>}</p>
+            <p className="text-base text-ink-900 leading-normal">{about.id.description || <em className="not-italic text-secondary">Belum diisi</em>}</p>
             <p className="text-sm text-secondary leading-normal mt-2.5"><strong className="text-primary">Disclaimer:</strong> {about.id.disclaimer || '—'}</p>
           </Card>
           <Alert variant="light">
@@ -397,7 +397,7 @@ export default function LegalDocumentsPage() {
           </>
         }
       >
-        <p className="text-base text-bark-700 leading-normal">{confirmReq?.message}</p>
+        <p className="text-base text-ink-900 leading-normal">{confirmReq?.message}</p>
       </Modal>
     </AdminPage>
   )
@@ -463,7 +463,7 @@ function ListView({
               </thead>
               <tbody>
                 {documents.map(doc => (
-                  <tr key={doc.id} className={cn('hover:bg-muted/60 transition-colors', activeId === doc.id && 'bg-green-50 hover:bg-green-50')}>
+                  <tr key={doc.id} className={cn('hover:bg-muted/60 transition-colors', activeId === doc.id && 'bg-green-100 hover:bg-grey-50')}>
                     <td className="px-3 py-2.5 border-t border-border">
                       <p className="text-base font-semibold text-primary">{doc.langs.id.title || <em className="not-italic text-secondary">(tanpa judul)</em>}</p>
                       <p className="text-xs text-secondary mt-0.5">{typeLabel(doc.typeKey)} · /legal/{doc.slug}</p>
@@ -483,11 +483,11 @@ function ListView({
               <ListRow
                 key={doc.id}
                 onClick={() => onEditDoc(doc)}
-                leading={<span aria-hidden className="w-9 h-9 rounded-sm bg-green-50 text-brand flex items-center justify-center shrink-0"><FileText size={18} /></span>}
+                leading={<span aria-hidden className="w-9 h-9 rounded-sm bg-green-100 text-brand flex items-center justify-center shrink-0"><FileText size={18} /></span>}
                 title={doc.langs.id.title || '(tanpa judul)'}
                 meta={<span className="inline-flex items-center gap-2 flex-wrap">{fmtDate(doc.updatedAt)} <LangBadges doc={doc} /></span>}
                 trailing={<ChevronRight size={18} className="text-secondary" aria-hidden />}
-                className={activeId === doc.id ? 'bg-green-50' : undefined}
+                className={activeId === doc.id ? 'bg-green-100' : undefined}
               />
             ))}
           </div>
@@ -608,7 +608,7 @@ function EditorView({
       </div>
 
       <FormField label="Slug" help="URL publik dibentuk dari judul Bahasa Indonesia.">
-        <div className="bg-sunken border border-border rounded-sm px-3 py-2 text-sm text-bark-700 font-mono break-all">/legal/{slugPreview}</div>
+        <div className="bg-sunken border border-border rounded-sm px-3 py-2 text-sm text-ink-900 font-mono break-all">/legal/{slugPreview}</div>
       </FormField>
     </Card>
   )
@@ -734,7 +734,7 @@ function PreviewPanel({
 
   return createPortal(
     <div className="fixed inset-0 z-[100]">
-      <div className="absolute inset-0 bg-bark-900/45 animate-[fadeIn_150ms_ease-out]" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-scrim animate-[fadeIn_150ms_ease-out]" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role="dialog"
@@ -746,7 +746,7 @@ function PreviewPanel({
         <div className="flex items-center gap-2 px-4 h-14 border-b border-border bg-surface shrink-0">
           <Smartphone size={18} className="text-secondary" aria-hidden />
           <h2 className="text-md font-semibold text-primary flex-1">Preview — Tentang Aplikasi</h2>
-          <button type="button" onClick={onClose} aria-label="Tutup preview" className="w-10 h-10 rounded-sm text-secondary hover:bg-muted flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+          <button type="button" onClick={onClose} aria-label="Tutup preview" className="w-10 h-10 rounded-sm text-secondary hover:bg-muted flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
             <X size={18} aria-hidden />
           </button>
         </div>
@@ -757,14 +757,14 @@ function PreviewPanel({
               type="button"
               aria-pressed={lang === l}
               onClick={() => setLang(l)}
-              className={cn('min-h-9 px-4 rounded-pill text-sm font-semibold border', lang === l ? 'bg-brand text-white border-brand' : 'bg-surface text-bark-800 border-border-strong')}
+              className={cn('min-h-9 px-4 rounded-pill text-sm font-semibold border', lang === l ? 'bg-brand text-white border-brand' : 'bg-surface text-ink-900 border-border-strong')}
             >
               {l.toUpperCase()}
             </button>
           ))}
         </div>
         <div className="flex-1 overflow-y-auto flex justify-center p-5">
-          <div className="w-[300px] bg-sunken border-8 border-bark-900 rounded-[36px] overflow-hidden shadow-md flex flex-col h-[620px] shrink-0">
+          <div className="w-[300px] bg-sunken border-8 border-ink-900 rounded-[36px] overflow-hidden shadow-md flex flex-col h-[620px] shrink-0">
             <div className="flex justify-between px-[18px] pt-2.5 pb-1 text-xs font-bold text-primary shrink-0">
               <span>9:41</span><span aria-hidden>•••</span>
             </div>
@@ -774,7 +774,7 @@ function PreviewPanel({
                 <div className="text-center pt-4 pb-2.5">
                   <div className="text-[21px] font-bold text-primary">Gizku</div>
                   <div className="text-xs text-secondary mt-1">Versi {process.env.NEXT_PUBLIC_APP_VERSION ?? '1.2.0'}</div>
-                  <p className="text-xs text-bark-700 leading-normal mt-2.5">{aboutLang.description}</p>
+                  <p className="text-xs text-ink-900 leading-normal mt-2.5">{aboutLang.description}</p>
                 </div>
                 <div className="bg-surface border border-border rounded-lg mt-3.5 overflow-hidden">
                   {documents.map(d => (
@@ -792,7 +792,7 @@ function PreviewPanel({
                     <span className="text-secondary font-medium inline-flex items-center gap-0.5">gizku.com <ChevronRight size={14} aria-hidden /></span>
                   </div>
                 </div>
-                <div className="bg-muted rounded-lg mt-3.5 p-3 text-[11px] text-bark-700 leading-normal">
+                <div className="bg-muted rounded-lg mt-3.5 p-3 text-[11px] text-ink-900 leading-normal">
                   <strong>Disclaimer:</strong> {aboutLang.disclaimer}
                 </div>
               </div>

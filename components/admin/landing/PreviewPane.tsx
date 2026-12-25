@@ -58,7 +58,7 @@ export function PreviewFrame({ device, highlight, className }: { device: Preview
   const frameH = h > 0 ? (h - pad) / scale : 800
 
   return (
-    <div ref={box} className={cn('relative w-full h-full overflow-hidden bg-sand-100', className)}>
+    <div ref={box} className={cn('relative w-full h-full overflow-hidden bg-grey-100', className)}>
       {!ready && (
         <div aria-hidden className="absolute inset-0 p-4 flex flex-col gap-3">
           <div className="gizku-skeleton h-10 rounded-md" />
@@ -104,7 +104,7 @@ export default function PreviewPane({ highlight }: { highlight: BuilderSection |
               aria-pressed={device === d}
               onClick={() => setDevice(d)}
               className={cn(
-                'inline-flex items-center gap-1.5 min-h-8 px-3 rounded-sm text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
+                'inline-flex items-center gap-1.5 min-h-8 px-3 rounded-sm text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
                 device === d ? 'bg-surface text-primary shadow-xs' : 'text-secondary hover:text-primary',
               )}
             >

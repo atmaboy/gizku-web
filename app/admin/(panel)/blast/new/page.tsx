@@ -473,7 +473,7 @@ export default function BlastComposePage() {
               onClick={() => changeChannel(c.value)}
               className={cn(
                 'flex items-center gap-3 min-h-12 px-3.5 rounded-sm border text-[15px] font-medium text-left transition-colors',
-                active ? 'border-2 border-brand bg-green-50 text-green-800' : 'border-border-strong bg-surface text-bark-800',
+                active ? 'border-2 border-brand bg-green-100 text-green-800' : 'border-border-strong bg-surface text-ink-900',
               )}
             >
               <c.icon size={18} aria-hidden className={active ? 'text-brand' : 'text-secondary'} />
@@ -497,14 +497,14 @@ export default function BlastComposePage() {
                   key={s.value}
                   className={cn(
                     'relative flex gap-2.5 rounded-sm px-3.5 py-3 cursor-pointer transition-colors',
-                    active ? 'border-2 border-brand bg-green-50' : 'border border-border-strong hover:bg-muted',
+                    active ? 'border-2 border-brand bg-green-100' : 'border border-border-strong hover:bg-muted',
                   )}
                 >
-                  <input type="radio" name="sender" value={s.value} checked={active} onChange={() => setFromAddress(s.value)} className="mt-1 accent-[var(--green-600)]" />
+                  <input type="radio" name="sender" value={s.value} checked={active} onChange={() => setFromAddress(s.value)} className="mt-1 accent-[var(--green-700)]" />
                   <span className="min-w-0">
                     <span className="block text-base font-semibold text-primary">{s.label}</span>
                     <span className="block text-sm text-secondary">{s.address}</span>
-                    <span className="block text-sm text-bark-700 mt-1 leading-normal">{s.hint}</span>
+                    <span className="block text-sm text-ink-900 mt-1 leading-normal">{s.hint}</span>
                   </span>
                 </label>
               )
@@ -590,7 +590,7 @@ export default function BlastComposePage() {
 
   const idDone = title.trim() !== '' && body.trim() !== ''
   const enDone = titleEn.trim() !== '' && bodyEn.trim() !== ''
-  const tabCheck = (done: boolean) => done ? <Check size={14} aria-hidden className="text-green-600" /> : null
+  const tabCheck = (done: boolean) => done ? <Check size={14} aria-hidden className="text-green-700" /> : null
   const pushContentSection = (
     <div className="flex flex-col gap-4">
       <FormField label="Nama Batch (internal)" htmlFor="blast-batch" help="Untuk memudahkan pencarian di riwayat batch. Tidak ditampilkan ke user.">
@@ -630,7 +630,7 @@ export default function BlastComposePage() {
             />
           </FormField>
         </div>
-        <p className={cn('text-sm mt-2 leading-normal', enHalfFilled ? 'text-rose-600' : 'text-secondary')}>
+        <p className={cn('text-sm mt-2 leading-normal', enHalfFilled ? 'text-danger-text' : 'text-secondary')}>
           {enHalfFilled
             ? 'Versi English harus mengisi judul dan isi, atau dikosongkan dua-duanya.'
             : 'User menerima versi sesuai bahasa yang dipilih di app. Kalau versi English kosong, user English menerima versi Bahasa Indonesia.'}
@@ -656,7 +656,7 @@ export default function BlastComposePage() {
         <input ref={bannerInputRef} type="file" accept={TELEGRAM_IMAGE_TYPES.join(',')} className="hidden"
           onChange={e => { const f = e.target.files?.[0]; if (f) handleBannerFile(f); e.target.value = '' }} />
         {bannerUrl && bannerBytes !== null && (
-          <p className={cn('text-sm mt-1.5 leading-normal', bannerTooLarge ? 'text-rose-600 font-medium' : 'text-secondary')}>
+          <p className={cn('text-sm mt-1.5 leading-normal', bannerTooLarge ? 'text-danger-text font-medium' : 'text-secondary')}>
             Ukuran {fmtMB(bannerBytes)}{bannerTooLarge ? ` — melebihi batas 1 MB untuk push Android, gambar tidak akan tampil. Klik Ganti dan pilih gambar yang sama; akan dikompres otomatis.` : ' — aman untuk push Android.'}
           </p>
         )}
@@ -667,7 +667,7 @@ export default function BlastComposePage() {
 
   const radioCard = (active: boolean) => cn(
     'relative flex gap-2.5 rounded-sm px-3.5 py-3 cursor-pointer transition-colors',
-    active ? 'border-2 border-brand bg-green-50' : 'border border-border-strong hover:bg-muted',
+    active ? 'border-2 border-brand bg-green-100' : 'border border-border-strong hover:bg-muted',
   )
 
   const urlMsg: { tone: 'muted' | 'error' | 'ok'; text: string } = !urlCheck
@@ -684,14 +684,14 @@ export default function BlastComposePage() {
         <legend className="text-base font-semibold text-primary mb-2">Ikon notifikasi</legend>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
           <label className={radioCard(iconMode === 'default')}>
-            <input type="radio" name="icon-mode" checked={iconMode === 'default'} onChange={() => setIconMode('default')} className="mt-1 accent-[var(--green-600)]" />
+            <input type="radio" name="icon-mode" checked={iconMode === 'default'} onChange={() => setIconMode('default')} className="mt-1 accent-[var(--green-700)]" />
             <span className="min-w-0">
               <span className="block text-base font-semibold text-primary">Logo Gizku (default)</span>
               <span className="block text-sm text-secondary leading-normal">Avatar di halaman Notifikasi memakai logo Gizku.</span>
             </span>
           </label>
           <label className={radioCard(iconMode === 'custom')}>
-            <input type="radio" name="icon-mode" checked={iconMode === 'custom'} onChange={() => setIconMode('custom')} className="mt-1 accent-[var(--green-600)]" />
+            <input type="radio" name="icon-mode" checked={iconMode === 'custom'} onChange={() => setIconMode('custom')} className="mt-1 accent-[var(--green-700)]" />
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold text-primary">Ikon khusus</span>
               <span className="block text-sm text-secondary leading-normal">PNG persegi, minimal 128×128 px.</span>
@@ -714,11 +714,11 @@ export default function BlastComposePage() {
         <legend className="text-base font-semibold text-primary mb-2">Saat notifikasi diketuk</legend>
         <div className="flex flex-col gap-2.5">
           <label className={radioCard(linkType === 'detail')}>
-            <input type="radio" name="link-type" checked={linkType === 'detail'} onChange={() => setLinkType('detail')} className="mt-1 accent-[var(--green-600)]" />
+            <input type="radio" name="link-type" checked={linkType === 'detail'} onChange={() => setLinkType('detail')} className="mt-1 accent-[var(--green-700)]" />
             <span className="block text-base font-semibold text-primary">Buka detail notifikasi <span className="font-normal text-secondary">(default)</span></span>
           </label>
           <label className={radioCard(linkType === 'screen')}>
-            <input type="radio" name="link-type" checked={linkType === 'screen'} onChange={() => setLinkType('screen')} className="mt-1 accent-[var(--green-600)]" />
+            <input type="radio" name="link-type" checked={linkType === 'screen'} onChange={() => setLinkType('screen')} className="mt-1 accent-[var(--green-700)]" />
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold text-primary">Buka halaman di app</span>
               <Select aria-label="Halaman tujuan" className="mt-2 lg:max-w-[320px]" value={screenKey} disabled={linkType !== 'screen'} onChange={e => setScreenKey(e.target.value)}>
@@ -727,7 +727,7 @@ export default function BlastComposePage() {
             </span>
           </label>
           <label className={radioCard(linkType === 'url')}>
-            <input type="radio" name="link-type" checked={linkType === 'url'} onChange={() => setLinkType('url')} className="mt-1 accent-[var(--green-600)]" />
+            <input type="radio" name="link-type" checked={linkType === 'url'} onChange={() => setLinkType('url')} className="mt-1 accent-[var(--green-700)]" />
             <span className="min-w-0 flex-1">
               <span className="block text-base font-semibold text-primary">Buka tautan web di dalam aplikasi</span>
               <Input
@@ -737,7 +737,7 @@ export default function BlastComposePage() {
                 onChange={e => setLinkUrl(e.target.value)}
               />
               {linkType === 'url' && (
-                <span id="blast-url-msg" className={cn('block text-sm mt-1.5 leading-normal', urlMsg.tone === 'error' ? 'text-rose-600' : urlMsg.tone === 'ok' ? 'text-green-700' : 'text-secondary')}>
+                <span id="blast-url-msg" className={cn('block text-sm mt-1.5 leading-normal', urlMsg.tone === 'error' ? 'text-danger-text' : urlMsg.tone === 'ok' ? 'text-success' : 'text-secondary')}>
                   {urlMsg.tone === 'ok' && <Check size={14} aria-hidden className="inline mr-1 -mt-0.5" />}
                   {urlMsg.text}{' '}
                   <a href="/admin/blast/whitelist" target="_blank" rel="noreferrer" className="font-semibold text-link hover:underline whitespace-nowrap">Kelola whitelist</a>
@@ -759,7 +759,7 @@ export default function BlastComposePage() {
           { v: 'silent' as const, label: 'Halaman Notifikasi saja (senyap)', hint: 'Tidak ada banner atau bunyi. Muncul sebagai badge lonceng saat user membuka app.' },
         ]).map(o => (
           <label key={o.v} className={radioCard(delivery === o.v)}>
-            <input type="radio" name="delivery" checked={delivery === o.v} onChange={() => setDelivery(o.v)} className="mt-1 accent-[var(--green-600)]" />
+            <input type="radio" name="delivery" checked={delivery === o.v} onChange={() => setDelivery(o.v)} className="mt-1 accent-[var(--green-700)]" />
             <span className="min-w-0">
               <span className="block text-base font-semibold text-primary">{o.label}</span>
               <span className="block text-sm text-secondary leading-normal">{o.hint}</span>
@@ -771,7 +771,7 @@ export default function BlastComposePage() {
   )
 
   const duplicateSection = duplicate && (
-    <div className="rounded-sm border border-green-200 bg-green-50 px-3.5 py-3">
+    <div className="rounded-sm border border-grey-200 bg-green-100 px-3.5 py-3">
       <p className="text-base text-primary flex items-start gap-2">
         <Copy size={16} className="text-green-700 mt-0.5 shrink-0" aria-hidden />
         <span>Penerima dari batch <strong className="font-semibold">{duplicate.name}</strong></span>
@@ -796,7 +796,7 @@ export default function BlastComposePage() {
                 checked={active}
                 disabled={n === 0}
                 onChange={() => setDuplicate({ ...duplicate, mode: o.value })}
-                className="mt-1 accent-[var(--green-600)]"
+                className="mt-1 accent-[var(--green-700)]"
               />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
@@ -827,7 +827,7 @@ export default function BlastComposePage() {
       {targetType === 'all' ? (
         <div className="flex items-center gap-2.5 bg-sunken border border-border rounded-sm px-3.5 py-3 mt-3.5">
           <Users size={16} className="text-secondary shrink-0" aria-hidden />
-          <span className="text-base text-bark-700">
+          <span className="text-base text-ink-900">
             Akan dikirim ke seluruh <strong className="text-primary">{estimate ? `${estimate.targeted} ${channel === 'telegram' ? 'user Bot Telegram' : isEmail ? 'user dengan email terdaftar' : 'user terdaftar'}` : '…'}</strong>{channel === 'telegram' ? ', terhubung akun Gizku atau belum' : ''}.
           </span>
         </div>
@@ -835,12 +835,12 @@ export default function BlastComposePage() {
         <div className="mt-3.5">
           <label htmlFor="blast-target" className="sr-only">{isEmail ? 'Alamat email penerima' : 'Username penerima'}</label>
           <div className="relative">
-            <div className="flex flex-wrap items-center gap-1.5 min-h-[38px] max-lg:min-h-11 rounded-sm border border-border-strong bg-surface px-2 py-1 focus-within:ring-2 focus-within:ring-green-500 focus-within:border-transparent">
+            <div className="flex flex-wrap items-center gap-1.5 min-h-[38px] max-lg:min-h-11 rounded-sm border border-border-strong bg-surface px-2 py-1 focus-within:ring-2 focus-within:ring-blue-600 focus-within:border-transparent">
               {isEmail ? <Mail size={15} className="text-secondary ml-1" aria-hidden /> : <AtSign size={15} className="text-secondary ml-1" aria-hidden />}
               {usernames.map(u => (
-                <span key={u.value} className="inline-flex items-center gap-1 bg-green-50 border border-green-200 text-green-800 text-sm font-medium pl-2.5 pr-1 py-0.5 rounded-pill">
+                <span key={u.value} className="inline-flex items-center gap-1 bg-green-100 border border-grey-200 text-success text-sm font-medium pl-2.5 pr-1 py-0.5 rounded-pill">
                   {u.label}
-                  <button type="button" onClick={() => removeUsername(u.value)} aria-label={`Hapus ${u.label}`} className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+                  <button type="button" onClick={() => removeUsername(u.value)} aria-label={`Hapus ${u.label}`} className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
                     <X size={12} aria-hidden />
                   </button>
                 </span>
@@ -865,7 +865,7 @@ export default function BlastComposePage() {
               <ul role="listbox" aria-label="Saran username" className="absolute z-10 mt-1 w-full bg-surface border border-border rounded-sm shadow-md overflow-hidden list-none m-0 p-0">
                 {suggestions.map(s => (
                   <li key={s.value}>
-                    <button type="button" onClick={() => addFromSuggestion(s)} className="w-full text-left px-3 min-h-10 text-base text-primary hover:bg-green-50 focus-visible:bg-green-50 focus-visible:outline-none">
+                    <button type="button" onClick={() => addFromSuggestion(s)} className="w-full text-left px-3 min-h-10 text-base text-primary hover:bg-green-100 focus-visible:bg-green-100 focus-visible:outline-none">
                       {s.label}
                     </button>
                   </li>
@@ -873,7 +873,7 @@ export default function BlastComposePage() {
               </ul>
             )}
           </div>
-          <p id="blast-target-help" className={cn('text-sm mt-1.5', usernames.length >= maxTargets ? 'text-bark-800 font-medium' : 'text-secondary')}>
+          <p id="blast-target-help" className={cn('text-sm mt-1.5', usernames.length >= maxTargets ? 'text-ink-900 font-medium' : 'text-secondary')}>
             {usernames.length} / {maxTargets} {targetUnitLabel}
             {usernames.length >= maxTargets ? ` — maksimum per batch tercapai.` : ` · tekan Enter untuk menambahkan.`}
             {channel === 'telegram' && ' Dicari berdasarkan username Telegram — baik yang sudah maupun belum menghubungkan akun Gizku.'}
@@ -933,7 +933,7 @@ export default function BlastComposePage() {
               {delivery === 'silent' ? (
                 <p className="rounded-md border border-dashed border-border-strong px-3 py-4 text-sm text-secondary text-center">Mode senyap: tidak ada banner push.</p>
               ) : (
-                <div className="rounded-lg bg-bark-800 p-3 shadow-md">
+                <div className="rounded-lg bg-toast p-3 shadow-md">
                   <div className="flex items-center gap-1.5 mb-2">
                     <div className="w-4 h-4 rounded-full border-2 border-brand flex-shrink-0" aria-hidden />
                     <span className="text-[11px] text-white/70">Gizku · sekarang</span>
@@ -951,7 +951,7 @@ export default function BlastComposePage() {
             </div>
             <div>
               <p className="text-xs font-semibold text-secondary mb-1.5">Halaman Notifikasi</p>
-              <div className="flex gap-3 rounded-md border border-border bg-green-50 p-3.5">
+              <div className="flex gap-3 rounded-md border border-border bg-green-100 p-3.5">
                 <div className="shrink-0">{avatar}</div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start gap-2">
@@ -967,8 +967,8 @@ export default function BlastComposePage() {
         )
       })()}
       {channel === 'telegram' && (
-        <div className="w-full max-w-[300px] mx-auto h-[480px] rounded-[32px] overflow-hidden shadow-md flex flex-col bg-bark-900">
-          <div className="flex items-center gap-2.5 pt-10 pb-3 px-3.5 bg-bark-800 border-b border-white/10">
+        <div className="w-full max-w-[300px] mx-auto h-[480px] rounded-[32px] overflow-hidden shadow-md flex flex-col bg-ink-900">
+          <div className="flex items-center gap-2.5 pt-10 pb-3 px-3.5 bg-toast border-b border-white/10">
             <div className="w-8 h-8 rounded-full bg-tg flex-shrink-0" />
             <div>
               <div className="text-sm font-semibold text-white">Gizku Bot</div>
@@ -976,7 +976,7 @@ export default function BlastComposePage() {
             </div>
           </div>
           <div className="flex-1 p-3 flex flex-col justify-end overflow-y-auto">
-            <div className="max-w-[85%] rounded-tl-lg rounded-tr-lg rounded-br-lg rounded-bl-xs px-3 py-2.5 bg-bark-700 shadow-sm overflow-hidden">
+            <div className="max-w-[85%] rounded-tl-lg rounded-tr-lg rounded-br-lg rounded-bl-xs px-3 py-2.5 bg-ink-600 shadow-sm overflow-hidden">
               <div className="text-[13.5px] text-white leading-relaxed"><TelegramBodyPreview text={body} /></div>
               <div className="text-[11px] text-white/55 text-right mt-1">14:32</div>
             </div>
@@ -993,7 +993,7 @@ export default function BlastComposePage() {
             <div className="text-xs text-secondary">Subjek</div>
             <div className="text-base font-semibold text-primary truncate">{title || 'Subjek email'}</div>
           </div>
-          <div className="px-4 py-4 h-[320px] overflow-y-auto text-[13px] text-bark-700 leading-relaxed">
+          <div className="px-4 py-4 h-[320px] overflow-y-auto text-[13px] text-ink-900 leading-relaxed">
             <EmailBodyPreview text={body} />
           </div>
         </div>
@@ -1021,14 +1021,14 @@ export default function BlastComposePage() {
             ] : []),
           ].map(r => (
             <div key={r.label}>
-              <div className="flex justify-between text-sm mb-1"><span className="text-bark-700">{r.label}</span><span className="font-semibold tabular-nums">{r.value}</span></div>
+              <div className="flex justify-between text-sm mb-1"><span className="text-ink-900">{r.label}</span><span className="font-semibold tabular-nums">{r.value}</span></div>
               <Progress value={pct(r.value)} tone={r.tone} label={r.label} />
             </div>
           ))}
         </div>
       )}
       {isPush && (
-        <p className="text-sm text-green-800 bg-green-50 border border-green-200 rounded-sm px-3 py-2 mt-4 leading-normal">
+        <p className="text-sm text-success bg-green-100 border border-grey-200 rounded-sm px-3 py-2 mt-4 leading-normal">
           User tanpa push token tidak lagi dihitung gagal: notifikasinya tetap masuk halaman Notifikasi.
         </p>
       )}
@@ -1167,7 +1167,7 @@ export default function BlastComposePage() {
           </>
         }
       >
-        <p className="text-base text-bark-700 leading-normal">
+        <p className="text-base text-ink-900 leading-normal">
           {sendMode === 'schedule'
             ? `Blast akan dijadwalkan pada ${date && hour ? `${date} ${hour}:00 WIB` : '—'} untuk ${targetCountLabel}. Pastikan isi pesan sudah benar.`
             : `Blast akan segera dikirim ke ${targetCountLabel}. Pastikan isi pesan sudah benar.`}

@@ -86,7 +86,7 @@ export default function BlastHistoryPage() {
   const errorState = loadError && (
     <EmptyState
       icon={AlertOctagon}
-      title={<span className="text-rose-600">{loadError}</span>}
+      title={<span className="text-danger-text">{loadError}</span>}
       action={<Button variant="outline" size="sm" icon={RotateCcw} onClick={() => load(page)}>Coba lagi</Button>}
     />
   )
@@ -121,10 +121,10 @@ export default function BlastHistoryPage() {
             emptyState={emptyState}
             columns={[
               { key: 'n', header: 'Nama Batch', render: b => (
-                <TrackedLink href={`/admin/blast/${b.id}`} className="font-semibold text-link hover:text-green-800 hover:underline block max-w-[220px] truncate">{b.batchName}</TrackedLink>
+                <TrackedLink href={`/admin/blast/${b.id}`} className="font-semibold text-link hover:text-blue-700 hover:underline block max-w-[220px] truncate">{b.batchName}</TrackedLink>
               ) },
               { key: 'c', header: 'Channel', render: b => <ChannelLabel channel={b.channel} short /> },
-              { key: 't', header: 'Notifikasi', className: 'text-bark-700', render: b => <span className="block max-w-[200px] truncate">{b.title || '—'}</span> },
+              { key: 't', header: 'Notifikasi', className: 'text-ink-900', render: b => <span className="block max-w-[200px] truncate">{b.title || '—'}</span> },
               { key: 'g', header: 'Target', className: 'text-secondary whitespace-nowrap', render: targetLabel },
               { key: 's', header: 'Status', render: b => <Badge variant={BLAST_STATUS_BADGE[b.status]}>{BLAST_STATUS_LABEL[b.status]}</Badge> },
               { key: 'w', header: 'Waktu Pengiriman', className: 'text-secondary whitespace-nowrap', render: whenLabel },
@@ -153,7 +153,7 @@ export default function BlastHistoryPage() {
         {!loading && !loadError && blasts.length === 0 && <Card>{emptyState}</Card>}
         {!loading && blasts.map(b => (
           <article key={b.id} className="bg-surface rounded-md shadow-card overflow-hidden">
-            <TrackedLink href={`/admin/blast/${b.id}`} className="block px-3.5 pt-3 pb-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500">
+            <TrackedLink href={`/admin/blast/${b.id}`} className="block px-3.5 pt-3 pb-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600">
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold text-md text-primary min-w-0 truncate">{b.batchName}</p>
                 <Badge variant={BLAST_STATUS_BADGE[b.status]} size="sm">{BLAST_STATUS_LABEL[b.status]}</Badge>
@@ -193,7 +193,7 @@ export default function BlastHistoryPage() {
           </>
         }
       >
-        <p className="text-base text-bark-700 leading-normal">
+        <p className="text-base text-ink-900 leading-normal">
           Batch <strong className="text-primary">{confirmCancel?.batchName}</strong> tidak akan dikirim oleh cron terjadwal.
         </p>
       </Modal>

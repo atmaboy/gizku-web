@@ -129,7 +129,7 @@ function ReportsInbox() {
     ? <EmptyState icon={MessageSquareText} title="Belum ada feedback paket" description="Feedback muncul di sini setelah user paket persetujuan (mis. Trial) mengisi sheet feedback di aplikasi." />
     : <EmptyState icon={Inbox} title="Tidak ada laporan yang cocok." />
   const errorBar = (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#f8e9e3] text-[#9a3f22] text-sm">
+    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#fff0e2] text-[#9a4400] text-sm">
       <span>Laporan belum bisa dimuat. Periksa koneksi, lalu muat ulang.</span>
       <Button size="sm" variant="outline-danger" icon={RefreshCw} loading={refreshing} onClick={refresh}>Muat ulang</Button>
     </div>
@@ -182,7 +182,7 @@ function ReportsInbox() {
                     return (
                       <tr key={r.id} className="hover:bg-muted/60 transition-colors">
                         <td className="px-3 py-2.5 border-t border-border align-middle">
-                          <TrackedLink href={detailHref(r.id)} className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded-xs">
+                          <TrackedLink href={detailHref(r.id)} className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs">
                             <Avatar name={displayName(r)} size={32} />
                             <span className="min-w-0">
                               <span className={cn('block text-base truncate max-w-[200px]', unread ? 'font-bold text-primary' : 'font-medium text-primary')}>{displayName(r)}</span>
@@ -193,7 +193,7 @@ function ReportsInbox() {
                         <td className="px-3 py-2.5 border-t border-border align-middle">
                           <span className="flex items-center gap-2 min-w-0">
                             <FeedbackPill r={r} />
-                            <TrackedLink href={detailHref(r.id)} tabIndex={-1} className={cn('block truncate max-w-[420px] text-base', unread ? 'font-semibold text-primary' : 'text-bark-700')}>
+                            <TrackedLink href={detailHref(r.id)} tabIndex={-1} className={cn('block truncate max-w-[420px] text-base', unread ? 'font-semibold text-primary' : 'text-ink-900')}>
                               {r.message}
                             </TrackedLink>
                           </span>
@@ -201,7 +201,7 @@ function ReportsInbox() {
                         <td className="px-3 py-2.5 border-t border-border align-middle"><SourcePill source={r.source} /></td>
                         <td className="px-3 py-2.5 border-t border-border align-middle"><StatusBadge status={r.status} /></td>
                         <td className="px-3 py-2.5 border-t border-border align-middle text-right">
-                          <CardTool icon={Trash2} label={`Hapus laporan #${r.ticketNumber}`} onClick={() => setConfirmDeleteId(r.id)} className="hover:text-rose-600" />
+                          <CardTool icon={Trash2} label={`Hapus laporan #${r.ticketNumber}`} onClick={() => setConfirmDeleteId(r.id)} className="hover:text-danger-text" />
                         </td>
                       </tr>
                     )
@@ -228,7 +228,7 @@ function ReportsInbox() {
                 onClick={() => changeFilter(f.key)}
                 className={cn(
                   'inline-flex items-center gap-1.5 shrink-0 min-h-10 px-3 rounded-pill border text-base font-medium whitespace-nowrap',
-                  active ? 'bg-brand text-white border-brand' : 'bg-surface text-bark-800 border-border-strong',
+                  active ? 'bg-brand text-white border-brand' : 'bg-surface text-ink-900 border-border-strong',
                 )}
               >
                 {f.label} <span className={cn('tabular-nums', active ? 'text-white/85' : 'text-secondary')}>{counts[f.key]}</span>
@@ -237,7 +237,7 @@ function ReportsInbox() {
           })}
           <button type="button" aria-pressed={labelFilter} onClick={() => changeFilter('all', !labelFilter)}
             className={cn('inline-flex items-center gap-1.5 shrink-0 min-h-10 px-3 rounded-pill border text-base font-medium whitespace-nowrap',
-              labelFilter ? 'bg-brand text-white border-brand' : 'bg-surface text-bark-800 border-border-strong')}>
+              labelFilter ? 'bg-brand text-white border-brand' : 'bg-surface text-ink-900 border-border-strong')}>
             Feedback Paket <span className={cn('tabular-nums', labelFilter ? 'text-white/85' : 'text-secondary')}>{feedbackCount}</span>
           </button>
         </div>
@@ -247,7 +247,7 @@ function ReportsInbox() {
         {!loading && !loadError && filtered.length === 0 && <Card>{empty}</Card>}
         {!loading && !loadError && pageItems.map(r => (
           <article key={r.id} className="bg-surface rounded-md shadow-card overflow-hidden">
-            <TrackedLink href={detailHref(r.id)} className="flex items-start gap-3 px-3.5 pt-3 pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500">
+            <TrackedLink href={detailHref(r.id)} className="flex items-start gap-3 px-3.5 pt-3 pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600">
               <Avatar name={displayName(r)} size={38} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
@@ -255,7 +255,7 @@ function ReportsInbox() {
                   <span className="text-xs text-secondary whitespace-nowrap">{fmtRelativeID(r.createdAt)}</span>
                 </span>
                 {isPlanFeedback(r) && <span className="block mt-1"><FeedbackPill r={r} /></span>}
-                <span className="block text-base text-bark-700 mt-0.5 line-clamp-2">{r.message}</span>
+                <span className="block text-base text-ink-900 mt-0.5 line-clamp-2">{r.message}</span>
               </span>
             </TrackedLink>
             <div className="flex items-center gap-2 px-3.5 pb-2.5 pl-[64px]">
@@ -288,7 +288,7 @@ function ReportsInbox() {
           </>
         }
       >
-        <p className="text-base text-bark-700 leading-normal">
+        <p className="text-base text-ink-900 leading-normal">
           Laporan dari <strong className="text-primary">{deleteTarget ? displayName(deleteTarget) : '?'}</strong> akan dihapus permanen dan tidak bisa dikembalikan.
         </p>
       </Modal>

@@ -40,7 +40,7 @@ export default function NavAuthArea({ label, guestHref, authHref, compact, class
       href={guestHref}
       className={cn(
         'inline-flex items-center rounded-pill bg-brand text-onbrand font-semibold whitespace-nowrap no-underline hover:bg-brand-hover transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
         compact ? 'h-10 px-4 text-[14px]' : 'h-11 px-6 text-[15px]',
         className,
       )}

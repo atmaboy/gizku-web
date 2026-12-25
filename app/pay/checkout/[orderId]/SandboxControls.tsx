@@ -21,14 +21,14 @@ export default function SandboxControls({ orderId, sig, returnUrl }: { orderId: 
 
   const btn = { minHeight: 40, borderRadius: 10, fontSize: 12, fontWeight: 600, cursor: 'pointer' } as const
   return (
-    <div style={{ marginTop: 'auto', borderRadius: 12, background: '#f3ecdf', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: '#6b5c4a' }}>Simulasi staging</div>
+    <div style={{ marginTop: 'auto', borderRadius: 12, background: '#eef0ec', padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.4, textTransform: 'uppercase', color: '#5a605a' }}>Simulasi staging</div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
-        <button disabled={busy} onClick={() => simulate('success')} style={{ ...btn, border: 0, background: '#3d7833', color: '#fff' }}>Berhasil</button>
-        <button disabled={busy} onClick={() => simulate('pending')} style={{ ...btn, border: '1px solid #d5c5a8', background: '#fff', color: '#241e19' }}>Belum bayar</button>
-        <button disabled={busy} onClick={() => simulate('failed')} style={{ ...btn, border: '1px solid #d5c5a8', background: '#fff', color: '#9a3f22' }}>Gagal</button>
+        <button disabled={busy} onClick={() => simulate('success')} style={{ ...btn, border: 0, background: '#147a3d', color: '#fff' }}>Berhasil</button>
+        <button disabled={busy} onClick={() => simulate('pending')} style={{ ...btn, border: '1px solid #cdd2ca', background: '#fff', color: '#1b1f1b' }}>Belum bayar</button>
+        <button disabled={busy} onClick={() => simulate('failed')} style={{ ...btn, border: '1px solid #cdd2ca', background: '#fff', color: '#b02a26' }}>Gagal</button>
       </div>
-      {error ? <div role="alert" style={{ fontSize: 12, color: '#9a3f22' }}>{error}</div> : null}
+      {error ? <div role="alert" style={{ fontSize: 12, color: '#b02a26' }}>{error}</div> : null}
     </div>
   )
 }

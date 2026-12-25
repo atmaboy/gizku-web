@@ -20,7 +20,7 @@ export default function AdminPage({ title, breadcrumb = [], actions, children, c
             {i > 0 && <span aria-hidden className="text-tertiary">/</span>}
             {i === last || !c.href
               ? <span className={cn('truncate', i === last ? 'text-secondary' : 'text-secondary')} aria-current={i === last ? 'page' : undefined}>{c.label}</span>
-              : <TrackedLink href={c.href} className="text-link hover:text-green-800 hover:underline">{c.label}</TrackedLink>}
+              : <TrackedLink href={c.href} className="text-link hover:text-blue-700 hover:underline">{c.label}</TrackedLink>}
           </li>
         ))}
       </ol>

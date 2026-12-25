@@ -78,7 +78,7 @@ export default function WhitelistPage() {
     }
   }
 
-  const msgTone = msg.kind === 'error' ? 'text-rose-600' : msg.kind === 'success' ? 'text-green-700' : 'text-secondary'
+  const msgTone = msg.kind === 'error' ? 'text-danger-text' : msg.kind === 'success' ? 'text-success' : 'text-secondary'
 
   return (
     <AdminPage title="Whitelist Domain" breadcrumb={[{ label: 'Blast Notifikasi', href: '/admin/blast' }, { label: 'Whitelist Domain' }]}>
@@ -96,7 +96,7 @@ export default function WhitelistPage() {
             />
           </FormField>
           <label className="flex items-center gap-2 min-h-[38px] max-lg:min-h-11 text-base text-primary cursor-pointer">
-            <input type="checkbox" checked={subs} onChange={e => setSubs(e.target.checked)} className="accent-[var(--green-600)] w-4 h-4" />
+            <input type="checkbox" checked={subs} onChange={e => setSubs(e.target.checked)} className="accent-[var(--green-700)] w-4 h-4" />
             Termasuk subdomain
           </label>
           <Button type="submit" icon={Plus} loading={adding} disabled={!domain.trim() || adding}>Tambah</Button>
@@ -120,7 +120,7 @@ export default function WhitelistPage() {
                   {r.domain}{r.isDefault && <Badge variant="soft">Default</Badge>}
                 </span>
               ) },
-              { key: 'c', header: 'Cakupan', className: 'text-bark-700', render: r => r.includeSubdomains ? `${r.domain} + semua subdomain` : `Hanya ${r.domain}` },
+              { key: 'c', header: 'Cakupan', className: 'text-ink-900', render: r => r.includeSubdomains ? `${r.domain} + semua subdomain` : `Hanya ${r.domain}` },
               { key: 'a', header: 'Ditambahkan', className: 'text-secondary whitespace-nowrap', render: r => `${r.createdBy ?? '—'} · ${fmtDate(r.createdAt)}` },
               { key: 'x', header: 'Aksi', align: 'right', render: r => r.isDefault
                 ? <span className="inline-flex items-center gap-1.5 text-sm text-secondary whitespace-nowrap"><Lock size={14} aria-hidden />Tidak bisa dihapus</span>
@@ -137,7 +137,7 @@ export default function WhitelistPage() {
           <Button variant="danger" icon={Trash2} loading={deleting} onClick={() => toDelete && remove(toDelete)}>Ya, Hapus</Button>
         </>}
       >
-        <p className="text-base text-bark-700 leading-normal">
+        <p className="text-base text-ink-900 leading-normal">
           <strong className="text-primary">{toDelete?.domain}</strong> tidak akan bisa dipakai lagi untuk tautan blast baru. Blast terjadwal yang memakai domain ini akan dibatalkan saat jam kirim.
         </p>
       </Modal>

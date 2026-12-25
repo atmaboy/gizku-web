@@ -97,7 +97,7 @@ export default function RichTextEditor({
       ]
 
   return (
-    <div className="rounded-sm border border-border-strong focus-within:ring-2 focus-within:ring-green-500 focus-within:border-transparent">
+    <div className="rounded-sm border border-border-strong focus-within:ring-2 focus-within:ring-blue-600 focus-within:border-transparent">
       <div role="toolbar" aria-label="Format teks" className="flex gap-1 p-1.5 bg-sunken border-b border-border-strong rounded-t-sm">
         {tools.map(t => (
           <button
@@ -106,7 +106,7 @@ export default function RichTextEditor({
             onMouseDown={t.cmd === 'link' ? insertLink : exec(t.cmd, t.arg)}
             aria-label={t.label}
             title={t.label}
-            className="inline-flex items-center justify-center w-8 h-8 max-lg:w-10 max-lg:h-10 rounded-sm border border-border-strong bg-surface text-bark-800 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+            className="inline-flex items-center justify-center w-8 h-8 max-lg:w-10 max-lg:h-10 rounded-sm border border-border-strong bg-surface text-ink-900 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <t.icon size={16} aria-hidden />
           </button>

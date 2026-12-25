@@ -3,14 +3,14 @@ export function buildPasswordResetEmailHtml(opts: { username: string; resetUrl: 
   return `<!DOCTYPE html>
 <html lang="id">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0; padding:32px 16px; background-color:#faf6ef; font-family:Arial, Helvetica, sans-serif;">
-  <div style="max-width:520px; margin:0 auto; background-color:#ffffff; border:1px solid #e7dcc7; border-radius:16px; padding:32px; color:#6b5c4a; font-size:15px; line-height:1.6;">
-    <p style="margin:0 0 16px; font-size:20px; font-weight:600; color:#241e19;">Reset Password Gizku</p>
+<body style="margin:0; padding:32px 16px; background-color:#f5f6f4; font-family:Arial, Helvetica, sans-serif;">
+  <div style="max-width:520px; margin:0 auto; background-color:#ffffff; border:1px solid #e3e6e1; border-radius:16px; padding:32px; color:#5a605a; font-size:15px; line-height:1.6;">
+    <p style="margin:0 0 16px; font-size:20px; font-weight:600; color:#1b1f1b;">Reset Password Gizku</p>
     <p style="margin:0 0 16px;">Hai ${escapeHtml(username)}, kami menerima permintaan untuk mereset password akunmu.</p>
-    <p style="margin:0 0 16px;"><a href="${resetUrl}" style="display:inline-block; padding:13px 28px; background-color:#3d7833; color:#ffffff; font-weight:600; text-decoration:none; border-radius:10px;">Buat password baru</a></p>
+    <p style="margin:0 0 16px;"><a href="${resetUrl}" style="display:inline-block; padding:13px 28px; background-color:#147a3d; color:#ffffff; font-weight:600; text-decoration:none; border-radius:10px;">Buat password baru</a></p>
     <p style="margin:0 0 16px; font-size:13px;">Tautan ini berlaku ${ttlMinutes} menit dan hanya bisa dipakai sekali. Atau salin ke browser:<br>
-    <a href="${resetUrl}" style="color:#305f29; word-break:break-all;">${resetUrl}</a></p>
-    <p style="margin:0; font-size:13px; color:#8a7862;">Kalau kamu tidak memintanya, abaikan email ini; password kamu tidak berubah. Bantuan: customer support di support@gizku.com</p>
+    <a href="${resetUrl}" style="color:#1a5fb8; word-break:break-all;">${resetUrl}</a></p>
+    <p style="margin:0; font-size:13px; color:#676d67;">Kalau kamu tidak memintanya, abaikan email ini; password kamu tidak berubah. Bantuan: customer support di support@gizku.com</p>
   </div>
 </body>
 </html>`

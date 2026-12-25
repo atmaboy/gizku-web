@@ -152,7 +152,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={() => router.push('/main/limit')}
-              className="gz-press flex-1 h-11 rounded-xl bg-brand text-white text-base font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2"
+              className="gz-press flex-1 h-11 rounded-xl bg-brand text-white text-base font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
             >
               {t('settingsHome.requestShort')}
             </button>
@@ -161,7 +161,7 @@ export default function SettingsPage() {
               onClick={() => router.push('/main/limit/riwayat')}
               aria-label={t('settingsHome.usageHistory')}
               title={t('settingsHome.usageHistory')}
-              className="gz-press w-11 h-11 rounded-xl border bg-surface flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+              className="gz-press w-11 h-11 rounded-xl border bg-surface flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               style={{ borderColor: 'var(--color-border-strong)' }}
             >
               <IconHistory size={18} color="var(--color-text-primary)" />
@@ -184,7 +184,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => setLogoutConfirm(true)}
-            className="w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500"
+            className="w-full flex items-center gap-3 px-4 py-3 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
           >
             <span className="w-7 h-7 rounded-full flex items-center justify-center shrink-0" style={{ background: 'rgba(194,91,88,0.1)' }}>
               <IconLogout size={15} color="var(--color-danger)" />
@@ -216,7 +216,7 @@ function SettingsRow({ icon, label, onClick, last }: { icon: React.ReactNode; la
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-4 text-left cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500"
+      className="w-full flex items-center gap-3 px-4 py-4 text-left cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
       style={last ? undefined : { borderBottom: '1px solid var(--color-border-default)' }}
     >
       <span className="shrink-0 flex items-center">{icon}</span>

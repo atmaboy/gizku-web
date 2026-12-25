@@ -269,9 +269,9 @@ export default function BlastDetailPage() {
           )}
           <p className="text-sm text-secondary">{isChannelPush ? 'Isi Pesan' : isChannelEmail ? 'Isi Email' : 'Isi Chat Telegram'}</p>
           {isChannelEmail ? (
-            <div className="text-base text-bark-700 leading-normal"><EmailBodyPreview text={blast.body} /></div>
+            <div className="text-base text-ink-900 leading-normal"><EmailBodyPreview text={blast.body} /></div>
           ) : isChannelPush ? (
-            <p className="text-base text-bark-700 leading-normal whitespace-pre-wrap break-words">{blast.body}</p>
+            <p className="text-base text-ink-900 leading-normal whitespace-pre-wrap break-words">{blast.body}</p>
           ) : (
             <div className="text-base leading-normal max-w-[420px] rounded-lg bg-surface border border-border px-3 py-2.5 overflow-hidden"><TelegramBodyPreview text={blast.body} dark={false} /></div>
           )}
@@ -279,7 +279,7 @@ export default function BlastDetailPage() {
             <>
               <p className="text-sm text-secondary mt-3">English</p>
               <p className="text-base font-semibold text-primary break-words">{blast.titleEn}</p>
-              <p className="text-base text-bark-700 leading-normal whitespace-pre-wrap break-words">{blast.bodyEn}</p>
+              <p className="text-base text-ink-900 leading-normal whitespace-pre-wrap break-words">{blast.bodyEn}</p>
             </>
           )}
           {isChannelPush && blast.imageUrl && (
@@ -380,8 +380,8 @@ export default function BlastDetailPage() {
                       <tr key={p.provider}>
                         <td className="px-3 py-2.5 border-t border-border text-base font-medium">{PROVIDER_LABEL[p.provider] ?? p.provider}</td>
                         <td className="px-3 py-2.5 border-t border-border text-base text-right tabular-nums">{fmtNum(p.targeted)}</td>
-                        <td className="px-3 py-2.5 border-t border-border text-base text-right tabular-nums text-green-700 font-semibold">{fmtNum(p.success)}</td>
-                        <td className="px-3 py-2.5 border-t border-border text-base text-right tabular-nums text-rose-600 font-semibold">{fmtNum(p.failed)}</td>
+                        <td className="px-3 py-2.5 border-t border-border text-base text-right tabular-nums text-success font-semibold">{fmtNum(p.success)}</td>
+                        <td className="px-3 py-2.5 border-t border-border text-base text-right tabular-nums text-danger-text font-semibold">{fmtNum(p.failed)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -393,8 +393,8 @@ export default function BlastDetailPage() {
                     <p className="text-base font-semibold text-primary">{PROVIDER_LABEL[p.provider] ?? p.provider}</p>
                     <KeyValue dense items={[
                       { label: 'Ditargetkan', value: fmtNum(p.targeted) },
-                      { label: 'Sukses', value: <span className="text-green-700">{fmtNum(p.success)}</span> },
-                      { label: 'Gagal', value: <span className="text-rose-600">{fmtNum(p.failed)}</span> },
+                      { label: 'Sukses', value: <span className="text-success">{fmtNum(p.success)}</span> },
+                      { label: 'Gagal', value: <span className="text-danger-text">{fmtNum(p.failed)}</span> },
                     ]} />
                   </div>
                 ))}
@@ -443,7 +443,7 @@ export default function BlastDetailPage() {
                             aria-expanded={open}
                             aria-controls={`rcpt-${r.id}`}
                             onClick={() => setExpandedRecipient(open ? null : r.id)}
-                            className="inline-flex items-center gap-1.5 text-left hover:text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded-xs"
+                            className="inline-flex items-center gap-1.5 text-left hover:text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs"
                           >
                             {open ? <ChevronUp size={14} aria-hidden /> : <ChevronDown size={14} aria-hidden />}
                             {recipientLabel(r)}
@@ -496,7 +496,7 @@ export default function BlastDetailPage() {
 
 function RawJson({ r }: { r: Recipient }) {
   return (
-    <pre className="bg-bark-900 text-green-200 text-xs leading-relaxed p-3.5 rounded-sm overflow-x-auto font-mono">
+    <pre className="bg-toast text-green-300 text-xs leading-relaxed p-3.5 rounded-sm overflow-x-auto font-mono">
 {JSON.stringify({
   providerMessageId: r.providerMessageId,
   clickedAt: r.clickedAt,

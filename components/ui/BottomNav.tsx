@@ -34,7 +34,8 @@ export default function BottomNav() {
         <div className="gz-nav-pill pointer-events-auto flex-1 flex gap-1 p-1.5 rounded-[36px]">
           {TABS.map(({ href, label, icon: Icon }) => {
             const active = pathname === href || pathname.startsWith(href + '/')
-            const color = active ? 'var(--color-icon-active)' : 'var(--color-icon-secondary)'
+            const iconColor = active ? 'var(--color-icon-active)' : 'var(--color-icon-secondary)'
+            const labelColor = active ? 'var(--color-text-onbrand)' : 'var(--color-icon-secondary)'
             return (
               <Link
                 key={href}
@@ -43,8 +44,8 @@ export default function BottomNav() {
                 className="gz-press flex-1 h-14 rounded-[28px] flex flex-col items-center justify-center gap-[3px] transition-colors duration-150"
                 style={{ background: active ? 'var(--color-bg-active-tile)' : 'transparent' }}
               >
-                <Icon size={24} color={color} />
-                <span className="text-[11px] leading-[14px] font-semibold" style={{ color }}>{label}</span>
+                <Icon size={24} color={iconColor} />
+                <span className="text-[11px] leading-[14px] font-semibold" style={{ color: labelColor }}>{label}</span>
               </Link>
             )
           })}
@@ -62,10 +63,10 @@ export default function BottomNav() {
         >
           <span className="gz-camera-icon relative w-7 h-7" aria-hidden>
             <span className="gz-camera-layer gz-camera-cam absolute inset-0 flex items-center justify-center">
-              <IconCamera size={28} color="#fff" />
+              <IconCamera size={28} color="var(--color-text-onaccent)" />
             </span>
             <span className="gz-camera-layer gz-camera-close absolute inset-0 flex items-center justify-center">
-              <IconClose size={28} color="#fff" />
+              <IconClose size={28} color="var(--color-text-onaccent)" />
             </span>
           </span>
         </button>

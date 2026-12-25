@@ -313,8 +313,8 @@ export default function GoalsPage() {
             ) : (
               <ul className="flex flex-col gap-2.5 list-none m-0 p-0 text-base text-primary">
                 {free.length > 0 && <li className="flex gap-2"><span className="mt-2 size-2 rounded-full bg-brand shrink-0" />Gratis untuk semua: {list(free)}</li>}
-                {locked.length > 0 && <li className="flex gap-2"><span className="mt-2 size-2 rounded-full bg-honey-500 shrink-0" />Terkunci + CTA &quot;Aktifkan Premium&quot;: {list(locked)}</li>}
-                {hidden.length > 0 && <li className="flex gap-2"><span className="mt-2 size-2 rounded-full bg-sand-300 shrink-0" />Disembunyikan: {list(hidden)}</li>}
+                {locked.length > 0 && <li className="flex gap-2"><span className="mt-2 size-2 rounded-full bg-premium shrink-0" />Terkunci + CTA &quot;Aktifkan Premium&quot;: {list(locked)}</li>}
+                {hidden.length > 0 && <li className="flex gap-2"><span className="mt-2 size-2 rounded-full bg-grey-300 shrink-0" />Disembunyikan: {list(hidden)}</li>}
                 <li className="flex gap-2"><span className="mt-2 size-2 rounded-full bg-brand shrink-0" />{cfg.allowEdit ? 'Semua user bisa ubah target kalori; makro ikut akses "Target makro".' : 'Semua user memakai target default.'}</li>
               </ul>
             )}

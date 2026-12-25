@@ -207,7 +207,7 @@ export default function UserDetailTabs({ user, globalLimit }: { user: U; globalL
           </div>
 
           <div className="border-t border-border pt-4">
-            <h3 className="text-base font-semibold text-rose-600">Zona Berbahaya</h3>
+            <h3 className="text-base font-semibold text-danger-text">Zona Berbahaya</h3>
             <p className="text-sm text-secondary mt-1 mb-3 leading-normal">
               Menghapus user juga menghapus seluruh riwayat makanan dan datanya. Tindakan ini tidak dapat dibatalkan.
             </p>

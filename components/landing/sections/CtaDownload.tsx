@@ -7,9 +7,9 @@ import StoreBadges from './StoreBadges'
 import { CONTAINER } from './shared'
 
 const BG = {
-  green: { box: 'bg-green-600', c1: 'bg-green-500 opacity-60', c2: 'bg-green-700', title: 'text-white', sub: 'text-green-100', note: 'text-green-200', btn: 'bg-white text-green-800 hover:bg-green-50' },
-  dark: { box: 'bg-bark-900', c1: 'bg-bark-800', c2: 'bg-bark-700 opacity-60', title: 'text-white', sub: 'text-sand-200', note: 'text-sand-300', btn: 'bg-white text-bark-900 hover:bg-sand-100' },
-  sand: { box: 'bg-sand-100 border border-sand-200', c1: 'bg-sand-200', c2: 'bg-green-100', title: 'text-primary', sub: 'text-clay-600', note: 'text-clay-600', btn: 'bg-green-600 text-white hover:bg-green-700' },
+  green: { box: 'bg-green-700', c1: 'bg-green-600 opacity-60', c2: 'bg-green-800', title: 'text-white', sub: 'text-green-100', note: 'text-green-100', btn: 'bg-white text-success hover:bg-green-100' },
+  dark: { box: 'bg-ink-900', c1: 'bg-toast', c2: 'bg-ink-600 opacity-60', title: 'text-white', sub: 'text-grey-200', note: 'text-grey-300', btn: 'bg-white text-ink-900 hover:bg-grey-100' },
+  sand: { box: 'bg-grey-100 border border-grey-200', c1: 'bg-grey-200', c2: 'bg-green-100', title: 'text-primary', sub: 'text-ink-600', note: 'text-ink-600', btn: 'bg-green-700 text-white hover:bg-green-800' },
 } as const
 
 export default function CtaDownload({ model }: { model: RenderModel }) {
@@ -31,7 +31,7 @@ export default function CtaDownload({ model }: { model: RenderModel }) {
             <CmsLink
               link={cta.button}
               settings={settings}
-              className={cn('w-full lg:w-auto inline-flex items-center justify-center gap-2.5 h-[54px] lg:h-14 px-8 rounded-pill text-[16px] font-bold no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-green-600', t.btn)}
+              className={cn('w-full lg:w-auto inline-flex items-center justify-center gap-2.5 h-[54px] lg:h-14 px-8 rounded-pill text-[16px] font-bold no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-green-700', t.btn)}
             >
               {cta.button.label}
               <ArrowRight />

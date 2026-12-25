@@ -16,7 +16,7 @@ const DEFAULT_PAGE_SIZE = 5
 
 function MustChangeLock() {
   return (
-    <span title="User wajib ganti password saat login berikutnya" className="text-honey-500 inline-flex">
+    <span title="User wajib ganti password saat login berikutnya" className="text-warning-text inline-flex">
       <Lock size={13} aria-hidden />
       <span className="sr-only">Wajib ganti password</span>
     </span>
@@ -75,7 +75,7 @@ export default async function UsersPage({
 
   const legend = (
     <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-secondary">
-      <span className="inline-flex items-center gap-1.5"><Lock size={13} className="text-honey-500" aria-hidden />Wajib ganti password saat login berikutnya</span>
+      <span className="inline-flex items-center gap-1.5"><Lock size={13} className="text-warning-text" aria-hidden />Wajib ganti password saat login berikutnya</span>
       <span>Email, login terakhir, platform, bahasa, dan perangkat ada di halaman Detail.</span>
     </p>
   )
@@ -84,7 +84,7 @@ export default async function UsersPage({
     <AdminPage title="Manajemen User" breadcrumb={[{ label: 'Manajemen User' }]}>
       <Alert variant="info" title={`Limit global: ${globalLimit} foto/hari.`}>
         User tanpa limit khusus mengikuti nilai ini. Ubah di menu{' '}
-        <TrackedLink href="/admin/config" className="text-link font-semibold underline hover:text-green-800">Pengaturan</TrackedLink>.
+        <TrackedLink href="/admin/config" className="text-link font-semibold underline hover:text-blue-700">Pengaturan</TrackedLink>.
       </Alert>
 
       {/* Desktop / tablet (md+) */}
@@ -115,7 +115,7 @@ export default async function UsersPage({
             ) },
             { key: 'k', header: 'Aktif Terakhir', className: 'whitespace-nowrap', render: u => u.lastActive
               ? <span className="tabular-nums">{fmtDateTime(u.lastActive)}</span>
-              : <span className="italic text-clay-600">—</span> },
+              : <span className="italic text-ink-600">—</span> },
             { key: 'm', header: 'Meal Hari Ini', align: 'center', className: 'tabular-nums', render: u => u.todayUsage },
             { key: 'a', header: 'Aksi', render: u => u.deletedAt ? null : <UserListActions user={u} riwayatHref={riwayatHref(u.id)} /> },
           ]}
@@ -147,7 +147,7 @@ export default async function UsersPage({
               <div className="px-3.5 py-2.5">
                 <p className="text-xs text-secondary">Aktif Terakhir</p>
                 <p className="text-sm font-medium text-primary mt-0.5 tabular-nums">
-                  {u.lastActive ? fmtDateTime(u.lastActive) : <span className="italic text-clay-600 font-normal">—</span>}
+                  {u.lastActive ? fmtDateTime(u.lastActive) : <span className="italic text-ink-600 font-normal">—</span>}
                 </p>
               </div>
               <div className="px-3.5 py-2.5">

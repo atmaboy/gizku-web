@@ -15,15 +15,15 @@ export default function HowItWorks({ model }: { model: RenderModel }) {
           {x.items.map((s, i) => (
             <li key={s.id} className="relative rounded-[20px] lg:rounded-2xl bg-sunken p-6 lg:px-8 lg:py-10 flex lg:flex-col gap-4 lg:gap-0 items-start lg:items-center text-left lg:text-center">
               {x.showNumbers && (
-                <span className="hidden lg:block absolute top-5 left-6 text-[13px] font-bold text-clay-500" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                <span className="hidden lg:block absolute top-5 left-6 text-[13px] font-bold text-ink-500" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
               )}
-              <span className="w-[52px] h-[52px] lg:w-[72px] lg:h-[72px] rounded-2xl lg:rounded-[22px] bg-green-600 text-white flex items-center justify-center shrink-0 shadow-[0_8px_20px_rgba(61,120,51,0.25)]">
+              <span className="w-[52px] h-[52px] lg:w-[72px] lg:h-[72px] rounded-2xl lg:rounded-[22px] bg-green-700 text-white flex items-center justify-center shrink-0 shadow-[0_8px_20px_rgba(61,120,51,0.25)]">
                 <LandingIcon name={s.icon} size={32} strokeWidth={1.7} className="w-6 h-6 lg:w-8 lg:h-8" />
               </span>
               <div className="min-w-0">
-                {x.showNumbers && <span className="lg:hidden text-xs font-bold text-clay-500">{String(i + 1).padStart(2, '0')}</span>}
+                {x.showNumbers && <span className="lg:hidden text-xs font-bold text-ink-500">{String(i + 1).padStart(2, '0')}</span>}
                 <h3 className="mt-0.5 lg:mt-6 text-[17px] lg:text-xl font-bold text-primary">{s.title}</h3>
-                <p className="mt-1.5 lg:mt-2.5 text-sm lg:text-[15px] leading-[1.5] lg:leading-[1.55] text-clay-600">{s.description}</p>
+                <p className="mt-1.5 lg:mt-2.5 text-sm lg:text-[15px] leading-[1.5] lg:leading-[1.55] text-ink-600">{s.description}</p>
               </div>
             </li>
           ))}

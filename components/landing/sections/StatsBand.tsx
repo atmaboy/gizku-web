@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils'
 import { CONTAINER } from './shared'
 
 const BAND = {
-  green: { bg: 'bg-green-700', intro: 'text-green-100', value: 'text-white', label: 'text-green-200', divider: 'lg:border-white/20' },
-  sand: { bg: 'bg-sand-100 border-y border-sand-200', intro: 'text-bark-800', value: 'text-green-700', label: 'text-clay-600', divider: 'lg:border-sand-300' },
-  dark: { bg: 'bg-bark-900', intro: 'text-sand-200', value: 'text-white', label: 'text-sand-300', divider: 'lg:border-white/15' },
+  green: { bg: 'bg-green-800', intro: 'text-green-100', value: 'text-white', label: 'text-green-100', divider: 'lg:border-white/20' },
+  sand: { bg: 'bg-grey-100 border-y border-grey-200', intro: 'text-ink-900', value: 'text-green-700', label: 'text-ink-600', divider: 'lg:border-grey-300' },
+  dark: { bg: 'bg-ink-900', intro: 'text-grey-200', value: 'text-white', label: 'text-grey-300', divider: 'lg:border-white/15' },
 } as const
 
 /** Displayed value: frozen count for automatic items, free text for manual ones. */

@@ -12,7 +12,7 @@ function CountBadge({ n, tone }: { n: number; tone: 'danger' | 'warning' }) {
   return (
     <span className={cn(
       'ml-auto inline-flex items-center justify-center min-w-[20px] px-[7px] py-[2px] rounded-pill text-[11px] font-semibold leading-[1.4]',
-      tone === 'danger' ? 'bg-rose-600 text-white' : 'bg-warning text-primary',
+      tone === 'danger' ? 'bg-danger text-white' : 'bg-warning text-primary',
     )}>
       {n > 99 ? '99+' : n}
     </span>
@@ -26,7 +26,7 @@ export default function SidebarNav({ counts, onNavigate, mobile }: { counts: Adm
 
   const linkBase = cn(
     'flex items-center gap-2.5 px-3 py-2 rounded-sm font-medium transition-colors',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
     mobile ? 'min-h-11 text-[15px]' : 'min-h-10 text-base',
   )
 
@@ -45,11 +45,11 @@ export default function SidebarNav({ counts, onNavigate, mobile }: { counts: Adm
                 href={entry.href}
                 exclude={entry.exclude}
                 onNavigate={onNavigate}
-                className={active => cn(linkBase, active ? 'bg-brand text-white shadow-[0_1px_3px_rgba(36,30,25,0.18)]' : 'text-bark-700 hover:bg-muted')}
+                className={active => cn(linkBase, active ? 'bg-brand text-white shadow-[0_1px_3px_rgba(36,30,25,0.18)]' : 'text-ink-900 hover:bg-muted')}
               >
                 {active => (
                   <>
-                    <Icon size={18} aria-hidden className={cn('shrink-0', active ? 'text-white' : 'text-clay-500')} />
+                    <Icon size={18} aria-hidden className={cn('shrink-0', active ? 'text-white' : 'text-ink-500')} />
                     <span className="truncate">{entry.label}</span>
                     {entry.badge && (
                       <>
@@ -74,9 +74,9 @@ export default function SidebarNav({ counts, onNavigate, mobile }: { counts: Adm
               aria-expanded={open}
               aria-controls={listId}
               onClick={() => setOpenTrees(s => ({ ...s, [entry.label]: !open }))}
-              className={cn(linkBase, 'w-full text-left', childActive ? 'bg-muted text-primary' : 'text-bark-700 hover:bg-muted')}
+              className={cn(linkBase, 'w-full text-left', childActive ? 'bg-muted text-primary' : 'text-ink-900 hover:bg-muted')}
             >
-              <Icon size={18} aria-hidden className={cn('shrink-0', childActive ? 'text-brand' : 'text-clay-500')} />
+              <Icon size={18} aria-hidden className={cn('shrink-0', childActive ? 'text-brand' : 'text-ink-500')} />
               <span className="truncate">{entry.label}</span>
               <ChevronDown size={16} aria-hidden className={cn('ml-auto text-secondary transition-transform', !open && '-rotate-90')} />
             </button>
@@ -88,11 +88,11 @@ export default function SidebarNav({ counts, onNavigate, mobile }: { counts: Adm
                       href={c.href}
                       exclude={c.exclude}
                       onNavigate={onNavigate}
-                      className={active => cn(linkBase, 'pl-[34px]', active ? 'bg-green-50 text-green-800 font-semibold' : 'text-bark-700 hover:bg-muted')}
+                      className={active => cn(linkBase, 'pl-[34px]', active ? 'bg-green-100 text-green-800 font-semibold' : 'text-ink-900 hover:bg-muted')}
                     >
                       {active => (
                         <>
-                          <Circle size={14} aria-hidden className={cn('shrink-0', active ? 'text-brand' : 'text-clay-500')} />
+                          <Circle size={14} aria-hidden className={cn('shrink-0', active ? 'text-brand' : 'text-ink-500')} />
                           <span className="truncate">{c.label}</span>
                         </>
                       )}

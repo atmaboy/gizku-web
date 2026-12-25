@@ -247,7 +247,7 @@ export default function ReportDetailPage() {
               { label: 'Limit harian', value: `${user.dailyLimit} foto/hari` },
               {
                 label: 'Pemakaian hari ini',
-                value: <span className={cn(user.todayUsage >= user.dailyLimit && 'text-rose-600')}>{user.todayUsage} / {user.dailyLimit}</span>,
+                value: <span className={cn(user.todayUsage >= user.dailyLimit && 'text-danger-text')}>{user.todayUsage} / {user.dailyLimit}</span>,
               },
             ]}
           />
@@ -307,12 +307,12 @@ export default function ReportDetailPage() {
       ? `${Math.max(0, Math.ceil((new Date(fbMeta.periodEnd).getTime() - new Date(report.createdAt).getTime()) / 86_400_000))} hari sebelum berakhir`
       : 'Dari tombol Beri masukan'
   const feedbackInfo = isPlanFeedback(report) ? (
-    <div className="px-4 py-3 border-b border-border bg-[#fdfbf7]">
+    <div className="px-4 py-3 border-b border-border bg-grey-50">
       <KeyValue dense items={[
         { label: 'Rating', value: report.rating ? <span className="inline-flex items-center gap-2"><RatingStars n={report.rating} size={14} />{report.rating} dari 5</span> : '-' },
         { label: 'Diminta saat', value: fbStage },
         { label: 'Masa paket', value: fbMeta?.periodStart && fbMeta.periodEnd ? `${fmtDateLongID(fbMeta.periodStart)} – ${fmtDateLongID(fbMeta.periodEnd)}` : '-' },
-        { label: 'Paket', value: <TrackedLink href="/admin/premium/requests?status=paid" className="text-green-700 font-semibold hover:underline">Lihat di Permintaan Paket →</TrackedLink> },
+        { label: 'Paket', value: <TrackedLink href="/admin/premium/requests?status=paid" className="text-link font-semibold hover:underline">Lihat di Permintaan Paket →</TrackedLink> },
       ]} />
     </div>
   ) : null
@@ -340,7 +340,7 @@ export default function ReportDetailPage() {
             className="max-lg:hidden"
             tools={
               <>
-                <CardTool icon={Trash2} label="Hapus laporan" onClick={() => setConfirmDelete(true)} className="hover:text-rose-600" />
+                <CardTool icon={Trash2} label="Hapus laporan" onClick={() => setConfirmDelete(true)} className="hover:text-danger-text" />
                 <Button variant="outline" size="sm" icon={ChevronLeft} href="/admin/reports">Kembali</Button>
               </>
             }
@@ -358,7 +358,7 @@ export default function ReportDetailPage() {
                 <p className="text-sm text-secondary mt-0.5">
                   Dibuat {fmtDateTimePrecise(report.createdAt)} · diperbarui {fmtRelativeID(report.updatedAt)}
                 </p>
-                {report.emailSubject && <p className="text-sm text-bark-700 mt-1 truncate">Subjek: {report.emailSubject}</p>}
+                {report.emailSubject && <p className="text-sm text-ink-900 mt-1 truncate">Subjek: {report.emailSubject}</p>}
               </div>
               {statusSelect('d', 'w-[200px] shrink-0')}
             </div>
@@ -391,7 +391,7 @@ export default function ReportDetailPage() {
               aria-expanded={ctxOpen}
               aria-controls="ctx-body"
               onClick={() => setCtxOpen(o => !o)}
-              className="w-full flex items-center gap-2 px-4 min-h-12 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500"
+              className="w-full flex items-center gap-2 px-4 min-h-12 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600"
             >
               <UserRound size={18} className="text-secondary" aria-hidden />
               <span className="text-md font-semibold text-primary flex-1">Konteks Akun</span>
@@ -423,7 +423,7 @@ export default function ReportDetailPage() {
           </>
         }
       >
-        <p className="text-base text-bark-700 leading-normal">
+        <p className="text-base text-ink-900 leading-normal">
           Laporan dari <strong className="text-primary">{name}</strong> akan dihapus permanen dan tidak bisa dikembalikan.
         </p>
       </Modal>

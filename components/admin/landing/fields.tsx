@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 export function CharCounter({ n, max, id }: { n: number; max: number; id?: string }) {
   const over = n > max
   return (
-    <span id={id} className={cn('text-sm tabular-nums', over ? 'text-rose-600 font-semibold' : 'text-secondary')} aria-live={over ? 'polite' : undefined}>
+    <span id={id} className={cn('text-sm tabular-nums', over ? 'text-danger-text font-semibold' : 'text-secondary')} aria-live={over ? 'polite' : undefined}>
       {n}/{max}
     </span>
   )
@@ -57,7 +57,7 @@ export function TextField({
         <div className="flex items-baseline justify-between gap-2 mb-1.5">
           <label htmlFor={id} className="text-base font-semibold text-primary">
             {label}
-            {required && <span className="text-rose-600" aria-hidden> *</span>}
+            {required && <span className="text-danger-text" aria-hidden> *</span>}
             {optional && <span className="font-normal text-secondary"> (opsional)</span>}
           </label>
           {max !== undefined && <CharCounter n={value.length} max={max} />}
@@ -67,7 +67,7 @@ export function TextField({
         ? <Textarea {...common} rows={rows} onChange={e => onChange(e.target.value)} />
         : <Input {...common} onChange={e => onChange(e.target.value)} />}
       {help && !err && <p id={`${id}-h`} className="mt-1.5 text-sm text-secondary leading-normal">{help}</p>}
-      {err && <p id={`${id}-e`} className="mt-1.5 text-sm text-rose-600">{err}</p>}
+      {err && <p id={`${id}-e`} className="mt-1.5 text-sm text-danger-text">{err}</p>}
     </div>
   )
 }
@@ -141,7 +141,7 @@ export function LinkField({ label, value, onChange, allowAuto = true, sectionHid
           {label}{optional && <span className="font-normal text-secondary"> (opsional)</span>}
         </label>
         <Input id={`${id}-l`} value={value.label} placeholder={placeholder} invalid={over} onChange={e => onChange({ ...value, label: e.target.value })} />
-        {over && <p className="mt-1.5 text-sm text-rose-600">Maksimal {labelMax} karakter.</p>}
+        {over && <p className="mt-1.5 text-sm text-danger-text">Maksimal {labelMax} karakter.</p>}
       </div>
       <div>
         <label htmlFor={`${id}-t`} className="block text-base font-semibold text-primary mb-1.5">Tujuan</label>
@@ -190,8 +190,8 @@ export function AddButton({ onClick, children, disabled, block, className }: { o
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 min-h-[38px] max-lg:min-h-11 px-3.5 rounded-sm border border-dashed border-green-400 text-green-700 bg-surface text-base font-semibold',
-        'hover:bg-green-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
+        'inline-flex items-center justify-center gap-1.5 min-h-[38px] max-lg:min-h-11 px-3.5 rounded-sm border border-dashed border-green-700 text-green-700 bg-surface text-base font-semibold',
+        'hover:bg-green-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-surface',
         block && 'w-full',
         className,
@@ -210,7 +210,7 @@ export function RemoveButton({ onClick, label }: { onClick: () => void; label: s
       onClick={onClick}
       aria-label={label}
       title={label}
-      className="inline-flex items-center justify-center w-8 h-8 max-lg:w-11 max-lg:h-11 rounded-sm text-rose-600 hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 shrink-0"
+      className="inline-flex items-center justify-center w-8 h-8 max-lg:w-11 max-lg:h-11 rounded-sm text-danger-text hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
     >
       <X size={16} aria-hidden />
     </button>
@@ -219,8 +219,8 @@ export function RemoveButton({ onClick, label }: { onClick: () => void; label: s
 
 export function StatusPill({ status }: { status: 'live' | 'draft' }) {
   return status === 'live'
-    ? <span className="inline-flex px-2 py-[3px] rounded-pill bg-green-100 text-green-800 text-xs font-semibold">Tayang</span>
-    : <span className="inline-flex px-2 py-[3px] rounded-pill bg-sand-200 text-bark-800 text-xs font-semibold">Draf</span>
+    ? <span className="inline-flex px-2 py-[3px] rounded-pill bg-green-100 text-success text-xs font-semibold">Tayang</span>
+    : <span className="inline-flex px-2 py-[3px] rounded-pill bg-grey-200 text-ink-900 text-xs font-semibold">Draf</span>
 }
 
 /** Drag handle visual (the listeners are attached by SortableList). */
@@ -243,7 +243,7 @@ export function ItemCard({
 }) {
   const id = useId()
   return (
-    <div className={cn('rounded-md bg-surface border transition-colors', open || active ? 'border-green-600 border-[1.5px]' : 'border-border')}>
+    <div className={cn('rounded-md bg-surface border transition-colors', open || active ? 'border-green-700 border-[1.5px]' : 'border-border')}>
       <div className="flex items-center gap-2 pl-1.5 pr-2 min-h-[52px]">
         {handle}
         <button
@@ -251,7 +251,7 @@ export function ItemCard({
           onClick={onToggle}
           aria-expanded={open}
           aria-controls={`${id}-body`}
-          className="flex-1 min-w-0 flex items-center gap-3 py-2 text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+          className="flex-1 min-w-0 flex items-center gap-3 py-2 text-left rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
           <span className="flex-1 min-w-0">
             <span className="block text-base font-semibold text-primary truncate">{title}</span>
@@ -294,8 +294,8 @@ export function SwatchChoice<T extends string>({ label, value, onChange, options
               onClick={() => onChange(o.value)}
               className={cn(
                 'flex flex-col gap-2 p-2.5 rounded-md border text-left transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-                on ? 'border-green-600 border-[1.5px] bg-green-50' : 'border-border hover:bg-muted',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+                on ? 'border-green-700 border-[1.5px] bg-green-100' : 'border-border hover:bg-muted',
               )}
             >
               <span aria-hidden className={cn('h-6 rounded-sm border border-black/5', o.swatch)} />

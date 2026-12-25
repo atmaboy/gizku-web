@@ -96,10 +96,10 @@ export default async function HomePage() {
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(d) }} />
       ))}
       {preview && (
-        <div role="status" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[560px] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 rounded-lg bg-honey-100 border border-honey-300 shadow-md text-sm text-bark-800">
+        <div role="status" className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-32px)] max-w-[560px] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 rounded-lg bg-warning-tint border border-warning-border shadow-md text-sm text-ink-900">
           <strong className="font-semibold">Mode pratinjau draf</strong>
           <span>Pengunjung belum melihat perubahan ini.</span>
-          <a href="/api/admin/landing-builder/preview?exit=1" className="font-semibold text-green-700 underline underline-offset-2">Keluar pratinjau</a>
+          <a href="/api/admin/landing-builder/preview?exit=1" className="font-semibold text-link underline underline-offset-2">Keluar pratinjau</a>
         </div>
       )}
       <SectionRenderer model={model} />

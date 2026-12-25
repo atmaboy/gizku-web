@@ -177,7 +177,7 @@ export default function RiwayatPage() {
               type="button"
               onClick={openDatePicker}
               aria-label={t('riwayat.filterDateAriaLabel')}
-              className="gz-press flex items-center gap-2 h-10 px-3.5 rounded-pill bg-sunken select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+              className="gz-press flex items-center gap-2 h-10 px-3.5 rounded-pill bg-sunken select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
               <IconCalendar size={16} color="var(--color-text-secondary)" />
               <span className="text-sm font-medium text-primary whitespace-nowrap">

@@ -50,10 +50,10 @@ export default function StoreBadges({ stores, variant, className }: {
               aria-label={`${LINE1[s.key]} ${LINE2[s.key]}`}
               className={cn(
                 'inline-flex items-center gap-2 lg:gap-2.5 no-underline rounded-[10px] lg:rounded-lg transition-transform hover:-translate-y-px',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
                 big ? 'h-[46px] px-3 lg:h-[52px] lg:px-[18px]' : 'h-11 px-3.5 lg:h-12 lg:px-4',
                 light
-                  ? 'bg-surface border-[1.5px] border-sand-300 text-primary'
+                  ? 'bg-surface border-[1.5px] border-grey-300 text-primary'
                   : 'bg-[var(--black)] text-white border border-white/25',
               )}
             >
@@ -61,7 +61,7 @@ export default function StoreBadges({ stores, variant, className }: {
               {s.key === 'googlePlay' && <GooglePlayGlyph size={big ? 22 : 20} />}
               {s.key === 'telegram' && <BrandIcon name="telegram" size={big ? 22 : 20} className={light ? 'text-tgc-500' : undefined} />}
               <span className="flex flex-col leading-[1.1] text-left">
-                <span className={cn('text-[9px] lg:text-[10px]', light ? 'text-clay-600' : 'text-sand-200', s.key === 'googlePlay' && 'tracking-[0.04em]')}>{LINE1[s.key]}</span>
+                <span className={cn('text-[9px] lg:text-[10px]', light ? 'text-ink-600' : 'text-grey-200', s.key === 'googlePlay' && 'tracking-[0.04em]')}>{LINE1[s.key]}</span>
                 <span className={cn('font-bold tracking-[-0.01em]', big ? 'text-[14px] lg:text-[16px]' : 'text-[14px] lg:text-[15px]')}>{LINE2[s.key]}</span>
               </span>
             </a>

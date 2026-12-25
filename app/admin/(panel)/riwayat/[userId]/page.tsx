@@ -39,7 +39,7 @@ export default async function RiwayatDetailPage({
       <div className="flex items-center gap-3 flex-wrap">
         <Button variant="outline" size="sm" icon={ChevronLeft} href={backHref}>Kembali</Button>
         <span className="text-base text-secondary">Riwayat analisa milik</span>
-        <TrackedLink href={`/admin/users/${user.id}`} className="text-base font-semibold text-link hover:text-green-800 hover:underline">@{user.username}</TrackedLink>
+        <TrackedLink href={`/admin/users/${user.id}`} className="text-base font-semibold text-link hover:text-blue-700 hover:underline">@{user.username}</TrackedLink>
       </div>
 
       <RiwayatDetail userId={user.id} />

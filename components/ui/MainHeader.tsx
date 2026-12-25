@@ -18,9 +18,9 @@ export default function MainHeader() {
         // Tombol kembali di Pengaturan kembali ke tab asal (Riwayat atau Progres).
         onClick={() => { try { sessionStorage.setItem('gz_settings_from', pathname) } catch { /* private mode */ } }}
         aria-label={t('nav.settings')}
-        className="gz-press w-11 h-11 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+        className="gz-press w-11 h-11 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
       >
-        <IconSettings size={24} color="var(--color-icon-default, #241e19)" />
+        <IconSettings size={24} color="var(--color-icon-default, #1b1f1b)" />
       </Link>
     </div>
   )

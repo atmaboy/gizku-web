@@ -52,22 +52,22 @@ export default function ProgresWebPage() {
 
         {/* Pratinjau */}
         <Card className="overflow-hidden mb-4">
-          <div className="relative h-[148px] bg-[#f2f7f0] flex items-center gap-6 px-6" aria-hidden>
-            <div className="size-[92px] rounded-full grid place-items-center shrink-0" style={{ background: 'conic-gradient(#3d7833 0 68%, #c3dbba 68% 100%)' }}>
-              <div className="size-[70px] rounded-full bg-[#f2f7f0] grid place-items-center"><GizkuIcon name="kalori" size={28} color="#3d7833" /></div>
+          <div className="relative h-[148px] bg-green-100 flex items-center gap-6 px-6" aria-hidden>
+            <div className="size-[92px] rounded-full grid place-items-center shrink-0" style={{ background: 'conic-gradient(#147a3d 0 68%, #97dfb1 68% 100%)' }}>
+              <div className="size-[70px] rounded-full bg-green-100 grid place-items-center"><GizkuIcon name="kalori" size={28} color="#147a3d" /></div>
             </div>
             <div className="flex items-end gap-1.5 h-[84px] flex-1">
-              {BARS.map((h, i) => <div key={i} className="flex-1 rounded-t-[6px]" style={{ height: `${h * 100}%`, background: i === 5 ? '#d99b3f' : '#3d7833', opacity: i === 5 ? 1 : 0.85 }} />)}
+              {BARS.map((h, i) => <div key={i} className="flex-1 rounded-t-[6px]" style={{ height: `${h * 100}%`, background: i === 5 ? '#f0b01e' : '#147a3d', opacity: i === 5 ? 1 : 0.85 }} />)}
             </div>
             {premium && (
-              <span className="absolute top-3 right-3 inline-flex items-center gap-1 h-7 px-2.5 rounded-pill bg-[#3d7833] text-white text-xs font-semibold">
+              <span className="absolute top-3 right-3 inline-flex items-center gap-1 h-7 px-2.5 rounded-pill bg-green-700 text-white text-xs font-semibold">
                 <GizkuIcon name="premium" size={16} color="#fff" />{t('progresWeb.chipPremium')}
               </span>
             )}
           </div>
           <div className="px-5 py-4">
             <h2 className="text-lg font-bold text-primary leading-snug">{t('progresWeb.heroTitle')}</h2>
-            <p className="text-sm text-[#6b5c4a] mt-1 leading-relaxed">{premium ? t('progresWeb.heroPremium') : t('progresWeb.heroFree')}</p>
+            <p className="text-sm text-ink-600 mt-1 leading-relaxed">{premium ? t('progresWeb.heroPremium') : t('progresWeb.heroFree')}</p>
           </div>
         </Card>
 
@@ -76,16 +76,16 @@ export default function ProgresWebPage() {
         <Card className="mb-4">
           <ul className="list-none m-0 p-0">
             {feats.map((f, i) => (
-              <li key={f.icon} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? 'border-t border-[#e7dcc7]' : ''}`}>
-                <span className={`size-9 rounded-[10px] grid place-items-center shrink-0 ${f.premium ? 'bg-[#fbf1df]' : 'bg-[#e2edde]'}`}>
-                  <GizkuIcon name={f.icon} size={20} color={f.premium ? '#d99b3f' : '#3d7833'} />
+              <li key={f.icon} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? 'border-t border-grey-200' : ''}`}>
+                <span className={`size-9 rounded-[10px] grid place-items-center shrink-0 ${f.premium ? 'bg-[#fff0e2]' : 'bg-[#e2f5e9]'}`}>
+                  <GizkuIcon name={f.icon} size={20} color={f.premium ? '#ff9a3c' : '#147a3d'} />
                 </span>
                 <span className="flex-1 text-sm font-medium text-primary">{f.label}</span>
                 {f.premium ? (
-                  <span className="inline-flex items-center gap-1 h-6 px-2 rounded-pill bg-[#fbf1df] text-[#8a5a17] text-xs font-semibold">
-                    <GizkuIcon name="premium" size={16} color="#d99b3f" />{t('progresWeb.premium')}
+                  <span className="inline-flex items-center gap-1 h-6 px-2 rounded-pill bg-[#fff0e2] text-[#9a4400] text-xs font-semibold">
+                    <GizkuIcon name="premium" size={16} color="#ff9a3c" />{t('progresWeb.premium')}
                   </span>
-                ) : <span className="inline-flex items-center h-6 px-2 rounded-pill bg-[#e2edde] text-[#305f29] text-xs font-semibold">{t('progresWeb.free')}</span>}
+                ) : <span className="inline-flex items-center h-6 px-2 rounded-pill bg-success-tint text-success text-xs font-semibold">{t('progresWeb.free')}</span>}
               </li>
             ))}
           </ul>
@@ -96,19 +96,19 @@ export default function ProgresWebPage() {
         <Card className="mb-4">
           <ol className="list-none m-0 p-0">
             {steps.map((s, i) => (
-              <li key={s.title} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? 'border-t border-[#e7dcc7]' : ''}`}>
-                <span className="size-7 rounded-full bg-[#3d7833] text-white text-sm font-bold grid place-items-center shrink-0" aria-hidden>{i + 1}</span>
+              <li key={s.title} className={`flex items-center gap-3 px-4 py-3 ${i > 0 ? 'border-t border-grey-200' : ''}`}>
+                <span className="size-7 rounded-full bg-green-700 text-white text-sm font-bold grid place-items-center shrink-0" aria-hidden>{i + 1}</span>
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-primary">{s.title}</span>
-                  {s.sub && <span className="block text-xs text-[#6b5c4a] mt-0.5 truncate">{s.sub}</span>}
+                  {s.sub && <span className="block text-xs text-ink-600 mt-0.5 truncate">{s.sub}</span>}
                 </span>
               </li>
             ))}
           </ol>
         </Card>
 
-        <p className="flex items-center gap-2 text-xs text-[#6b5c4a] px-1">
-          <GizkuIcon name="info" size={16} color="#6b5c4a" />{t('progresWeb.note')}
+        <p className="flex items-center gap-2 text-xs text-ink-600 px-1">
+          <GizkuIcon name="info" size={16} color="#5a605a" />{t('progresWeb.note')}
         </p>
       </div>
     </div>

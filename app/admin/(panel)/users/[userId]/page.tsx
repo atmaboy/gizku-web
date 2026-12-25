@@ -25,7 +25,7 @@ function AboutRow({ icon: Icon, title, children }: { icon: typeof Mail; title: s
       <p className="flex items-center gap-2 text-base font-semibold text-primary">
         <Icon size={16} className="text-secondary" aria-hidden />{title}
       </p>
-      <div className="text-base text-bark-700 mt-1 pl-6 break-words">{children}</div>
+      <div className="text-base text-ink-900 mt-1 pl-6 break-words">{children}</div>
     </div>
   )
 }
@@ -128,7 +128,7 @@ export default async function UserDetailPage({
 
           <Card title="Perangkat & Aktivitas" icon={Activity} className="max-xl:order-3">
             <AboutRow icon={Activity} title="Aktif terakhir">
-              {lastActive ? fmtDateTime(lastActive) : <span className="italic text-clay-600">Belum ada aktivitas</span>}
+              {lastActive ? fmtDateTime(lastActive) : <span className="italic text-ink-600">Belum ada aktivitas</span>}
             </AboutRow>
             <AboutRow icon={Smartphone} title="Platform">
               {platform.labels.length === 0
@@ -206,7 +206,7 @@ export default async function UserDetailPage({
                 : <span className="text-secondary">Belum diisi</span>}
             </AboutRow>
             <AboutRow icon={LogIn} title="Login terakhir">
-              {user.lastLoginAt ? fmtDateTime(user.lastLoginAt) : <span className="italic text-clay-600">Belum pernah</span>}
+              {user.lastLoginAt ? fmtDateTime(user.lastLoginAt) : <span className="italic text-ink-600">Belum pernah</span>}
             </AboutRow>
             <AboutRow icon={Smartphone} title="Closed Beta Android">
               {user.betaOptinAndroid

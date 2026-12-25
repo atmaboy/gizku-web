@@ -13,7 +13,7 @@ import SidebarNav from './SidebarNav'
 import UserMenu from './UserMenu'
 import { adminLogout, getEnvInfo } from './nav'
 
-const iconBtn = 'inline-flex items-center justify-center rounded-sm text-bark-700 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500'
+const iconBtn = 'inline-flex items-center justify-center rounded-sm text-ink-900 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600'
 
 function Brand({ size = 32, textClass = 'text-[19px]' }: { size?: number; textClass?: string }) {
   return (
@@ -31,7 +31,7 @@ function EnvStatus() {
   if (!env) return null
   return (
     <div className="px-[18px] py-3 border-t border-border text-xs text-secondary flex items-center gap-2">
-      <span aria-hidden className={cn('w-2 h-2 rounded-full shrink-0', env.tone === 'production' ? 'bg-green-500' : 'bg-honey-500')} />
+      <span aria-hidden className={cn('w-2 h-2 rounded-full shrink-0', env.tone === 'production' ? 'bg-green-700' : 'bg-warning')} />
       <span className="truncate">{env.label}</span>
     </div>
   )
@@ -63,7 +63,7 @@ function Drawer({ open, onClose, counts, onLogout }: { open: boolean; onClose: (
   return createPortal(
     <div className={cn('fixed inset-0 z-[90] lg:hidden', !open && 'pointer-events-none')} aria-hidden={!open} inert={!open}>
       <div
-        className={cn('absolute inset-0 bg-bark-900/45 transition-opacity duration-200', open ? 'opacity-100' : 'opacity-0')}
+        className={cn('absolute inset-0 bg-scrim transition-opacity duration-200', open ? 'opacity-100' : 'opacity-0')}
         onClick={onClose}
         aria-hidden
       />
@@ -143,7 +143,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         aria-label="Navigasi admin"
         className={cn('hidden w-sidebar shrink-0 bg-surface border-r border-border flex-col sticky top-[var(--staging-banner-h,0px)] h-[calc(100vh-var(--staging-banner-h,0px))]', !sidebarHidden && 'lg:flex')}
       >
-        <Link prefetch={false} href="/admin" className="h-navbar px-[18px] border-b border-border flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500">
+        <Link prefetch={false} href="/admin" className="h-navbar px-[18px] border-b border-border flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600">
           <Brand />
         </Link>
         <nav aria-label="Menu admin" className="flex-1 overflow-y-auto px-2.5 pt-2.5 pb-4">
@@ -164,8 +164,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           >
             <Menu size={20} aria-hidden />
           </button>
-          <Link prefetch={false} href="/admin" className="text-base text-bark-700 px-3 py-2 rounded-sm hover:bg-muted">Beranda</Link>
-          <a href="https://gizku.com" target="_blank" rel="noopener" className="text-base text-bark-700 px-3 py-2 rounded-sm hover:bg-muted inline-flex items-center gap-1.5">
+          <Link prefetch={false} href="/admin" className="text-base text-ink-900 px-3 py-2 rounded-sm hover:bg-muted">Beranda</Link>
+          <a href="https://gizku.com" target="_blank" rel="noopener" className="text-base text-ink-900 px-3 py-2 rounded-sm hover:bg-muted inline-flex items-center gap-1.5">
             Lihat Situs <ExternalLink size={13} aria-hidden />
           </a>
           <div className="flex-1" />
@@ -198,7 +198,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
         <footer className="bg-surface border-t border-border px-6 py-3.5 flex justify-between gap-2 text-base text-secondary max-lg:px-4 max-lg:flex-col max-lg:items-center max-lg:text-xs max-lg:text-center max-lg:gap-0.5">
           <div>
-            <strong className="font-semibold text-primary">Copyright © {year} <a href="https://gizku.com" className="text-link hover:text-green-800">Gizku</a>.</strong> Hak cipta dilindungi.
+            <strong className="font-semibold text-primary">Copyright © {year} <a href="https://gizku.com" className="text-link hover:text-blue-700">Gizku</a>.</strong> Hak cipta dilindungi.
           </div>
           <div><strong className="font-semibold text-primary">Versi</strong> {APP_VERSION}</div>
         </footer>
