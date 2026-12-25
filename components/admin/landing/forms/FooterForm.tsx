@@ -92,7 +92,7 @@ export default function FooterForm() {
                       checked={x.legalAutoSync}
                       onChange={v => set({ legalAutoSync: v })}
                       label="Sinkron otomatis dari menu Dokumen Legal"
-                      description={<>Mengambil semua dokumen di <TrackedLink href="/admin/legal" className="text-link underline">Dokumen Legal</TrackedLink> ({legalDocs.length} dokumen).</>}
+                      description={<>Mengambil semua dokumen di <TrackedLink href="/admin/legal" className="text-link underline">Dokumen legal</TrackedLink> ({legalDocs.length} dokumen).</>}
                     />
                   </div>
                 )}

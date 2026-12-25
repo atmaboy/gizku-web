@@ -32,7 +32,7 @@ export default async function RiwayatSearchPage({
   const href = (id: string) => `/admin/riwayat/${id}?from=search&q=${encodeURIComponent(query)}`
 
   return (
-    <AdminPage title="Riwayat Analisa" breadcrumb={[{ label: 'Riwayat Analisa' }]}>
+    <AdminPage title="Riwayat analisa" breadcrumb={[{ label: 'Riwayat analisa' }]}>
       <Card outline="brand" icon={Search} title="Cari Riwayat User">
         <form action="/admin/riwayat" method="get" role="search" className="lg:max-w-[720px]">
           <label htmlFor="riwayat-q" className="block mb-1.5 text-base font-semibold text-primary">Username</label>

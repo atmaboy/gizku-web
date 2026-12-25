@@ -17,7 +17,7 @@ import PreviewPane, { PreviewFrame } from './PreviewPane'
 import { GlobalSettingsCard, SectionListDesktop, SectionListMobile, useActiveSection } from './SectionList'
 import StatusBar, { MobileActionBar, StatusChip } from './StatusBar'
 
-const CRUMBS = [{ label: 'Halaman Publik' }, { label: 'Landing Page', href: '/admin/landing/hero' }]
+const CRUMBS = [{ label: 'Halaman publik' }, { label: 'Landing page', href: '/admin/landing/hero' }]
 const COL_H = 'lg:h-[calc(100vh-var(--staging-banner-h,0px)-232px)] lg:min-h-[640px]'
 
 function SavedNote() {
@@ -45,7 +45,7 @@ function SectionBadge({ k }: { k: BuilderSection }) {
 
 function LoadingState() {
   return (
-    <AdminPage title="Landing Page" breadcrumb={CRUMBS}>
+    <AdminPage title="Landing page" breadcrumb={CRUMBS}>
       <div role="status" aria-label="Memuat Landing Builder" className="flex flex-col gap-4">
         <div className="hidden lg:flex justify-end gap-2"><Skeleton className="h-9 w-72 mr-auto rounded-pill" /><Skeleton className="h-9 w-28" /><Skeleton className="h-9 w-28" /><Skeleton className="h-9 w-28" /></div>
         <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(420px,500px)_minmax(0,1fr)] gap-5">
@@ -62,7 +62,7 @@ function ErrorState() {
   const { load, reload } = useBuilder()
   if (load.status !== 'error') return null
   return (
-    <AdminPage title="Landing Page" breadcrumb={CRUMBS}>
+    <AdminPage title="Landing page" breadcrumb={CRUMBS}>
       <Alert variant="danger" title={load.notMigrated ? 'Database belum dimigrasi.' : 'Gagal memuat Landing Builder.'} action={<Button variant="outline" size="sm" onClick={() => void reload()}>Coba lagi</Button>}>
         {load.notMigrated
           ? <>Jalankan <Code>sql/018_create_landing_builder.sql</Code> di Supabase SQL Editor untuk database ini, lalu muat ulang halaman.</>
@@ -97,7 +97,7 @@ function Builder({ children }: { children: React.ReactNode }) {
 
   if (active === 'settings') {
     return (
-      <AdminPage title="Pengaturan Global Landing" breadcrumb={[...CRUMBS, { label: 'Pengaturan global' }]}>
+      <AdminPage title="Pengaturan global landing" breadcrumb={[...CRUMBS, { label: 'Pengaturan global' }]}>
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip className="mr-auto" />
           <Button variant="outline" icon={ArrowLeft} href="/admin/landing/hero">Kembali ke builder</Button>
@@ -113,7 +113,7 @@ function Builder({ children }: { children: React.ReactNode }) {
 
   if (active === null) {
     return (
-      <AdminPage title="Landing Page" breadcrumb={CRUMBS}>
+      <AdminPage title="Landing page" breadcrumb={CRUMBS}>
         <StatusChip className="self-start" />
         <SectionListMobile />
         <div className="h-20" aria-hidden />
@@ -124,7 +124,7 @@ function Builder({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AdminPage title="Landing Page" breadcrumb={CRUMBS}>
+    <AdminPage title="Landing page" breadcrumb={CRUMBS}>
       <StatusBar />
       <div className="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(420px,500px)_minmax(0,1fr)] gap-5 items-start">
         {/* Susunan Halaman */}

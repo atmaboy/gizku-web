@@ -48,11 +48,11 @@ export default async function UserDetailPage({ params }: { params: Promise<{ use
   const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1)
   if (!user) notFound()
 
-  const crumbs = [{ label: 'Manajemen User', href: '/admin/users' }, { label: `@${user.username}` }]
+  const crumbs = [{ label: 'Manajemen user', href: '/admin/users' }, { label: `@${user.username}` }]
 
   if (user.deletedAt) {
     return (
-      <AdminPage title="Detail User" back="/admin/users" breadcrumb={crumbs}>
+      <AdminPage title="Detail user" back="/admin/users" breadcrumb={crumbs}>
         <Alert variant="warning" title={`User meminta hapus akun pada ${fmtDateTime(user.deletedAt)}.`}>
           Data pribadinya sudah dihapus dan akunnya tidak bisa dipakai lagi.
         </Alert>
@@ -130,7 +130,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ use
   const macroMax = goal ? Math.max(goal.protein, goal.carbs, goal.fat, 1) : 1
 
   return (
-    <AdminPage title="Detail User" back="/admin/users" breadcrumb={crumbs}>
+    <AdminPage title="Detail user" back="/admin/users" breadcrumb={crumbs}>
       <Card outline="brand">
         <div className="flex flex-wrap items-center gap-4">
           <Avatar name={user.username} size={56} />
@@ -220,6 +220,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ use
         globalLimit={globalLimit}
         mustChangePassword={!!user.mustChangePassword}
         passwordNote={passwordNote}
+        emailBlast={user.email ? { stoppedLabel: user.emailBlastStoppedAt ? fmtDate(user.emailBlastStoppedAt) : null } : null}
       />
     </AdminPage>
   )

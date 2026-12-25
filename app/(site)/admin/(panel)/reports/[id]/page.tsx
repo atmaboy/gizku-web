@@ -187,11 +187,11 @@ export default function ReportDetailPage() {
   }
 
   const sendDisabled = !draft.trim() && draftAttachments.length === 0
-  const crumbs = [{ label: 'Laporan & Helpdesk', href: '/admin/reports' }, { label: thread ? `#${thread.report.ticketNumber}` : 'Detail' }]
+  const crumbs = [{ label: 'Laporan & helpdesk', href: '/admin/reports' }, { label: thread ? `#${thread.report.ticketNumber}` : 'Detail' }]
 
   if (notFound) {
     return (
-      <AdminPage title="Detail Laporan" breadcrumb={crumbs}>
+      <AdminPage title="Detail laporan" breadcrumb={crumbs}>
         <Card>
           <EmptyState
             icon={MessageSquare}
@@ -206,7 +206,7 @@ export default function ReportDetailPage() {
 
   if (threadLoading || !thread) {
     return (
-      <AdminPage title="Detail Laporan" breadcrumb={crumbs}>
+      <AdminPage title="Detail laporan" breadcrumb={crumbs}>
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <Skeleton className="xl:col-span-3 h-[260px] rounded-md max-xl:hidden" />
           <Skeleton className="xl:col-span-9 h-[480px] rounded-md" />
@@ -318,7 +318,7 @@ export default function ReportDetailPage() {
   ) : null
 
   return (
-    <AdminPage title="Detail Laporan" breadcrumb={crumbs}>
+    <AdminPage title="Detail laporan" breadcrumb={crumbs}>
       <div className="lg:hidden">
         <Button variant="outline" size="sm" icon={ChevronLeft} href="/admin/reports">Kembali</Button>
       </div>
@@ -335,7 +335,7 @@ export default function ReportDetailPage() {
           <Card
             outline="brand"
             icon={MessageSquare}
-            title="Detail Laporan"
+            title="Detail laporan"
             noPadding
             className="max-lg:hidden"
             tools={

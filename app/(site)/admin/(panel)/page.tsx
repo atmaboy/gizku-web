@@ -182,7 +182,7 @@ export default async function AdminDashboard() {
           title="Meal Log Terbaru"
           className="xl:col-span-8 xl:row-start-2"
           noPadding
-          tools={<Button variant="link" size="sm" iconRight={ChevronRight} href="/admin/riwayat">Riwayat Analisa</Button>}
+          tools={<Button variant="link" size="sm" iconRight={ChevronRight} href="/admin/riwayat">Riwayat analisa</Button>}
         >
           {!recentMeals ? <ErrorPanel title="Meal log gagal dimuat" body="Data lain di halaman ini tetap terbaru." /> : <>
           <div className="max-md:hidden">

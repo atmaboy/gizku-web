@@ -1,3 +1,4 @@
+import { EMAIL_LIMITS, imageFileError } from '@/lib/blastEmailBlocks'
 import { BANNER_HEIGHT, BANNER_TARGET_BYTES, BANNER_WIDTH } from '@/lib/pushImage'
 
 /**
@@ -28,4 +29,48 @@ export async function compressBanner(file: File): Promise<File> {
     }
   }
   throw new Error('Gambar tidak bisa dikompres di bawah 1 MB. Pakai gambar yang lebih sederhana.')
+}
+
+/**
+ * Siapkan gambar blok (email atau halaman notifikasi): batas dicek pada file asli, lalu yang
+ * lebarnya di atas 1200 px dikecilkan. PNG tanpa bagian transparan disimpan sebagai JPEG
+ * kalau hasilnya lebih kecil. Server mengecek ulang batas yang sama.
+ */
+export async function prepareBlockImage(file: File): Promise<File> {
+  const L = EMAIL_LIMITS.image
+  const early = imageFileError({ type: file.type, size: file.size, width: L.minWidth, height: L.minWidth })
+  if (early) throw new Error(early)
+  let bmp: ImageBitmap
+  try { bmp = await createImageBitmap(file) } catch { throw new Error('Gambar tidak bisa dibuka. Coba file lain.') }
+  try {
+    const error = imageFileError({ type: file.type, size: file.size, width: bmp.width, height: bmp.height })
+    if (error) throw new Error(error)
+    if (bmp.width <= L.sendWidth) return file
+
+    const canvas = document.createElement('canvas')
+    canvas.width = L.sendWidth
+    canvas.height = Math.round(bmp.height * (L.sendWidth / bmp.width))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Browser tidak mendukung kompres gambar.')
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height)
+    const toFile = async (type: 'image/png' | 'image/jpeg') => {
+      const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, type, 0.9))
+      if (!blob) throw new Error('Gambar tidak bisa dikecilkan. Coba file lain.')
+      return new File([blob], file.name.replace(/\.[^.]+$/, '') + (type === 'image/png' ? '.png' : '.jpg'), { type })
+    }
+    if (file.type === 'image/jpeg') return toFile('image/jpeg')
+    const png = await toFile('image/png')
+    if (hasTransparency(ctx, canvas.width, canvas.height)) return png
+    const jpg = await toFile('image/jpeg')
+    return jpg.size < png.size ? jpg : png
+  } finally {
+    bmp.close()
+  }
+}
+
+function hasTransparency(ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const data = ctx.getImageData(0, 0, w, h).data
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 255) return true
+  return false
 }

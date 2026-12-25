@@ -1,5 +1,9 @@
 'use client'
 import EmailPreview from '@/components/admin/blast/EmailPreview'
+import { PagePreview } from '@/components/admin/blast/editor/BlockView'
+import { fromPageBlock } from '@/components/admin/blast/editor/model'
+import type { EmailBlock } from '@/lib/blastEmailBlocks'
+import type { NotificationBlock } from '@/lib/notificationBlocks'
 import { TelegramBodyPreview } from '@/components/admin/blast/BlastBodyPreview'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
@@ -22,6 +26,9 @@ type Blast = {
   channel: 'push' | 'telegram' | 'email'
   title: string
   body: string
+  emailBlocks?: EmailBlock[] | null
+  detailBlocks?: NotificationBlock[] | null
+  iconUrl?: string | null
   targetType: string
   targetUsernames: string[] | null
   fromAddress: string | null
@@ -165,11 +172,11 @@ export default function BlastDetailPage() {
     }
   }
 
-  const crumbs = [{ label: 'Blast Notifikasi', href: '/admin/blast' }, { label: blast?.batchName ?? 'Detail Batch' }]
+  const crumbs = [{ label: 'Blast notifikasi', href: '/admin/blast' }, { label: blast?.batchName ?? 'Detail batch' }]
 
   if (loading) {
     return (
-      <AdminPage title="Detail Batch" breadcrumb={crumbs}>
+      <AdminPage title="Detail batch" breadcrumb={crumbs}>
         <Skeleton className="h-[220px] rounded-md" />
         <div className="grid grid-cols-2 xl:grid-cols-5 gap-5 max-lg:gap-3">{[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-[90px] rounded-md" />)}</div>
       </AdminPage>
@@ -177,7 +184,7 @@ export default function BlastDetailPage() {
   }
   if (notFound || !blast) {
     return (
-      <AdminPage title="Detail Batch" breadcrumb={crumbs}>
+      <AdminPage title="Detail batch" breadcrumb={crumbs}>
         <Card>
           <EmptyState
             icon={AlertOctagon}
@@ -232,7 +239,7 @@ export default function BlastDetailPage() {
   )
 
   return (
-    <AdminPage title="Detail Batch" breadcrumb={crumbs}>
+    <AdminPage title="Detail batch" breadcrumb={crumbs}>
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <Button variant="outline" size="sm" icon={ChevronLeft} href="/admin/blast">Kembali ke Riwayat</Button>
         <div className="max-lg:hidden">{duplicateBtns}</div>
@@ -270,7 +277,7 @@ export default function BlastDetailPage() {
           )}
           <p className="text-sm text-secondary">{isChannelPush ? 'Isi Pesan' : isChannelEmail ? 'Isi Email' : 'Isi Chat Telegram'}</p>
           {isChannelEmail ? (
-            <div className="mt-2 max-w-[560px]"><EmailPreview subject={blast.title} body={blast.body} sender={blast.fromAddress === 'marketing' ? 'marketing' : 'support'} /></div>
+            <div className="mt-2 max-w-[560px]"><EmailPreview subject={blast.title} body={blast.body} blocks={blast.emailBlocks} sender={blast.fromAddress === 'marketing' ? 'marketing' : 'support'} /></div>
           ) : isChannelPush ? (
             <p className="text-base text-ink-900 leading-normal whitespace-pre-wrap break-words">{blast.body}</p>
           ) : (
@@ -281,6 +288,14 @@ export default function BlastDetailPage() {
               <p className="text-sm text-secondary mt-3">English</p>
               <p className="text-base font-semibold text-primary break-words">{blast.titleEn}</p>
               <p className="text-base text-ink-900 leading-normal whitespace-pre-wrap break-words">{blast.bodyEn}</p>
+            </>
+          )}
+          {isChannelPush && blast.detailBlocks && blast.detailBlocks.length > 0 && (
+            <>
+              <p className="text-sm text-secondary mt-3">Isi halaman{blast.detailBlocks.every(b => b.en) ? ' (dua bahasa)' : ''}</p>
+              <div className="mt-1 max-w-[390px] rounded-md border border-border overflow-hidden">
+                <PagePreview blocks={blast.detailBlocks.map(fromPageBlock)} date="Tanggal kirim" icon={blast.iconUrl} />
+              </div>
             </>
           )}
           {isChannelPush && blast.imageUrl && (

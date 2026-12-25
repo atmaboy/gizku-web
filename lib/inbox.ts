@@ -1,7 +1,8 @@
 import { db } from '@/lib/db'
-import { userNotifications } from '@/drizzle/schema'
+import { notificationBlasts, userNotifications } from '@/drizzle/schema'
 import { and, desc, eq, gt, inArray, isNull, isNotNull, sql } from 'drizzle-orm'
 import { ackBlastRecipient } from '@/lib/blast'
+import { blocksForApp } from '@/lib/notificationBlocks'
 
 /** Notifikasi lebih lama dari ini tidak tampil dan dihapus cron. */
 export const INBOX_RETENTION_DAYS = 90
@@ -39,8 +40,9 @@ export async function unreadCount(userId: string): Promise<number> {
 }
 
 type InboxRow = typeof userNotifications.$inferSelect
-function toItem(r: InboxRow) {
+function toItem(r: InboxRow, hasBlocks: boolean) {
   return {
+    hasBlocks,
     id: r.id,
     title: r.title,
     body: r.body,
@@ -59,7 +61,28 @@ export async function getInboxItem(userId: string, id: string) {
   if (!UUID_RE.test(id)) return null
   const [row] = await db.select().from(userNotifications)
     .where(and(ownRecent(userId), eq(userNotifications.id, id))).limit(1)
-  return row ? toItem(row) : null
+  return row ? toItem(row, (await blastsWithBlocks([row.blastId])).has(row.blastId ?? '')) : null
+}
+
+/**
+ * Isi halaman dari editor blok untuk satu notifikasi, dalam dua bahasa. Null = tampil judul dan pesan.
+ * Blok tidak disalin ke user_notifications, jadi diambil dari batch-nya lewat blast_id.
+ */
+export async function getInboxBlocks(userId: string, id: string) {
+  if (!UUID_RE.test(id)) return null
+  const [row] = await db.select({ blocks: notificationBlasts.detailBlocks }).from(userNotifications)
+    .innerJoin(notificationBlasts, eq(notificationBlasts.id, userNotifications.blastId))
+    .where(and(ownRecent(userId), eq(userNotifications.id, id))).limit(1)
+  if (!row?.blocks?.length) return null
+  return { id: blocksForApp(row.blocks, 'id'), en: blocksForApp(row.blocks, 'en') }
+}
+
+async function blastsWithBlocks(ids: (string | null)[]): Promise<Set<string>> {
+  const wanted = [...new Set(ids.filter((v): v is string => !!v))]
+  if (wanted.length === 0) return new Set()
+  const rows = await db.select({ id: notificationBlasts.id }).from(notificationBlasts)
+    .where(and(inArray(notificationBlasts.id, wanted), isNotNull(notificationBlasts.detailBlocks)))
+  return new Set(rows.map(r => r.id))
 }
 
 export async function listInbox(userId: string, opts: { cursor: string | null; limit: number; filter: 'all' | 'unread' }) {
@@ -78,8 +101,9 @@ export async function listInbox(userId: string, opts: { cursor: string | null; l
 
   const page = rows.slice(0, limit)
   const last = page[page.length - 1]
+  const withBlocks = await blastsWithBlocks(page.map(r => r.blastId))
   return {
-    items: page.map(toItem),
+    items: page.map(r => toItem(r, withBlocks.has(r.blastId ?? ''))),
     nextCursor: rows.length > limit && last ? encodeCursor(last.createdAt, last.id) : null,
     unreadCount: await unreadCount(userId),
   }

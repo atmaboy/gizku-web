@@ -41,7 +41,7 @@ function BellLink({ n, size }: { n: number; size: 'desktop' | 'mobile' }) {
   return (
     <Link prefetch={false}
       href="/admin/reports"
-      aria-label={n > 0 ? `${n} laporan perlu dibalas` : 'Laporan & Helpdesk'}
+      aria-label={n > 0 ? `${n} laporan perlu dibalas` : 'Laporan & helpdesk'}
       className={cn(iconBtn, 'relative', size === 'desktop' ? 'w-10 h-10' : 'w-11 h-11')}
     >
       <Bell size={19} aria-hidden />

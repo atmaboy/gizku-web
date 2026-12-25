@@ -96,8 +96,8 @@ export default function BlastHistoryPage() {
   )
 
   return (
-    <AdminPage title="Blast Notifikasi" breadcrumb={[{ label: 'Blast Notifikasi' }]}>
-      <Alert variant="info" icon={Bell} action={<Button icon={Plus} href="/admin/blast/new" className="max-md:hidden">Kirim Baru</Button>}>
+    <AdminPage title="Blast notifikasi" breadcrumb={[{ label: 'Blast notifikasi' }]}>
+      <Alert variant="info" icon={Bell} action={<Button icon={Plus} href="/admin/blast/new" className="max-md:hidden">Kirim baru</Button>}>
         Kirim notifikasi push, Telegram, atau email ke seluruh atau sebagian user Gizku, langsung atau terjadwal. Blast terjadwal dikirim oleh cron tiap jam sesuai jadwal.
       </Alert>
 
@@ -147,7 +147,7 @@ export default function BlastHistoryPage() {
 
       {/* Mobile */}
       <div className="md:hidden flex flex-col gap-3">
-        <Button icon={Plus} href="/admin/blast/new" fullWidth>Kirim Baru</Button>
+        <Button icon={Plus} href="/admin/blast/new" fullWidth>Kirim baru</Button>
         <h2 className="text-md font-semibold text-primary mt-1">Riwayat Batch <span className="text-secondary font-normal">({fmtNum(total)})</span></h2>
         {loading && [1, 2, 3].map(i => <Skeleton key={i} className="h-[150px] rounded-md" />)}
         {!loading && loadError && <Card>{errorState}</Card>}
