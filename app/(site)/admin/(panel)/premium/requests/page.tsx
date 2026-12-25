@@ -200,7 +200,7 @@ export default function PlanRequestsPage() {
               )}
 
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[820px] border-collapse text-sm">
+                <table className="tabel-aksi tabel-tumpuk w-full min-w-[820px] border-collapse text-sm">
                   <thead>
                     <tr className="text-left text-secondary text-xs uppercase tracking-wide">
                       <th className="p-2 w-8">
@@ -225,12 +225,12 @@ export default function PlanRequestsPage() {
                           <Link href={`/admin/users/${r.userId}`} className="font-semibold text-primary hover:underline">@{r.username}</Link>
                           <div className="text-xs text-secondary truncate max-w-[200px]">{r.email ?? '-'}</div>
                         </td>
-                        <td className="p-2.5 whitespace-nowrap">
+                        <td data-label="Diminta" className="p-2.5 whitespace-nowrap">
                           <div>{fmtTime(r.createdAt)}</div>
                           {r.source && <div className="text-xs text-secondary">dari {SOURCE[r.source] ?? r.source}</div>}
                         </td>
-                        <td className="p-2.5 whitespace-nowrap"><div className="tabular-nums">{r.activity.meals} analisa</div><div className="text-xs text-secondary tabular-nums">{r.activity.days} hari aktif</div></td>
-                        <td className="p-2.5">
+                        <td data-label="Aktivitas 30 hari" className="p-2.5 whitespace-nowrap"><div className="tabular-nums">{r.activity.meals} analisa</div><div className="text-xs text-secondary tabular-nums">{r.activity.days} hari aktif</div></td>
+                        <td data-label="Paket" className="p-2.5">
                           {r.status === 'requested' ? (
                             <div className="flex flex-col gap-1.5">
                               <span className="inline-flex items-center gap-1 text-xs font-semibold"><ShieldCheck size={14} className="text-success" aria-hidden />{cap(r.planKey)}</span>
@@ -247,7 +247,7 @@ export default function PlanRequestsPage() {
                             <div><strong>{cap(r.planKey)}</strong><div className="text-xs text-secondary">{r.retryAfter ? `Bisa minta lagi ${fmt(r.retryAfter)}` : ''}</div></div>
                           ) : <strong>{cap(r.planKey)}</strong>}
                         </td>
-                        <td className="p-2.5">{statusChip(r)}</td>
+                        <td data-label="Status" className="p-2.5">{statusChip(r)}</td>
                         <td className="p-2.5">
                           <div className="flex justify-end gap-1.5">
                             {r.status === 'requested' && <>

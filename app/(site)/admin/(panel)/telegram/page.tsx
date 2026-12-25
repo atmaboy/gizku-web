@@ -273,6 +273,7 @@ export default function TelegramAdminPage() {
                 rowKey={u => u.telegramId}
                 striped
                 minWidth={860}
+                stickyLast
                 emptyState={<EmptyState icon={Users} title={search ? 'Tidak ada pengguna yang cocok.' : 'Belum ada pengguna Telegram.'} />}
                 columns={[
                   { key: 'u', header: 'Pengguna', render: u => (

@@ -11,7 +11,7 @@ import { buildRenderModel } from '@/lib/landing/render'
 import { fmtNum, fmtDateTime, todayISO, wibDayStart, wibDayEnd, cn } from '@/lib/utils'
 import AdminPage from '@/components/admin/shell/AdminPage'
 import {
-  Alert, Avatar, Badge, Button, Card, Code, DataTable, KeyValue, ListRow, ResponsiveStat, SmallBox, TrackedLink,
+  Alert, Avatar, Badge, Button, Card, Code, DataTable, ErrorPanel, KeyValue, ListRow, ResponsiveStat, SmallBox, TrackedLink,
 } from '@/components/admin/ui'
 export const dynamic = 'force-dynamic'
 
@@ -26,16 +26,22 @@ function fmtCompact(n: number) {
 const QUICK_LINKS = [
   { href: '/admin/users',   icon: Users,          title: 'Kelola User',     sub: 'Aktivasi, limit, reset password' },
   { href: '/admin/reports', icon: MessageSquare,  title: 'Laporan',         sub: 'Balas laporan & helpdesk' },
-  { href: '/admin/landing', icon: LayoutTemplate, title: 'Konten Landing',  sub: 'Hero, fitur, FAQ, footer' },
+  { href: '/admin/landing', icon: LayoutTemplate, title: 'Konten Landing',  sub: 'Hero, cara pakai, FAQ, footer' },
   { href: '/admin/config',  icon: Settings,       title: 'Pengaturan',      sub: 'Limit, API key, maintenance' },
 ]
 
-export default async function AdminDashboard() {
+/** Tiap bagian mengambil datanya sendiri: yang gagal jadi `null`, sisanya tetap tampil. */
+async function safe<T>(bagian: string, fn: () => Promise<T>): Promise<T | null> {
+  try { return await fn() } catch (e) {
+    console.error(`[admin/dashboard] ${bagian}`, e)
+    return null
+  }
+}
+
+async function loadCounts() {
   const today = todayISO()
-  // Keep the dashboard light on the connection pool: all counters in ONE
-  // round trip, then config + lists sequentially in small batches (the old
-  // ~12-way Promise.all could starve the Supabase pooler under load).
-  const [stats] = await db.execute<{
+  // Semua hitungan dalam SATU perjalanan supaya ringan untuk connection pool.
+  const [s] = await db.execute<{
     tot_users: number; tot_meals: number; tot_cal: number; today_meals: number
     open_reports: number; pending_limit: number
   }>(sql`
@@ -48,31 +54,45 @@ export default async function AdminDashboard() {
       (SELECT count(*) FROM reports WHERE status = 'open')::int           AS open_reports,
       (SELECT count(*) FROM limit_requests WHERE status = 'pending')::int AS pending_limit
   `)
-  const totUsers = Number(stats.tot_users), totMealCount = Number(stats.tot_meals)
-  const totalCal = Number(stats.tot_cal), todayMeals = Number(stats.today_meals)
-  const openReports = Number(stats.open_reports)
-  const pendingLimit = Number(stats.pending_limit)
-  // Sections visitors actually see (header + footer + visible middle sections
-  // with content) — read from the cached published landing, no extra count.
-  const landingSections = buildRenderModel((await getPublishedLanding()).content).sections.length + 2
+  return {
+    totUsers: Number(s.tot_users), totMeals: Number(s.tot_meals), totalCal: Number(s.tot_cal),
+    todayMeals: Number(s.today_meals), openReports: Number(s.open_reports), pendingLimit: Number(s.pending_limit),
+  }
+}
 
+async function loadSystem() {
   const cfgRows = await db.select({ key: adminConfig.key, value: adminConfig.value }).from(adminConfig)
     .where(inArray(adminConfig.key, ['default_daily_limit', 'anthropic_api_key', 'anthropic_model']))
   const cfg = (k: string) => cfgRows.find(r => r.key === k)?.value ?? null
   const parsedLimit = parseInt(cfg('default_daily_limit') ?? '5', 10)
-  const globalLimit = isNaN(parsedLimit) ? 5 : parsedLimit
-  const hasKey = !!(process.env.ANTHROPIC_API_KEY || cfg('anthropic_api_key'))
-  // Same fallback as app/api/analyze/route.ts
-  const aiModel = cfg('anthropic_model') || 'claude-sonnet-5'
-  const maintenance = await getMaintenance()
+  return {
+    globalLimit: isNaN(parsedLimit) ? 5 : parsedLimit,
+    hasKey: !!(process.env.ANTHROPIC_API_KEY || cfg('anthropic_api_key')),
+    // Same fallback as app/api/analyze/route.ts
+    aiModel: cfg('anthropic_model') || 'claude-sonnet-5',
+    maintenance: (await getMaintenance()).enabled,
+  }
+}
 
-  const recentUsers = await db.select({
-    id: users.id, username: users.username, email: users.email, isActive: users.isActive, createdAt: users.createdAt,
-  }).from(users).orderBy(desc(users.createdAt)).limit(5)
-  const recentMeals = await db.select({
-    id: meals.id, dishNames: meals.dishNames, totalCalories: meals.totalCalories, loggedAt: meals.loggedAt,
-    userId: users.id, username: users.username,
-  }).from(meals).leftJoin(users, eq(meals.userId, users.id)).where(liveMeal).orderBy(desc(meals.loggedAt)).limit(5)
+const loadRecentUsers = () => db.select({
+  id: users.id, username: users.username, email: users.email, isActive: users.isActive, createdAt: users.createdAt,
+}).from(users).orderBy(desc(users.createdAt)).limit(5)
+
+const loadRecentMeals = () => db.select({
+  id: meals.id, dishNames: meals.dishNames, totalCalories: meals.totalCalories, loggedAt: meals.loggedAt,
+  userId: users.id, username: users.username,
+}).from(meals).leftJoin(users, eq(meals.userId, users.id)).where(liveMeal).orderBy(desc(meals.loggedAt)).limit(5)
+
+export default async function AdminDashboard() {
+  // Berurutan, bukan paralel: belasan query sekaligus pernah membuat pooler kehabisan koneksi.
+  const counts = await safe('hitungan', loadCounts)
+  // Sections visitors actually see (header + footer + visible middle sections with content).
+  const landingSections = await safe('landing', async () => buildRenderModel((await getPublishedLanding()).content).sections.length + 2)
+  const system = await safe('sistem', loadSystem)
+  const recentUsers = await safe('user terbaru', loadRecentUsers)
+  const recentMeals = await safe('meal log terbaru', loadRecentMeals)
+  // Semua gagal: serahkan ke error.tsx (satu panel untuk seluruh halaman).
+  if (!counts && !system && !recentUsers && !recentMeals) throw new Error('Dashboard gagal dimuat')
   const menuLabel = (names: string[] | null) => names && names.length ? names.join(', ') : 'Tidak terdeteksi'
 
   const statusBadge = (active: boolean) => active
@@ -81,32 +101,38 @@ export default async function AdminDashboard() {
 
   return (
     <AdminPage title="Dashboard">
-      {maintenance.enabled && (
+      {system?.maintenance && (
         <Alert variant="warning" title="Mode Maintenance aktif." action={<Button variant="outline-warning" size="sm" icon={Settings} href="/admin/config">Buka Pengaturan</Button>}>
           Aplikasi user sedang offline dan user yang login otomatis keluar.
         </Alert>
       )}
-      {!hasKey && (
+      {system && !system.hasKey && (
         <Alert variant="danger" title="API Key belum diset." action={<Button variant="outline-danger" size="sm" icon={KeyRound} href="/admin/config">Isi API Key</Button>}>
           Analisa foto makanan tidak akan berjalan sampai Anthropic API Key diisi.
         </Alert>
       )}
 
-      {/* Small boxes */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 max-lg:gap-3">
-        <SmallBox tone="brand"   value={fmtNum(totUsers)}     label="Total User"             icon={Users}           href="/admin/users" />
-        <SmallBox tone="warning" value={fmtNum(todayMeals)}   label="Meal Logs Hari Ini"     icon={UtensilsCrossed} href="/admin/riwayat" />
-        <SmallBox tone="dark"    value={fmtNum(openReports)}  label="Laporan Open"           icon={MessageSquare}   href="/admin/reports" />
-        <SmallBox tone="clay"    value={fmtNum(pendingLimit)} label="Request Limit Menunggu" icon={Gauge}           href="/admin/limit" />
-      </div>
+      {counts ? (
+        <>
+          {/* Small boxes */}
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 max-lg:gap-3">
+            <SmallBox tone="brand"   value={fmtNum(counts.totUsers)}     label="Total User"             icon={Users}           href="/admin/users" />
+            <SmallBox tone="warning" value={fmtNum(counts.todayMeals)}   label="Meal Logs Hari Ini"     icon={UtensilsCrossed} href="/admin/riwayat" />
+            <SmallBox tone="dark"    value={fmtNum(counts.openReports)}  label="Laporan Open"           icon={MessageSquare}   href="/admin/reports" />
+            <SmallBox tone="clay"    value={fmtNum(counts.pendingLimit)} label="Request Limit Menunggu" icon={Gauge}           href="/admin/limit" />
+          </div>
 
-      {/* Info boxes (desktop) / stat tiles (mobile) */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 max-lg:gap-3">
-        <ResponsiveStat icon={Database}       iconTone="brand" label="Total Meal Logs" value={fmtNum(totMealCount)} />
-        <ResponsiveStat icon={Flame}          iconTone="honey" label="Total Kalori"    value={`${fmtNum(totalCal)} kcal`} mobileValue={fmtCompact(totalCal)} sub="kcal" />
-        <ResponsiveStat icon={LayoutTemplate} iconTone="green" label="Konten Landing"  value={`${landingSections} section tampil`} mobileValue={landingSections} sub="section tampil" />
-        <ResponsiveStat icon={Camera}         iconTone="sand"  label="Limit Global"    value={`${globalLimit} foto/hari`} mobileValue={globalLimit} sub="foto/hari" />
-      </div>
+          {/* Info boxes (desktop) / stat tiles (mobile) */}
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-5 max-lg:gap-3">
+            <ResponsiveStat icon={Database}       iconTone="brand" label="Total Meal Logs" value={fmtNum(counts.totMeals)} />
+            <ResponsiveStat icon={Flame}          iconTone="honey" label="Total Kalori"    value={`${fmtNum(counts.totalCal)} kcal`} mobileValue={fmtCompact(counts.totalCal)} sub="kcal" />
+            <ResponsiveStat icon={LayoutTemplate} iconTone="green" label="Konten Landing"  value={landingSections === null ? '—' : `${landingSections} section tampil`} mobileValue={landingSections ?? '—'} sub="section tampil" />
+            <ResponsiveStat icon={Camera}         iconTone="sand"  label="Limit Global"    value={system ? `${system.globalLimit} foto/hari` : '—'} mobileValue={system?.globalLimit ?? '—'} sub="foto/hari" />
+          </div>
+        </>
+      ) : (
+        <Card><ErrorPanel title="Ringkasan gagal dimuat" body="Data lain di halaman ini tetap terbaru." /></Card>
+      )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 max-lg:gap-4 items-start">
         <Card
@@ -117,6 +143,7 @@ export default async function AdminDashboard() {
           noPadding
           tools={<Button variant="link" size="sm" iconRight={ChevronRight} href="/admin/users">Lihat semua</Button>}
         >
+          {!recentUsers ? <ErrorPanel title="User terbaru gagal dimuat" body="Data lain di halaman ini tetap terbaru." /> : <>
           <div className="max-md:hidden">
             <DataTable
               rows={recentUsers}
@@ -146,6 +173,7 @@ export default async function AdminDashboard() {
               />
             ))}
           </div>
+          </>}
         </Card>
 
         <Card
@@ -156,6 +184,7 @@ export default async function AdminDashboard() {
           noPadding
           tools={<Button variant="link" size="sm" iconRight={ChevronRight} href="/admin/riwayat">Riwayat Analisa</Button>}
         >
+          {!recentMeals ? <ErrorPanel title="Meal log gagal dimuat" body="Data lain di halaman ini tetap terbaru." /> : <>
           <div className="max-md:hidden">
             <DataTable
               rows={recentMeals}
@@ -187,6 +216,7 @@ export default async function AdminDashboard() {
               />
             ))}
           </div>
+          </>}
         </Card>
 
         <div className="xl:col-span-4 xl:row-start-1 xl:row-span-2 xl:col-start-9 flex flex-col gap-5 max-lg:gap-4">
@@ -208,14 +238,16 @@ export default async function AdminDashboard() {
           </Card>
 
           <Card title="Status Sistem">
-            <KeyValue
-              className="-my-2.5"
-              items={[
-                { label: 'Mode Maintenance', value: maintenance.enabled ? <Badge variant="warning">Aktif</Badge> : <Badge variant="soft">Nonaktif</Badge> },
-                { label: 'Anthropic API Key', value: hasKey ? <Badge variant="success">Terpasang</Badge> : <Badge variant="danger">Belum diset</Badge> },
-                { label: 'Model AI', value: <Code>{aiModel}</Code> },
-              ]}
-            />
+            {system ? (
+              <KeyValue
+                className="-my-2.5"
+                items={[
+                  { label: 'Mode Maintenance', value: system.maintenance ? <Badge variant="warning">Aktif</Badge> : <Badge variant="soft">Nonaktif</Badge> },
+                  { label: 'Anthropic API Key', value: system.hasKey ? <Badge variant="success">Terpasang</Badge> : <Badge variant="danger">Belum diset</Badge> },
+                  { label: 'Model AI', value: <Code>{system.aiModel}</Code> },
+                ]}
+              />
+            ) : <ErrorPanel title="Status sistem gagal dimuat" />}
           </Card>
         </div>
       </div>

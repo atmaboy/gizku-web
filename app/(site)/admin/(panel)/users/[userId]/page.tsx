@@ -2,269 +2,225 @@ import { db } from '@/lib/db'
 import { users, meals, dailyUsage } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
 import { getGlobalLimit } from '@/lib/admin'
-import { fmtDateTime, fmtNum, todayISO } from '@/lib/utils'
+import { fmtDate, fmtDateTime, fmtNum, todayISO } from '@/lib/utils'
 import { eq, and, count, sql } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
-import { Activity, Cake, CalendarPlus, ChevronLeft, History, LogIn, Mail, Smartphone, Target, User, UserRound } from 'lucide-react'
-import { getDeviceInfo, deviceLabel, lastActivity, platformSummary, latestAppClient, appClientLabel, activeToken, platformName, emptyInfo } from '@/lib/userDevices'
-import UserDetailTabs from '@/components/admin/UserDetailTabs'
-import MaskedId from '@/components/admin/MaskedId'
+import { History } from 'lucide-react'
+import { getDeviceInfo, deviceLabel, lastActivity, activeToken, platformName, emptyInfo, appClientLabel } from '@/lib/userDevices'
 import MaskedValue from '@/components/admin/MaskedValue'
 import PremiumControls from '@/components/admin/PremiumControls'
+import AccountSettings from '@/components/admin/user-detail/AccountSettings'
+import DevicesCard, { type ClientView, type DeviceView } from '@/components/admin/user-detail/DevicesCard'
+import ToggleActiveButton from '@/components/admin/user-detail/ToggleActiveButton'
 import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { resolveGoal, isPremiumNow } from '@/lib/goals.server'
 import { getUserPremiumInfo } from '@/lib/goalsStats.server'
 import { ageOn } from '@/lib/akg'
 import AdminPage from '@/components/admin/shell/AdminPage'
-import { Alert, Avatar, Badge, Button, Card, KeyValue } from '@/components/admin/ui'
+import { Alert, Avatar, Badge, Button, Card, ErrorPanel, KeyValue, Progress } from '@/components/admin/ui'
 export const dynamic = 'force-dynamic'
 
-function AboutRow({ icon: Icon, title, children }: { icon: typeof Mail; title: string; children: React.ReactNode }) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Tiap kartu mengambil datanya sendiri; yang gagal tidak menjatuhkan halaman. */
+async function safe<T>(bagian: string, fn: () => Promise<T>): Promise<T | null> {
+  try { return await fn() } catch (e) {
+    console.error(`[admin/users/detail] ${bagian}`, e)
+    return null
+  }
+}
+
+const muted = (text: string) => <span className="text-secondary font-normal">{text}</span>
+
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="py-3 border-t border-border first:border-t-0 first:pt-0 last:pb-0">
-      <p className="flex items-center gap-2 text-base font-semibold text-primary">
-        <Icon size={16} className="text-secondary" aria-hidden />{title}
-      </p>
-      <div className="text-base text-ink-900 mt-1 pl-6 break-words">{children}</div>
+    <div className="md:px-4 md:first:pl-0 md:border-l md:first:border-l-0 border-border min-w-0">
+      <p className="text-xs text-secondary">{label}</p>
+      <p className="text-xl font-bold text-primary tabular-nums leading-tight mt-0.5">{children}</p>
     </div>
   )
 }
 
-export default async function UserDetailPage({
-  params,
-}: {
-  params: Promise<{ userId: string }>
-}) {
+export default async function UserDetailPage({ params }: { params: Promise<{ userId: string }> }) {
   const { userId } = await params
-  const globalLimit = await getGlobalLimit()
+  if (!UUID.test(userId)) notFound()
 
   const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1)
   if (!user) notFound()
 
-  const today = todayISO()
-  const [[mealsRow], [usageRow]] = await Promise.all([
-    db.select({ cnt: count() }).from(meals).where(and(eq(meals.userId, userId), liveMeal)),
-    db.select({ cnt: sql<number>`coalesce(sum(${dailyUsage.count}), 0)` }).from(dailyUsage)
-      .where(sql`${dailyUsage.userId} = ${userId} AND ${dailyUsage.date} = ${today}`),
-  ])
-  const devInfo = (await getDeviceInfo([userId])).get(userId) ?? emptyInfo()
-  const platform = platformSummary(devInfo)
-  const lastActive = lastActivity(user.lastLoginAt, devInfo)
-  const appNow = latestAppClient(devInfo)
-  const totalMeals = Number(mealsRow.cnt ?? 0)
-  const todayUsage = Number(usageRow.cnt ?? 0)
+  const crumbs = [{ label: 'Manajemen User', href: '/admin/users' }, { label: `@${user.username}` }]
 
-  const [goalCfg, goalsInfo] = await Promise.all([getGoalsConfig(), getUserPremiumInfo(userId)])
-  const goal = await resolveGoal(userId, goalCfg)
+  if (user.deletedAt) {
+    return (
+      <AdminPage title="Detail User" back="/admin/users" breadcrumb={crumbs}>
+        <Alert variant="warning" title={`User meminta hapus akun pada ${fmtDateTime(user.deletedAt)}.`}>
+          Data pribadinya sudah dihapus dan akunnya tidak bisa dipakai lagi.
+        </Alert>
+        <Card outline="brand">
+          <div className="flex items-center gap-4">
+            <Avatar name={user.username} size={56} />
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="text-xl font-semibold text-primary break-all">@{user.username}</span>
+                <Badge variant="honeysoft" size="sm">Minta hapus</Badge>
+              </p>
+              <p className="text-sm text-secondary">Email sudah dihapus</p>
+            </div>
+          </div>
+        </Card>
+        <Card title="Yang masih disimpan">
+          <KeyValue dense items={[
+            { label: 'Bergabung', value: fmtDateTime(user.createdAt) },
+            { label: 'Minta hapus', value: fmtDateTime(user.deletedAt) },
+            { label: 'Catatan pembayaran', value: 'Tetap tersimpan' },
+          ]} />
+        </Card>
+      </AdminPage>
+    )
+  }
+
+  const today = todayISO()
+  const globalLimit = (await safe('limit global', getGlobalLimit)) ?? 5
+  const mealStats = await safe('jumlah meal', async () => {
+    const [[m], [u]] = await Promise.all([
+      db.select({ cnt: count() }).from(meals).where(and(eq(meals.userId, userId), liveMeal)),
+      db.select({ cnt: sql<number>`coalesce(sum(${dailyUsage.count}), 0)` }).from(dailyUsage)
+        .where(sql`${dailyUsage.userId} = ${userId} AND ${dailyUsage.date} = ${today}`),
+    ])
+    return { total: Number(m.cnt ?? 0), today: Number(u.cnt ?? 0) }
+  })
+  const devInfo = (await getDeviceInfo([userId])).get(userId) ?? emptyInfo()
+  const lastActive = lastActivity(user.lastLoginAt, devInfo)
+  const goal = await safe('target', async () => {
+    const cfg = await getGoalsConfig()
+    return { ...(await resolveGoal(userId, cfg)), def: cfg.macroDefault }
+  })
+  const premiumInfo = await safe('premium', () => getUserPremiumInfo(userId))
+
   const premium = isPremiumNow(user.premiumUntil)
   const age = user.birthDate ? ageOn(user.birthDate) : null
   const birthLabel = user.birthDate
     ? `${user.birthDate.split('-').reverse().join('/')}${age !== null ? ` (${age} tahun)` : ''}`
     : null
 
-  const statusBadge = user.deletedAt ? <Badge variant="honeysoft">Minta hapus</Badge> : user.isActive ? <Badge variant="success">Aktif</Badge> : <Badge variant="secondary">Nonaktif</Badge>
-  const betaBadge = user.betaOptinAndroid ? <Badge variant="soft">Closed Beta Android</Badge> : null
-  const limitLabel = user.dailyLimit != null ? `${user.dailyLimit} foto/hari` : `${globalLimit} (global)`
-  const riwayatHref = `/admin/riwayat/${user.id}?from=detail`
+  const devices: DeviceView[] = devInfo.deviceGroups.map(g => {
+    const tok = activeToken(g)
+    return {
+      deviceId: g.deviceId,
+      label: tok ? deviceLabel(tok) : platformName(g.platform),
+      version: g.appVersion,
+      build: g.appBuild,
+      active: !!tok,
+      language: tok ? (tok.language === 'en' ? 'English' : 'Indonesia') : null,
+      firstSeen: fmtDateTime(g.firstSeenAt),
+      lastSeen: fmtDateTime(g.lastSeenAt),
+      used: tok ? `Sejak ${fmtDate(g.firstSeenAt)}` : `${fmtDate(g.firstSeenAt)} sampai ${fmtDate(g.lastSeenAt)}`,
+    }
+  })
+  const clients: ClientView[] = devInfo.appClients.map(c => ({
+    key: `${c.platform}-${c.appVersion}`,
+    label: appClientLabel(c),
+    build: c.appBuild,
+    used: `${fmtDate(c.firstSeenAt)} sampai ${fmtDate(c.lastSeenAt)}`,
+  }))
+
+  const passwordNote = user.passwordChangedAt
+    ? `Terakhir diubah ${fmtDateTime(user.passwordChangedAt)} oleh ${user.passwordChangedBy === 'admin' ? `admin${user.adminResetBy ? ` (${user.adminResetBy})` : ''}` : 'user sendiri'}.`
+    : 'Belum pernah diubah.'
+  const macroMax = goal ? Math.max(goal.protein, goal.carbs, goal.fat, 1) : 1
 
   return (
-    <AdminPage
-      title="Detail User"
-      breadcrumb={[{ label: 'Manajemen User', href: '/admin/users' }, { label: `@${user.username}` }]}
-    >
-      <div>
-        <Button variant="outline" size="sm" icon={ChevronLeft} href="/admin/users">Kembali ke daftar user</Button>
+    <AdminPage title="Detail User" back="/admin/users" breadcrumb={crumbs}>
+      <Card outline="brand">
+        <div className="flex flex-wrap items-center gap-4">
+          <Avatar name={user.username} size={56} />
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-center gap-2">
+              <span className="text-xl font-semibold text-primary break-all">@{user.username}</span>
+              {user.isActive ? <Badge variant="success" size="sm">Aktif</Badge> : <Badge variant="secondary" size="sm">Nonaktif</Badge>}
+              {premium && <Badge variant="honeysoft" size="sm">Premium</Badge>}
+            </p>
+            <p className="flex flex-wrap items-center gap-2 text-sm text-secondary">
+              {user.email
+                ? <><span className="break-all">{user.email}</span>{user.emailVerifiedAt ? <Badge variant="soft" size="sm">Terverifikasi</Badge> : <Badge variant="honeysoft" size="sm">Belum diverifikasi</Badge>}</>
+                : 'Belum ada email'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 max-md:w-full max-md:flex-col">
+            <ToggleActiveButton userId={user.id} username={user.username} isActive={user.isActive} dailyLimit={user.dailyLimit} />
+            <Button icon={History} href={`/admin/riwayat/${user.id}?from=detail`}>Lihat riwayat</Button>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-y-3 mt-4">
+          <Stat label="Total meal">{mealStats ? fmtNum(mealStats.total) : muted('Gagal dimuat')}</Stat>
+          <Stat label="Meal hari ini">{mealStats ? fmtNum(mealStats.today) : muted('Gagal dimuat')}</Stat>
+          <Stat label="Limit harian">
+            {user.dailyLimit ?? globalLimit} <span className="text-sm font-normal text-secondary">foto{user.dailyLimit == null ? ', ikut global' : ', limit khusus'}</span>
+          </Stat>
+          <Stat label="Aktif terakhir">{lastActive ? <span className="text-lg">{fmtDateTime(lastActive)}</span> : <span className="text-base font-normal text-secondary">Belum ada aktivitas</span>}</Stat>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 max-lg:gap-4 items-start">
+        <Card title="Profil">
+          <KeyValue dense items={[
+            { label: 'Bergabung', value: fmtDateTime(user.createdAt) },
+            { label: 'Login terakhir', value: user.lastLoginAt ? fmtDateTime(user.lastLoginAt) : muted('Belum pernah') },
+            { label: 'Gender', value: user.gender ? <MaskedValue value={user.gender === 'm' ? 'Laki-laki' : 'Perempuan'} mask="••••••••" label="gender" /> : muted('Belum diisi') },
+            { label: 'Tanggal lahir', value: birthLabel ? <MaskedValue value={birthLabel} mask="••/••/••••" label="tanggal lahir" /> : muted('Belum diisi') },
+            { label: 'Closed beta Android', value: user.betaOptinAndroid ? `Ikut${user.betaOptinAndroidAt ? `, ${fmtDate(user.betaOptinAndroidAt)}` : ''}` : 'Tidak ikut' },
+          ]} />
+          <details className="mt-2">
+            <summary className="text-sm text-link cursor-pointer select-none">Dari mana data closed beta?</summary>
+            <p className="text-sm text-secondary mt-1">Dari persetujuan user saat registrasi, dipakai untuk mendaftarkan email ke Google Play Console.</p>
+          </details>
+        </Card>
+
+        <DevicesCard username={user.username} devices={devices} clients={clients} mealPlatforms={devInfo.mealPlatforms.map(platformName)} />
+
+        <Card title="Premium" tools={premium ? <Badge variant="honeysoft" size="sm">Aktif</Badge> : <Badge variant="light" size="sm">Belum Premium</Badge>}>
+          {premium && user.premiumUntil && <p className="text-xl font-bold text-primary mb-2">s/d {fmtDateTime(user.premiumUntil)}</p>}
+          {!premiumInfo ? <p className="text-sm text-secondary">Riwayat ajakan Premium gagal dimuat.</p> : (
+            <KeyValue dense items={[
+              ...(premiumInfo.remindAt ? [{ label: 'Minta diingatkan', value: fmtDateTime(premiumInfo.remindAt) }] : []),
+              ...(premiumInfo.remindSource ? [{ label: 'Sumber', value: premiumInfo.remindSource }] : []),
+              ...(premiumInfo.cta7d > 0 ? [{ label: 'Klik ajakan Premium, 7 hari', value: `${premiumInfo.cta7d}×` }] : []),
+            ]} />
+          )}
+          <PremiumControls userId={user.id} username={user.username} active={premium} />
+        </Card>
+
+        <Card title="Target harian" tools={goal ? (goal.source === 'user' ? <Badge variant="soft" size="sm">Diset user</Badge> : <Badge variant="light" size="sm">Bawaan</Badge>) : undefined}>
+          {!goal ? <ErrorPanel title="Target gagal dimuat" body="Bagian lain tetap bisa dipakai." /> : <>
+            <p className="text-2xl font-bold text-primary tabular-nums">{fmtNum(goal.kcal)} <span className="text-sm font-normal text-secondary">kkal</span></p>
+            {[
+              { l: 'Protein', g: goal.protein, c: 'rose' as const },
+              { l: 'Karbo', g: goal.carbs, c: 'honey' as const },
+              { l: 'Lemak', g: goal.fat, c: 'clay' as const },
+            ].map(m => (
+              <div key={m.l} className="mt-2">
+                <p className="flex justify-between text-sm"><span className="text-secondary">{m.l}</span><span className="font-semibold tabular-nums">{m.g} g</span></p>
+                <Progress value={(m.g / macroMax) * 100} tone={m.c} height={6} label={m.l} className={m.l === 'Protein' ? '[&>div]:!bg-protein' : m.l === 'Lemak' ? '[&>div]:!bg-fat' : '[&>div]:!bg-carbs'} />
+              </div>
+            ))}
+            <p className="text-xs text-secondary mt-3">
+              {goal.macroSource === 'user'
+                ? 'Makro diatur sendiri lewat tab Makro (Premium).'
+                : `Makro memakai pembagian bawaan ${goal.def.proteinPct} / ${goal.def.carbsPct} / ${goal.def.fatPct}% dari target kalori.`}
+            </p>
+          </>}
+        </Card>
       </div>
 
-      {user.deletedAt ? (
-        <Alert variant="warning" title={`User meminta hapus akun pada ${fmtDateTime(user.deletedAt)}.`}>
-          Data pribadinya sudah dihapus dan akun tidak bisa dipakai lagi. Catatan pembayaran tetap tersimpan.
-        </Alert>
-      ) : null}
-
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 max-lg:gap-4 items-start">
-        <div className="xl:col-span-4 flex flex-col gap-5 max-xl:contents">
-          {/* Profile — desktop (box-profile) */}
-          <Card outline="brand" className="max-lg:hidden max-xl:order-1" bodyClassName="p-5">
-            <div className="flex flex-col items-center text-center">
-              <Avatar name={user.username} size={88} />
-              <h2 className="text-xl font-semibold text-primary mt-3 break-all">@{user.username}</h2>
-              <div className="flex flex-wrap justify-center gap-1.5 mt-2">{statusBadge}{betaBadge}</div>
-            </div>
-            <KeyValue
-              className="mt-4 border-y border-border"
-              items={[
-                { label: 'Total meal tercatat', value: fmtNum(totalMeals) },
-                { label: 'Meal hari ini', value: fmtNum(todayUsage) },
-                { label: 'Limit harian', value: user.dailyLimit != null ? limitLabel : <span className="text-secondary font-medium">{limitLabel}</span> },
-              ]}
-            />
-            <Button icon={History} href={riwayatHref} fullWidth className="mt-4">Lihat Riwayat</Button>
-          </Card>
-
-          {/* Profile — mobile (horizontal) */}
-          <Card outline="brand" className="lg:hidden max-xl:order-1">
-            <div className="flex items-center gap-3">
-              <Avatar name={user.username} size={64} />
-              <div className="min-w-0">
-                <h2 className="text-lg font-semibold text-primary truncate">@{user.username}</h2>
-                <div className="flex flex-wrap gap-1.5 mt-1.5">{statusBadge}{betaBadge}</div>
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-              {[
-                { l: 'Total meal', v: fmtNum(totalMeals) },
-                { l: 'Hari ini', v: fmtNum(todayUsage) },
-                { l: 'Limit/hari', v: user.dailyLimit ?? globalLimit, s: user.dailyLimit == null ? 'global' : undefined },
-              ].map(s => (
-                <div key={s.l} className="bg-sunken rounded-sm py-2.5 px-1">
-                  <p className="text-lg font-bold text-primary tabular-nums leading-tight">{s.v}</p>
-                  <p className="text-xs text-secondary mt-0.5">{s.l}{s.s ? ` (${s.s})` : ''}</p>
-                </div>
-              ))}
-            </div>
-            <Button icon={History} href={riwayatHref} fullWidth className="mt-4">Lihat Riwayat</Button>
-          </Card>
-
-          <Card title="Perangkat & Aktivitas" icon={Activity} className="max-xl:order-3">
-            <AboutRow icon={Activity} title="Aktif terakhir">
-              {lastActive ? fmtDateTime(lastActive) : <span className="italic text-ink-600">Belum ada aktivitas</span>}
-            </AboutRow>
-            <AboutRow icon={Smartphone} title="Platform">
-              {platform.labels.length === 0
-                ? <span className="text-secondary">Belum pernah memakai app</span>
-                : <span className="inline-flex flex-wrap items-center gap-1.5">
-                    {platform.labels.map(l => <Badge key={l} variant="soft" size="sm">{l}</Badge>)}
-                    {platform.fromHistory && <span className="text-xs text-secondary">dari riwayat makanan</span>}
-                  </span>}
-            </AboutRow>
-            <AboutRow icon={Smartphone} title="Versi app">
-              {appNow
-                ? <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <Badge variant="soft" size="sm">{appClientLabel(appNow)}</Badge>
-                    {appNow.appBuild && <span className="text-xs text-secondary tabular-nums">build {appNow.appBuild}</span>}
-                    <span className="text-sm text-secondary tabular-nums">terakhir terlihat {fmtDateTime(appNow.lastSeenAt)}</span>
-                  </span>
-                : <span className="text-secondary">Belum melapor. App user belum diperbarui ke versi yang mengirim versi app.</span>}
-            </AboutRow>
-            {devInfo.deviceGroups.length > 0 && (
-              <div className="px-0 pt-2">
-                <p className="text-sm font-semibold text-primary mb-1.5">Perangkat ({devInfo.deviceGroups.length})</p>
-                <ul className="flex flex-col gap-2 list-none m-0 p-0">
-                  {devInfo.deviceGroups.map(g => {
-                    const tok = activeToken(g)
-                    return (
-                      <li key={g.deviceId} className={`rounded-sm border border-border px-3 py-2 text-sm ${tok ? '' : 'opacity-70'}`}>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-semibold text-primary">{tok ? deviceLabel(tok) : platformName(g.platform)}</span>
-                          <Badge variant="soft" size="sm">v{g.appVersion}{g.appBuild ? ` (${g.appBuild})` : ''}</Badge>
-                          <Badge variant={tok ? 'success' : 'secondary'} size="sm">{tok ? 'Push aktif' : 'Tanpa push aktif'}</Badge>
-                          {tok && <span className="text-secondary">Bahasa {tok.language === 'en' ? 'EN' : 'ID'}</span>}
-                        </div>
-                        <p className="text-secondary mt-0.5 tabular-nums">Pertama terlihat {fmtDateTime(g.firstSeenAt)} · Terakhir terlihat {fmtDateTime(g.lastSeenAt)}</p>
-                        <p className="mt-0.5"><MaskedId value={g.deviceId} /></p>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            )}
-            {devInfo.appClients.length > 1 && (
-              <details className="pt-2">
-                <summary className="text-sm font-semibold text-primary cursor-pointer select-none">Riwayat versi app ({devInfo.appClients.length})</summary>
-                <ul className="flex flex-col gap-2 list-none m-0 mt-1.5 p-0">
-                  {devInfo.appClients.map(c => (
-                    <li key={`${c.platform}-${c.appVersion}`} className="rounded-sm border border-border px-3 py-2 text-sm">
-                      <span className="font-semibold text-primary">{appClientLabel(c)}</span>
-                      {c.appBuild && <span className="text-secondary tabular-nums"> · build {c.appBuild}</span>}
-                      <p className="text-secondary mt-0.5 tabular-nums">Pertama terlihat {fmtDateTime(c.firstSeenAt)} · Terakhir terlihat {fmtDateTime(c.lastSeenAt)}</p>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </Card>
-
-          <Card title="Tentang User" icon={User} className="max-xl:order-3">
-            <AboutRow icon={Mail} title="Email">
-              {user.email ? (
-                <span className="inline-flex flex-wrap items-center gap-1.5">
-                  <span className="break-all">{user.email}</span>
-                  {user.emailVerifiedAt ? <Badge variant="soft" size="sm">Terverifikasi</Badge> : <Badge variant="honeysoft" size="sm">Belum Verifikasi</Badge>}
-                </span>
-              ) : <span className="text-secondary">—</span>}
-            </AboutRow>
-            <AboutRow icon={CalendarPlus} title="Bergabung">{fmtDateTime(user.createdAt)}</AboutRow>
-            <AboutRow icon={UserRound} title="Gender">
-              {user.gender
-                ? <MaskedValue value={user.gender === 'm' ? 'Laki-laki' : 'Perempuan'} mask="••••••••" label="gender" />
-                : <span className="text-secondary">Belum diisi</span>}
-            </AboutRow>
-            <AboutRow icon={Cake} title="Tanggal lahir">
-              {birthLabel
-                ? <MaskedValue value={birthLabel} mask="••/••/••••" label="tanggal lahir" />
-                : <span className="text-secondary">Belum diisi</span>}
-            </AboutRow>
-            <AboutRow icon={LogIn} title="Login terakhir">
-              {user.lastLoginAt ? fmtDateTime(user.lastLoginAt) : <span className="italic text-ink-600">Belum pernah</span>}
-            </AboutRow>
-            <AboutRow icon={Smartphone} title="Closed Beta Android">
-              {user.betaOptinAndroid
-                ? <>Ikut{user.betaOptinAndroidAt ? ` · opt-in ${fmtDateTime(user.betaOptinAndroidAt)}` : ''}</>
-                : <span className="text-secondary">Tidak ikut</span>}
-            </AboutRow>
-          </Card>
-        </div>
-
-        <div className="xl:col-span-8 min-w-0 max-xl:order-2 flex flex-col gap-5 max-lg:gap-4">
-          {user.deletedAt ? null : <UserDetailTabs
-            user={{
-              id: user.id,
-              username: user.username,
-              dailyLimit: user.dailyLimit,
-              isActive: user.isActive,
-              passwordChangedAt: user.passwordChangedAt,
-              passwordChangedBy: user.passwordChangedBy,
-              mustChangePassword: user.mustChangePassword,
-              adminResetBy: user.adminResetBy,
-              betaOptinAndroid: user.betaOptinAndroid,
-              betaOptinAndroidAt: user.betaOptinAndroidAt,
-            }}
-            globalLimit={globalLimit}
-          />}
-
-          <Card title="Progres & Premium" icon={Target} subtitle="Target harian dan status Premium user ini">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-md border border-border p-3">
-                <p className="text-sm font-semibold text-primary mb-1">Premium</p>
-                <KeyValue dense items={[
-                  { label: 'Status', value: premium ? <Badge variant="success">Premium aktif</Badge> : <Badge variant="light">Belum Premium</Badge> },
-                  ...(premium && user.premiumUntil ? [{ label: 'Berlaku', value: `s/d ${fmtDateTime(user.premiumUntil)}` }] : []),
-                  ...(goalsInfo.remindAt ? [{ label: 'Ingatkan saya', value: fmtDateTime(goalsInfo.remindAt) }] : []),
-                  ...(goalsInfo.remindSource ? [{ label: 'Sumber', value: goalsInfo.remindSource }] : []),
-                  ...(goalsInfo.cta7d > 0 ? [{ label: 'Klik CTA (7 hari)', value: `${goalsInfo.cta7d}×` }] : []),
-                ]} />
-                {user.deletedAt ? null : <PremiumControls userId={user.id} username={user.username} active={premium} />}
-              </div>
-              <div className="rounded-md border border-border p-3">
-                <p className="text-sm font-semibold text-primary mb-1">Target harian</p>
-                <KeyValue dense items={[
-                  { label: 'Kalori harian', value: `${fmtNum(goal.kcal)} kkal` },
-                  { label: 'Sumber', value: goal.source === 'user'
-                    ? <Badge variant="soft">Diset user</Badge>
-                    : <Badge variant="light">{`Default (belum set)`}</Badge> },
-                  { label: 'Makro (P / K / L)', value: `${goal.protein} / ${goal.carbs} / ${goal.fat} g` },
-                ]} />
-                <p className="text-xs text-secondary mt-2">
-                  {goal.macroSource === 'user'
-                    ? 'Makro diatur sendiri lewat tab Makro (Premium).'
-                    : `Makro memakai pembagian default ${goalCfg.macroDefault.proteinPct} / ${goalCfg.macroDefault.carbsPct} / ${goalCfg.macroDefault.fatPct}% dari target kalori.`}
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </div>
+      <AccountSettings
+        userId={user.id}
+        username={user.username}
+        isActive={user.isActive}
+        dailyLimit={user.dailyLimit}
+        globalLimit={globalLimit}
+        mustChangePassword={!!user.mustChangePassword}
+        passwordNote={passwordNote}
+      />
     </AdminPage>
   )
 }

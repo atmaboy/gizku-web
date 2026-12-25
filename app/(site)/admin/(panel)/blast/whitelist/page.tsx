@@ -112,7 +112,7 @@ export default function WhitelistPage() {
           <div className="p-4"><Alert variant="danger" action={<Button variant="outline" size="sm" onClick={load}>Coba Lagi</Button>}>{loadError}</Alert></div>
         ) : (
           <DataTable
-            rows={rows} rowKey={r => r.id} loading={loading} minWidth={620} caption="Domain yang diizinkan untuk tautan blast"
+            rows={rows} rowKey={r => r.id} loading={loading} stickyLast caption="Domain yang diizinkan untuk tautan blast"
             emptyState={<EmptyState icon={Globe} title="Belum ada domain" description="Tambahkan domain di atas." />}
             columns={[
               { key: 'd', header: 'Domain', render: r => (
@@ -120,10 +120,10 @@ export default function WhitelistPage() {
                   {r.domain}{r.isDefault && <Badge variant="soft">Default</Badge>}
                 </span>
               ) },
-              { key: 'c', header: 'Cakupan', className: 'text-ink-900', render: r => r.includeSubdomains ? `${r.domain} + semua subdomain` : `Hanya ${r.domain}` },
-              { key: 'a', header: 'Ditambahkan', className: 'text-secondary whitespace-nowrap', render: r => `${r.createdBy ?? '—'} · ${fmtDate(r.createdAt)}` },
+              { key: 'c', header: 'Cakupan', className: 'text-ink-900 max-md:hidden', headerClassName: 'max-md:hidden', render: r => r.includeSubdomains ? `${r.domain} + semua subdomain` : `Hanya ${r.domain}` },
+              { key: 'a', header: 'Ditambahkan', className: 'text-secondary whitespace-nowrap max-md:hidden', headerClassName: 'max-md:hidden', render: r => `${r.createdBy ?? '—'} · ${fmtDate(r.createdAt)}` },
               { key: 'x', header: 'Aksi', align: 'right', render: r => r.isDefault
-                ? <span className="inline-flex items-center gap-1.5 text-sm text-secondary whitespace-nowrap"><Lock size={14} aria-hidden />Tidak bisa dihapus</span>
+                ? <span className="inline-flex items-center gap-1.5 text-sm text-secondary md:whitespace-nowrap"><Lock size={14} aria-hidden />Tidak bisa dihapus</span>
                 : <Button variant="outline-danger" size="sm" icon={Trash2} onClick={() => setToDelete(r)}>Hapus</Button> },
             ]}
           />

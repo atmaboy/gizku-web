@@ -42,6 +42,10 @@ type Meal = {
   loggedAt: string
   /** Diisi bila user menghapus riwayat ini. Tampil bertanda, tidak boleh masuk hitungan kalori. */
   deletedAt?: string | null
+  /** Jam hasil foto ulang yang menimpa entri ini (entri ini juga punya deletedAt). */
+  replacedAt?: string | null
+  /** Jam entri yang ditimpa oleh entri ini. */
+  replacesAt?: string | null
 }
 
 type PageData = { meals: Meal[]; total: number; page: number; totalPages: number }
@@ -326,6 +330,7 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                 const dishLabel  = meal.dishNames.length > 0 ? meal.dishNames.join(', ') : 'Tidak terdeteksi'
                 const sm = SOURCE_META[meal.source] ?? SOURCE_META.web
                 const isDeleted = !!meal.deletedAt
+                const isReplaced = isDeleted && !!meal.replacedAt
                 const suspectLabel = SUSPECT_SOURCE_LABEL[String(meal.rawAnalysis?.imageSource ?? '')]
                 const kcal = `${meal.totalCalories}`
                 const p = `${Number(meal.totalProtein).toFixed(1)}g`
@@ -340,17 +345,10 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                     <div className={cn(isDeleted && 'opacity-70')} data-deleted={isDeleted || undefined}>
                     {isDeleted && (
                       <div className="px-4 py-2 max-lg:px-3 bg-danger-tint border-b border-danger-border text-sm text-danger-text flex items-center gap-2" role="status">
-                        <Trash2 size={14} aria-hidden />
-                        <span><strong>Dihapus user</strong> · {fmtDateTime(meal.deletedAt!)} · tidak dihitung di total kalori</span>
-                      </div>
-                    )}
-                    {suspectLabel && (
-                      <div className="px-4 py-2 max-lg:px-3 bg-warning-tint border-b border-warning-border text-sm text-ink-900 flex items-center gap-2" role="note">
-                        <AlertTriangle size={14} className="text-warning-text shrink-0" aria-hidden />
-                        <span>
-                          <strong>{suspectLabel}</strong> · bukan foto langsung dari makanan
-                          {meal.rawAnalysis?.imageSourceReason ? <> · {meal.rawAnalysis.imageSourceReason}</> : null}
-                        </span>
+                        <Trash2 size={14} className="shrink-0" aria-hidden />
+                        {isReplaced
+                          ? <span><strong>Ditimpa foto ulang {fmtTime(meal.replacedAt!)} karena anomali</strong> · kalori tidak dihitung, kuota tetap terpotong</span>
+                          : <span><strong>Dihapus user</strong> · {fmtDateTime(meal.deletedAt!)} · tidak dihitung di total kalori</span>}
                       </div>
                     )}
                     {/* Header */}
@@ -359,6 +357,14 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                       <div className="min-w-0 flex-1 flex items-start gap-3 max-lg:flex-col max-lg:gap-1">
                         <h3 className={cn('text-[15px] font-semibold flex-1 min-w-0 leading-snug', meal.dishNames.length ? 'text-primary' : 'text-secondary italic', isDeleted && 'line-through')}>
                           {dishLabel}
+                          {meal.replacesAt && (
+                            <span className="ml-2 inline-flex rounded-xs bg-success-tint text-success px-2 py-0.5 text-xs font-semibold align-middle">Hasil foto ulang, menimpa {fmtTime(meal.replacesAt)}</span>
+                          )}
+                          {suspectLabel && (
+                            <span title={meal.rawAnalysis?.imageSourceReason} className="ml-2 inline-flex items-center gap-1 rounded-xs bg-warning-tint text-ink-900 px-2 py-0.5 text-xs font-semibold align-middle">
+                              <AlertTriangle size={12} className="text-warning-text" aria-hidden />Foto tidak langsung · {suspectLabel}
+                            </span>
+                          )}
                         </h3>
                         <div className="flex items-center gap-3 text-sm text-secondary shrink-0">
                           <span className="inline-flex items-center gap-1.5">
@@ -374,6 +380,7 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                       <Thumb meal={meal} label={dishLabel} onOpen={openLightbox} className="w-28 h-28 max-lg:hidden" />
                       <div className="min-w-0 flex-1">
                         {desc && <p className="text-base text-ink-900 italic leading-normal line-clamp-3">“{desc}”</p>}
+                        {suspectLabel && meal.rawAnalysis?.imageSourceReason && <p className="text-sm text-secondary mt-1">{meal.rawAnalysis.imageSourceReason}</p>}
                         <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 max-lg:hidden">
                           <Macro value={kcal} label="kcal" className="text-kcal" />
                           <Macro value={p} label="protein" className="text-protein" dotClass="bg-protein" />

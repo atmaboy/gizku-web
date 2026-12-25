@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils'
 
 const SMALLBOX_TONE = {
   brand:   'bg-brand text-white',
-  warning: 'bg-warning text-primary',
-  dark:    'bg-ink-600 text-white',
-  clay:    'bg-ink-600 text-white',
+  warning: 'bg-accent text-accent-on',
+  dark:    'bg-green-800 text-white',
+  clay:    'bg-green-100 text-ink-900',
 } as const
 
 export function SmallBox({ value, label, icon: Icon, tone = 'brand', href, footerLabel = 'Info lebih lanjut', className, valueClassName }: {
