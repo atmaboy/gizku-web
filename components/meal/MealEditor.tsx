@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useState, useRef, useLayoutEffect } from 'react'
 import Button from '@/components/ui/Button'
 import Dialog from '@/components/ui/Dialog'
 import { useModal } from '@/components/ui/useModal'
@@ -35,6 +35,28 @@ const toDish = (f: Field): Dish => ({
 })
 
 const inputClass = 'w-full box-border h-[52px] rounded-lg bg-surface shadow-hairline-strong border-none px-3.5 text-base text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600'
+
+/** Kolom teks yang melebar ke bawah supaya teks panjang terbaca utuh. Tetap satu baris teks: Enter diabaikan. */
+function GrowingInput({ value, placeholder, onChange }: { value: string; placeholder: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [value])
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      className={`${inputClass.replace('h-[52px] ', '')} min-h-[52px] py-3.5 leading-6 resize-none overflow-hidden block`}
+      value={value}
+      placeholder={placeholder}
+      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+      onChange={e => onChange(e.target.value.replace(/[\r\n]+/g, ' '))}
+    />
+  )
+}
 
 /** Layar penuh "Ubah menu": satu kartu lipat per menu, total baru di bawah. */
 export default function MealEditor({ dishes: initial, initialIndex, saving, onCancel, onSave }: {
@@ -104,12 +126,12 @@ export default function MealEditor({ dishes: initial, initialIndex, saving, onCa
                 <div className="px-3.5 pb-3.5 flex flex-col gap-3">
                   <label className="block">
                     <span className="block text-xs font-medium text-secondary mb-1">{t('mealEditor.nameLabel')}</span>
-                    <input className={inputClass} value={f.name} placeholder={t('mealEditor.namePlaceholder')} onChange={e => patch(f.key, { name: e.target.value })} />
+                    <GrowingInput value={f.name} placeholder={t('mealEditor.namePlaceholder')} onChange={v => patch(f.key, { name: v })} />
                     {f.name.trim() === '' && <span className="block text-xs mt-1 text-danger-text">{t('mealEditor.nameRequired')}</span>}
                   </label>
                   <label className="block">
                     <span className="block text-xs font-medium text-secondary mb-1">{t('mealEditor.portionLabel')}</span>
-                    <input className={inputClass} value={f.portion} placeholder={t('mealEditor.portionPlaceholder')} onChange={e => patch(f.key, { portion: e.target.value })} />
+                    <GrowingInput value={f.portion} placeholder={t('mealEditor.portionPlaceholder')} onChange={v => patch(f.key, { portion: v })} />
                   </label>
                   <div className="grid grid-cols-2 gap-3">
                     {NUMBERS.map(key => (

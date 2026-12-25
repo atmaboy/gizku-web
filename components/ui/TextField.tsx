@@ -34,7 +34,7 @@ export default function TextField({
       ) : null}
       <div
         className={`gz-field flex items-center gap-2.5 h-[52px] rounded-lg px-3.5 box-border ${readOnly ? 'bg-muted' : 'bg-surface'} ${
-          hasError ? 'shadow-[inset_0_0_0_2px_var(--color-danger)]' : 'shadow-[inset_0_0_0_2px_var(--color-border-default)] focus-within:shadow-[inset_0_0_0_2px_var(--color-bg-brand)]'
+          hasError ? 'shadow-[inset_0_0_0_2px_var(--color-danger)]' : 'shadow-[inset_0_0_0_2px_var(--color-border-strong)] focus-within:shadow-[inset_0_0_0_2px_var(--color-bg-brand)]'
         }`}
       >
         {leadingIcon}
