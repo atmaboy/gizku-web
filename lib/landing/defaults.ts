@@ -1,178 +1,192 @@
 /**
- * Default landing document = the copy from the redesign handoff
- * (docs/handoff/design/01-landing-desktop-1440.png).
+ * Konten landing 2.0 (dua bahasa), dari paket desain `salinan/landing.json`.
  *
- * Used (1) to fill sections that have no legacy landing_content rows when the
- * builder is seeded, and (2) as the render fallback when the DB is
- * unreachable. Keep it valid against `LandingContent` (see schema.test.ts).
+ * Dipakai (1) untuk mengisi draf lewat tombol "Muat konten 2.0", (2) sebagai
+ * pengisi bagian yang belum ada saat dokumen lama di-upgrade, dan (3) sebagai
+ * tampilan cadangan kalau database tidak bisa dihubungi.
  */
-import { SECTION_KEYS, type LandingContent } from './schema'
+// Hanya impor tipe dari schema: schema → upgrade → file ini (hindari siklus).
+import type { Food, HowCard, LandingContent, StickerKey } from './schema'
+import { tx } from './text'
 
-export const DEFAULT_SEO_TITLE = 'Gizku — Analisa Nutrisi Makanan dengan AI'
-export const DEFAULT_SEO_DESCRIPTION = 'Cukup foto makananmu — Gizku langsung kenali isinya dan hitung kalori, protein, lemak, dan karbohidrat secara otomatis. Gratis, tanpa perlu mencatat manual.'
 export const DEFAULT_SUPPORT_EMAIL = 'support@gizku.com'
 
+const food = (sticker: StickerKey, id: string, en: string, kcal: number, p: number, c: number, f: number, initial = false): Food =>
+  ({ id: sticker, sticker, name: tx(id, en), kcal, p, c, f, initial })
+
+const card = (kind: HowCard['kind'], title: [string, string], description: [string, string], sticker: StickerKey | null = null): HowCard =>
+  ({ id: `card_${kind}`, kind, title: tx(...title), description: tx(...description), sticker, userMessage: tx(''), reply: tx('') })
+
+const faq = (id: string, q: [string, string], a: [string, string], openDefault = false) =>
+  ({ id, question: tx(...q), answerHtml: tx(`<p>${a[0]}</p>`, `<p>${a[1]}</p>`), openDefault, status: 'live' as const })
+
 export const DEFAULT_CONTENT: LandingContent = {
-  order: [...SECTION_KEYS],
+  order: ['hero', 'dailyLog', 'howItWorks', 'stats', 'faq', 'cta', 'features', 'testimonials'],
   visibility: {
-    hero: true, stats: true, howItWorks: true, features: true,
-    // No real, consented testimonials yet — hidden until there's ≥1 live item.
-    testimonials: false,
-    faq: true, cta: true,
+    hero: true, dailyLog: true, howItWorks: true, stats: true, faq: true, cta: true,
+    features: false, testimonials: false,
   },
   settings: {
     ctaUrlGuest: '/login',
     ctaUrlAuth: '/main/riwayat',
     stores: {
-      // Off until gizku-mobile is actually live in the stores (no dead links).
-      appStore: { enabled: false, url: '' },
-      googlePlay: { enabled: false, url: '' },
-      telegram: { enabled: false, url: '' },
+      appStore: { status: 'soon', url: '' },
+      googlePlay: { status: 'live', url: 'https://play.google.com/store/apps/details?id=com.gizku.app' },
+      telegram: { status: 'live', url: 'https://t.me/gizku_bot' },
     },
-    seo: { title: DEFAULT_SEO_TITLE, description: DEFAULT_SEO_DESCRIPTION, ogImageUrl: null },
+    seo: {
+      title: tx('Gizku, teman makan dan AI nutrition companion', 'Gizku, your meal mate and AI nutrition companion'),
+      description: tx(
+        'Teman makan yang nemenin kamu kenal isi piringmu. Foto makananmu, Gizku hitung kalori, protein, karbo, dan lemaknya.',
+        'The meal mate that helps you get to know your plate. Snap your food and Gizku counts the calories, protein, carbs and fat.',
+      ),
+      ogImageUrl: null,
+    },
+    enPublished: true,
   },
   header: {
-    brandName: 'Gizku',
+    brandName: 'gizku',
     logoUrl: null,
     nav: [
-      { id: 'nav_fitur', label: 'Fitur', target: { kind: 'section', section: 'features' }, active: true },
-      { id: 'nav_cara', label: 'Cara Kerja', target: { kind: 'section', section: 'howItWorks' }, active: true },
-      { id: 'nav_testi', label: 'Testimoni', target: { kind: 'section', section: 'testimonials' }, active: true },
-      { id: 'nav_faq', label: 'FAQ', target: { kind: 'section', section: 'faq' }, active: true },
+      { id: 'nav_catatan', label: tx('Teman harian', 'Your daily companion'), target: { kind: 'section', section: 'dailyLog' }, active: true },
+      { id: 'nav_cara', label: tx('Cara pakai', 'How it works'), target: { kind: 'section', section: 'howItWorks' }, active: true },
+      { id: 'nav_faq', label: tx('FAQ', 'FAQ'), target: { kind: 'section', section: 'faq' }, active: true },
+      { id: 'nav_masuk', label: tx('Masuk', 'Log in'), target: { kind: 'auto' }, active: true },
     ],
-    button: { label: 'Buka Aplikasi', target: { kind: 'auto' } },
-    sticky: true,
+    button: { label: tx('Coba gratis', 'Try it free'), target: { kind: 'auto' } },
+    sticky: false,
+    showLanguageSwitch: true,
   },
   hero: {
-    eyebrow: 'AI Nutrition Companion',
-    title: 'Kenali Isi Piringmu,\nTanpa Ribet Mencatat',
-    subtitle: 'Cukup foto makananmu — Gizku langsung kenali isinya dan hitung kalori, protein, lemak, dan karbo.',
-    primary: { label: 'Mulai Sekarang', target: { kind: 'auto' } },
-    secondary: { label: 'Lihat Cara Kerja', target: { kind: 'section', section: 'howItWorks' } },
-    benefits: ['Gratis selamanya', 'Tanpa kartu kredit', 'Langsung bisa dipakai'],
-    visual: { kind: 'analysis', imageUrl: null },
+    wordLeft: tx('Teman', 'Meal'),
+    wordRight: tx('makan', 'mate'),
+    tagline: tx(
+      'Gizku, AI nutrition companion yang nemenin kamu kenal isi piringmu.',
+      'Gizku, the AI nutrition companion that helps you get to know your plate.',
+    ),
+    dailyTarget: 2000,
+    maxItems: 6,
+    foods: [
+      food('nasi-kuning', 'Nasi kuning', 'Yellow rice', 480, 14, 70, 15, true),
+      food('bakso-sapi', 'Bakso sapi', 'Beef meatball soup', 380, 21, 44, 13),
+      food('es-kopi-susu', 'Es kopi susu', 'Iced milk coffee', 220, 5, 32, 8),
+      food('sate-ayam', 'Sate ayam', 'Chicken satay', 400, 30, 20, 22),
+      food('martabak-manis', 'Martabak manis', 'Sweet martabak', 450, 8, 58, 21),
+      food('seblak', 'Seblak', 'Spicy seblak', 380, 10, 52, 15),
+      food('bakwan', 'Bakwan', 'Veggie fritters', 280, 4, 26, 18),
+      food('telur-ceplok', 'Telur ceplok', 'Fried egg', 90, 6, 0, 7),
+      food('es-teh-manis', 'Es teh manis', 'Iced sweet tea', 90, 0, 23, 0, true),
+      food('pisang-goreng', 'Pisang goreng', 'Fried bananas', 250, 2, 33, 12),
+    ],
+    bubbles: {
+      empty: tx('Halo! Hari ini makan apa?', 'Hi! What are you eating today?'),
+      inviteDesktop: tx('Giliran kamu. Klik atau geser makanannya ke piring.', 'Your turn. Click or drag a food onto the plate.'),
+      inviteMobile: tx('Giliran kamu. Ketuk salah satu makanannya.', 'Your turn. Tap any of the foods.'),
+      added: tx('{nama}, {kkal} kkal. Kamu masih punya {sisa} kkal hari ini.', '{nama}, {kkal} kcal. You still have {sisa} kcal left today.'),
+      removed: tx('Oke, {nama} dikeluarkan. Sisa {sisa} kkal.', 'Okay, took off the {nama}. {sisa} kcal left.'),
+      nearTarget: tx('Sisa {sisa} kkal lagi. Hampir pas targetmu.', 'Just {sisa} kcal left. Almost right on target.'),
+      overTarget: tx('Hari ini lewat {lewat} kkal. Nggak apa-apa, besok mulai lagi.', 'You are {lewat} kcal over today. That is okay, tomorrow is a fresh start.'),
+    },
+    labels: {
+      thinking: tx('Sebentar…', 'One moment…'),
+      shuffle: tx('Isi acak', 'Surprise me'),
+      clear: tx('Kosongkan', 'Clear plate'),
+    },
     showStoreBadges: true,
   },
-  stats: {
-    intro: 'Dipakai setiap hari untuk memahami isi piring.',
-    band: 'green',
-    items: [
-      { id: 'stat_users', source: 'auto', metric: 'users_active', format: 'floor_plus', value: '', label: 'Pengguna Aktif', resolvedValue: null },
-      { id: 'stat_meals', source: 'auto', metric: 'meals_total', format: 'floor_plus', value: '', label: 'Makanan Tercatat', resolvedValue: null },
-      { id: 'stat_accuracy', source: 'manual', metric: null, format: 'full', value: '95%', label: 'Akurasi Pengenalan', resolvedValue: null },
-    ],
+  dailyLog: {
+    title: tx('Kamu yang makan, Gizku yang ingat.', 'You eat, Gizku remembers.'),
+    description: tx(
+      'Foto makananmu, sisanya biar Gizku. Dari sarapan sampai camilan malam, semuanya tercatat buat kamu.',
+      'Snap your food and leave the rest to Gizku. From breakfast to late-night snacks, it is all logged for you.',
+    ),
   },
   howItWorks: {
-    eyebrow: 'Cara Kerja',
-    title: 'Semudah 3 Langkah',
-    subtitle: 'Tidak perlu input manual. Foto, analisa, selesai — sesantai itu.',
-    showNumbers: true,
+    title: tx('Nemenin kamu, dari foto pertama.', 'With you from the first photo.'),
+    cards: [
+      card('photo', ['Kamu foto, Gizku kenali', 'You snap, Gizku recognizes'],
+        ['Dari kamera atau galeri. Kalori, protein, karbo, dan lemaknya langsung keluar.', 'From your camera or gallery. Calories, protein, carbs and fat show up right away.'], 'bakso-sapi'),
+      {
+        ...card('correction', ['Kurang pas? Bilang aja', 'Not quite right? Just say so'],
+          ['Tulis koreksinya, Gizku hitung ulang.', 'Type a correction and Gizku recalculates.']),
+        userMessage: tx('Nasi kuningnya cuma setengah', 'I only had half the yellow rice'),
+        reply: tx('Oke, jadi 240 kkal', 'Got it, 240 kcal then'),
+      },
+      card('remaining', ['Ngingetin sisa harimu', 'Keeps track of what’s left'],
+        ['Target harian dan sisanya selalu kelihatan.', 'Your daily target and what remains are always in view.']),
+      card('telegram', ['Lagi malas buka app? Chat aja', 'Don’t feel like opening the app? Just chat'],
+        ['Kirim fotonya ke {bot} di Telegram. Hasilnya masuk ke riwayat yang sama.', 'Send the photo to {bot} on Telegram. The result lands in the same history.'], 'martabak-manis'),
+    ],
+  },
+  stats: {
+    title: tx('Kamu nggak makan sendirian.', 'You’re not eating alone.'),
     items: [
-      { id: 'step_foto', icon: 'camera', title: 'Foto Makanan', description: 'Ambil foto makananmu langsung dari kamera atau galeri.' },
-      { id: 'step_analisa', icon: 'sparkle', title: 'AI Analisa', description: 'AI kami mengenali makanan dan menghitung nutrisinya secara otomatis.' },
-      { id: 'step_pantau', icon: 'chart', title: 'Pantau Progres', description: 'Lihat ringkasan harian dan pantau progresmu dari waktu ke waktu.' },
+      { id: 'stat_users', source: 'auto', metric: 'users_active', format: 'floor_plus', value: '', label: tx('Pengguna aktif', 'Active users'), status: 'live', resolvedValue: null },
+      { id: 'stat_meals', source: 'auto', metric: 'meals_total', format: 'floor_plus', value: '', label: tx('Makanan dianalisa', 'Meals analyzed'), status: 'live', resolvedValue: null },
+      // Draf sampai ada data pengujian (keputusan K5).
+      { id: 'stat_accuracy', source: 'manual', metric: null, format: 'full', value: '95%', label: tx('Akurasi analisa AI', 'AI analysis accuracy'), status: 'draft', resolvedValue: null },
     ],
-  },
-  features: {
-    eyebrow: 'Fitur Unggulan',
-    title: 'Semua yang Kamu Butuhkan',
-    subtitle: 'Dirancang supaya mudah memantau asupan nutrisi sehari-hari, tanpa ribet.',
-    rows: [
-      {
-        visual: { kind: 'history', imageUrl: null },
-        items: [
-          { id: 'feat_scan', icon: 'scan', title: 'Scan & Catat dalam Detik', description: 'Cukup foto, AI langsung kenali makanan dan hitung nutrisinya otomatis.' },
-          { id: 'feat_history', icon: 'history', title: 'Riwayat Lengkap', description: 'Lihat semua catatan makan harianmu dalam tampilan yang rapi.' },
-          { id: 'feat_insight', icon: 'bolt', title: 'Insight Nutrisi', description: 'Pahami pola makanmu dengan ringkasan mingguan dan bulanan.' },
-        ],
-      },
-      {
-        visual: { kind: 'telegram', imageUrl: null },
-        items: [
-          { id: 'feat_telegram', icon: 'send', title: 'Kirim Foto lewat Telegram', description: 'Hubungkan akunmu, lalu kirim foto makanan ke bot Gizku — hasilnya otomatis tercatat di riwayat.' },
-          { id: 'feat_bahasa', icon: 'globe', title: 'Dua Bahasa', description: 'Tampilan dan hasil analisa tersedia dalam Bahasa Indonesia dan English.' },
-        ],
-      },
-    ],
-  },
-  testimonials: {
-    eyebrow: 'Testimoni',
-    title: 'Kata Mereka tentang Gizku',
-    subtitle: 'Cerita pengguna yang mulai lebih tenang memahami isi piringnya.',
-    autoplay: true,
-    showRating: true,
-    items: [],
   },
   faq: {
-    eyebrow: 'FAQ',
-    title: 'Pertanyaan yang Sering Diajukan',
-    subtitle: 'Belum menemukan jawabanmu? Tim kami siap bantu.',
-    contact: { label: 'Hubungi Kami', target: { kind: 'external', url: `mailto:${DEFAULT_SUPPORT_EMAIL}` } },
+    title: tx('Masih penasaran?', 'Still curious?'),
+    help: tx('Belum menemukan jawabanmu? Tulis ke', 'Didn’t find your answer? Write to'),
+    email: DEFAULT_SUPPORT_EMAIL,
     items: [
-      {
-        id: 'faq_gratis', question: 'Apakah Gizku gratis?', openDefault: true, status: 'live',
-        answerHtml: '<p>Ya. Kamu bisa menganalisa foto makanan setiap hari tanpa biaya, sesuai kuota harian. Kalau butuh lebih, ajukan kenaikan limit langsung dari aplikasi.</p>',
-      },
-      // Draft answers — review, then switch to "Tayang" in the builder.
-      {
-        id: 'faq_akurasi', question: 'Seberapa akurat hasil analisanya?', openDefault: false, status: 'draft',
-        answerHtml: '<p>Gizku memakai AI untuk mengenali makanan dan memperkirakan kalori serta makronya dari foto. Hasilnya berupa estimasi — akurasinya dipengaruhi kejelasan foto dan porsi. Kamu selalu bisa mengoreksi hasil analisa di riwayat.</p>',
-      },
-      {
-        id: 'faq_telegram', question: 'Bisakah saya memakai Gizku lewat Telegram?', openDefault: false, status: 'draft',
-        answerHtml: '<p>Bisa. Hubungkan akunmu di <strong>Pengaturan → Telegram</strong> dengan kode verifikasi, lalu kirim foto makanan ke bot Gizku. Hasilnya otomatis tercatat di riwayatmu.</p>',
-      },
-      {
-        id: 'faq_data', question: 'Apakah data makanan saya aman?', openDefault: false, status: 'draft',
-        answerHtml: '<p>Foto dan catatan makananmu hanya dipakai untuk menampilkan riwayat dan ringkasan nutrisimu sendiri. Detailnya ada di <a href="/legal/kebijakan-privasi">Kebijakan Privasi</a>.</p>',
-      },
-      {
-        id: 'faq_bahasa', question: 'Apakah Gizku tersedia dalam Bahasa Inggris?', openDefault: false, status: 'draft',
-        answerHtml: '<p>Ya. Tampilan aplikasi dan hasil analisa tersedia dalam Bahasa Indonesia dan English — ganti kapan saja di <strong>Pengaturan → Bahasa</strong>.</p>',
-      },
+      faq('faq_gratis', ['Apakah Gizku gratis?', 'Is Gizku free?'], [
+        'Ya. Kamu bisa menganalisa foto makanan setiap hari tanpa biaya, sesuai kuota harian. Kalau butuh lebih, ajukan kenaikan limit langsung dari aplikasi.',
+        'Yes. You can analyze food photos every day at no cost, within your daily quota. If you need more, request a higher limit right in the app.',
+      ], true),
+      faq('faq_akurat', ['Seberapa akurat hasil analisanya?', 'How accurate are the results?'], [
+        'Hasilnya berupa estimasi, dipengaruhi kejelasan foto dan porsinya. Kalau ada yang kurang pas, kamu selalu bisa mengoreksinya di Riwayat.',
+        'Results are estimates, and they depend on how clear the photo and portion are. If something is off, you can always correct it in History.',
+      ]),
+      faq('faq_telegram', ['Bisakah saya memakai Gizku lewat Telegram?', 'Can I use Gizku through Telegram?'], [
+        'Bisa. Hubungkan akunmu di Pengaturan, bagian Telegram, dengan kode verifikasi. Lalu kirim foto makanan ke bot Gizku, hasilnya otomatis tercatat di Riwayat.',
+        'Yes. Connect your account under Settings, Telegram, with a verification code. Then send food photos to the Gizku bot and the results are saved to History automatically.',
+      ]),
+      faq('faq_data', ['Apakah data makanan saya aman?', 'Is my food data safe?'], [
+        'Fotomu dikirim ke layanan AI (Anthropic) untuk dianalisa. Foto dan catatannya dipakai untuk menampilkan riwayat dan ringkasan nutrisimu. Detailnya ada di Kebijakan Privasi.',
+        'Your photo is sent to an AI service (Anthropic) for analysis. The photo and your log are used to show your history and nutrition summary. Details are in the Privacy Policy.',
+      ]),
     ],
   },
   cta: {
-    title: 'Mulai Perjalanan Sehatmu Hari Ini',
-    subtitle: 'Bergabung sekarang dan mulai pahami apa yang kamu makan setiap hari — dengan tenang.',
-    button: { label: 'Mulai Sekarang', target: { kind: 'auto' } },
-    bg: 'green',
+    title: tx('Makan berikutnya, bareng Gizku.', 'Your next meal, with Gizku.'),
+    link: { label: tx('atau coba langsung di web', 'or try it on the web'), target: { kind: 'auto' } },
     showBadges: true,
-    badgeLabel: 'Atau unduh aplikasinya',
-    badges: ['appStore', 'googlePlay'],
+  },
+  features: {
+    eyebrow: tx(''), title: tx(''), subtitle: tx(''),
+    rows: [
+      { visual: { kind: 'history', imageUrl: null }, items: [] },
+      { visual: { kind: 'telegram', imageUrl: null }, items: [] },
+    ],
+  },
+  testimonials: {
+    eyebrow: tx(''), title: tx(''), subtitle: tx(''), autoplay: false, showRating: true, items: [],
   },
   footer: {
-    tagline: 'AI Nutrition Companion · Analisa nutrisi dari foto makananmu',
+    tagline: tx('AI nutrition companion.\nDibuat untuk hidup lebih sehat.', 'AI nutrition companion.\nMade for healthier living.'),
+    supportLabel: tx('Bantuan', 'Support'),
+    supportEmail: DEFAULT_SUPPORT_EMAIL,
     socials: [
-      { id: 'soc_telegram', platform: 'telegram', url: '' },
+      { id: 'soc_ig', platform: 'instagram', url: 'https://www.instagram.com/gizku_app' },
+      { id: 'soc_tg', platform: 'telegram', url: '' },
     ],
     groups: [
       {
-        id: 'grp_produk', name: 'Produk', kind: 'custom', links: [
-          { id: 'lnk_fitur', label: 'Fitur', target: { kind: 'section', section: 'features' } },
-          { id: 'lnk_cara', label: 'Cara Kerja', target: { kind: 'section', section: 'howItWorks' } },
-          { id: 'lnk_faq', label: 'FAQ', target: { kind: 'section', section: 'faq' } },
-        ],
-      },
-      {
-        id: 'grp_bantuan', name: 'Bantuan', kind: 'custom', links: [
-          { id: 'lnk_support', label: 'Hubungi Support', target: { kind: 'external', url: `mailto:${DEFAULT_SUPPORT_EMAIL}` } },
-          { id: 'lnk_login', label: 'Masuk / Daftar', target: { kind: 'internal', path: '/login' } },
-        ],
-      },
-      {
-        id: 'grp_legal', name: 'Legal', kind: 'legal', links: [
-          { id: 'lnk_tnc', label: 'Syarat & Ketentuan', target: { kind: 'internal', path: '/legal/syarat-ketentuan' } },
-          { id: 'lnk_privacy', label: 'Kebijakan Privasi', target: { kind: 'internal', path: '/legal/kebijakan-privasi' } },
+        id: 'grp_legal', name: tx('Legal', 'Legal'), kind: 'legal',
+        links: [
+          { id: 'lnk_terms', label: tx('Syarat & Ketentuan', 'Terms & Conditions'), target: { kind: 'internal', path: '/legal/syarat-ketentuan' } },
+          { id: 'lnk_privacy', label: tx('Kebijakan Privasi', 'Privacy Policy'), target: { kind: 'internal', path: '/legal/kebijakan-privasi' } },
         ],
       },
     ],
     legalAutoSync: true,
-    copyright: '© {tahun} Gizku. Dibuat untuk hidup lebih sehat.',
+    copyright: tx('© {tahun} Gizku. Angka kalori di halaman ini contoh estimasi.', '© {tahun} Gizku. Calorie figures on this page are sample estimates.'),
   },
 }
 
-/** Deep copy, so callers can mutate freely. */
 export function cloneDefault(): LandingContent {
-  return structuredClone(DEFAULT_CONTENT)
+  return JSON.parse(JSON.stringify(DEFAULT_CONTENT)) as LandingContent
 }

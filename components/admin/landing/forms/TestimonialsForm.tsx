@@ -8,8 +8,9 @@ import { LIMITS } from '@/lib/landing/publish-rules'
 import { newId, type Testimonial, type Testimonials } from '@/lib/landing/schema'
 import { cn } from '@/lib/utils'
 import { useBuilder, useDraft } from '../BuilderContext'
-import { ListHeader, StatusPill, TextField, ToggleCard } from '../fields'
+import { BiField, ListHeader, StatusPill, TextField, ToggleCard, useBi } from '../fields'
 import ImageUploader from '../ImageUploader'
+import { tx } from '@/lib/landing/text'
 import SortableList, { DragHandle } from '../SortableList'
 
 function RatingInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
@@ -40,6 +41,7 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
   onClose: () => void
 }) {
   const [t, setT] = useState(item)
+  const bi = useBi()
   const [tried, setTried] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -48,7 +50,7 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
 
   const errors = {
     name: !t.name.trim() ? 'Nama wajib diisi' : t.name.length > LIMITS.testimonialName ? `Maksimal ${LIMITS.testimonialName} karakter` : null,
-    quote: !t.quote.trim() ? 'Kutipan wajib diisi' : t.quote.length > LIMITS.quote ? `Maksimal ${LIMITS.quote} karakter` : null,
+    quote: !t.quote.id.trim() ? 'Kutipan Indonesia wajib diisi' : bi.v(t.quote).length > LIMITS.quote ? `Maksimal ${LIMITS.quote} karakter` : null,
     consent: t.status === 'live' && !t.consentAt ? 'Centang izin pengguna untuk status Tayang.' : null,
   }
   const invalid = Object.values(errors).some(Boolean)
@@ -56,7 +58,7 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
   function save() {
     setTried(true)
     if (invalid) return
-    onSave({ ...t, name: t.name.trim(), city: t.city.trim(), quote: t.quote.trim() })
+    onSave({ ...t, name: t.name.trim(), city: t.city.trim(), quote: { id: t.quote.id.trim(), en: t.quote.en.trim() } })
   }
 
   return createPortal(
@@ -97,7 +99,7 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
             <p className="text-base font-semibold text-primary mb-1">Rating</p>
             <RatingInput value={t.rating} onChange={rating => setT({ ...t, rating })} />
           </div>
-          <TextField
+          <BiField
             label="Kutipan" required multiline rows={4}
             value={t.quote} onChange={v => setT({ ...t, quote: v })} max={LIMITS.quote}
             placeholder="Tempel kutipan persis seperti yang ditulis pengguna"
@@ -157,10 +159,10 @@ export default function TestimonialsForm() {
         <Alert variant="warning">Belum ada testimoni Tayang — section ini otomatis tidak ditampilkan saat terbit.</Alert>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <TextField label="Label kecil" value={x.eyebrow} onChange={v => set({ eyebrow: v })} max={LIMITS.eyebrow} />
-        <TextField label="Judul" required value={x.title} onChange={v => set({ title: v })} max={LIMITS.sectionTitle} />
+        <BiField label="Label kecil" value={x.eyebrow} onChange={v => set({ eyebrow: v })} max={LIMITS.eyebrow} />
+        <BiField label="Judul" required value={x.title} onChange={v => set({ title: v })} max={LIMITS.sectionTitle} />
       </div>
-      <TextField label="Deskripsi" optional value={x.subtitle} onChange={v => set({ subtitle: v })} max={LIMITS.sectionSubtitle} />
+      <BiField label="Deskripsi" optional value={x.subtitle} onChange={v => set({ subtitle: v })} max={LIMITS.sectionSubtitle} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <ToggleCard checked={x.autoplay} onChange={v => set({ autoplay: v })} label="Geser otomatis (6 dtk)" />
         <ToggleCard checked={x.showRating} onChange={v => set({ showRating: v })} label="Tampilkan rating" />
@@ -169,7 +171,7 @@ export default function TestimonialsForm() {
       <div className="flex flex-col gap-3">
         <ListHeader
           title="Daftar testimoni" count={x.items.length}
-          action={<Button onClick={() => setEditing({ isNew: true, item: { id: newId('testi'), name: '', city: '', rating: 5, quote: '', avatarUrl: null, consentAt: null, status: 'draft' } })}>+ Tambah testimoni</Button>}
+          action={<Button onClick={() => setEditing({ isNew: true, item: { id: newId('testi'), name: '', city: '', rating: 5, quote: tx(''), avatarUrl: null, consentAt: null, status: 'draft' } })}>+ Tambah testimoni</Button>}
         />
         {x.items.length === 0 ? (
           <p className="rounded-md border border-dashed border-border-strong p-6 text-center text-sm text-secondary">Belum ada testimoni. Tambahkan testimoni asli dari pengguna (dengan izin mereka).</p>

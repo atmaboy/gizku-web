@@ -6,7 +6,59 @@ import { useId, useState } from 'react'
 import { ChevronDown, GripVertical, Plus, X } from 'lucide-react'
 import { Input, Select, Switch, Textarea } from '@/components/admin/ui'
 import { SECTION_KEYS, SECTION_LABELS, type Link, type LinkTarget, type SectionKey } from '@/lib/landing/schema'
+import type { Text } from '@/lib/landing/text'
+import { useBuilder } from './BuilderContext'
 import { cn } from '@/lib/utils'
+
+/* ── Dua bahasa ──────────────────────────────────────────────────────────── */
+/** Baca dan tulis teks `{ id, en }` pada bahasa yang sedang diedit. */
+export function useBi() {
+  const { lang } = useBuilder()
+  return {
+    lang,
+    v: (t: Text) => t[lang],
+    s: (t: Text, value: string): Text => ({ ...t, [lang]: value }),
+  }
+}
+
+export function LangTabs() {
+  const { lang, setLang } = useBuilder()
+  return (
+    <div role="group" aria-label="Bahasa konten" className="inline-flex self-start rounded-pill bg-sunken p-1">
+      {([['id', 'Indonesia'], ['en', 'English']] as const).map(([k, label]) => (
+        <button
+          key={k}
+          type="button"
+          aria-pressed={lang === k}
+          onClick={() => setLang(k)}
+          className={cn(
+            'min-h-11 px-4 rounded-pill text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+            lang === k ? 'bg-surface text-primary shadow-xs' : 'text-secondary hover:text-primary',
+          )}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** TextField untuk teks dua bahasa. */
+export function BiField({ value, onChange, ...props }: Omit<React.ComponentProps<typeof TextField>, 'value' | 'onChange'> & {
+  value: Text
+  onChange: (t: Text) => void
+}) {
+  const bi = useBi()
+  return (
+    <TextField
+      {...props}
+      value={bi.v(value)}
+      onChange={v => onChange(bi.s(value, v))}
+      placeholder={bi.lang === 'en' ? (value.id || props.placeholder) : props.placeholder}
+      error={props.error ?? (bi.lang === 'en' && value.id.trim() && !value.en.trim() ? 'Teks Inggris belum diisi.' : undefined)}
+    />
+  )
+}
 
 /* ── Counter ─────────────────────────────────────────────────────────────── */
 export function CharCounter({ n, max, id }: { n: number; max: number; id?: string }) {
@@ -133,14 +185,15 @@ export function LinkField({ label, value, onChange, allowAuto = true, sectionHid
   labelMax?: number
 }) {
   const id = useId()
-  const over = value.label.length > labelMax
+  const bi = useBi()
+  const over = bi.v(value.label).length > labelMax
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div>
         <label htmlFor={`${id}-l`} className="block text-base font-semibold text-primary mb-1.5">
           {label}{optional && <span className="font-normal text-secondary"> (opsional)</span>}
         </label>
-        <Input id={`${id}-l`} value={value.label} placeholder={placeholder} invalid={over} onChange={e => onChange({ ...value, label: e.target.value })} />
+        <Input id={`${id}-l`} value={bi.v(value.label)} placeholder={bi.lang === 'en' ? value.label.id : placeholder} invalid={over} onChange={e => onChange({ ...value, label: bi.s(value.label, e.target.value) })} />
         {over && <p className="mt-1.5 text-sm text-danger-text">Maksimal {labelMax} karakter.</p>}
       </div>
       <div>
@@ -270,40 +323,4 @@ export function ItemCard({
 export function useOpenItem(initial: string | null = null) {
   const [open, setOpen] = useState<string | null>(initial)
   return { open, toggle: (id: string) => setOpen(o => (o === id ? null : id)), setOpen }
-}
-
-/** Colour/style choice cards (Statistik band, CTA background). */
-export function SwatchChoice<T extends string>({ label, value, onChange, options }: {
-  label: string
-  value: T
-  onChange: (v: T) => void
-  options: { value: T; label: string; swatch: string }[]
-}) {
-  return (
-    <div>
-      <p className="text-base font-semibold text-primary mb-1.5">{label}</p>
-      <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-2">
-        {options.map(o => {
-          const on = o.value === value
-          return (
-            <button
-              key={o.value}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => onChange(o.value)}
-              className={cn(
-                'flex flex-col gap-2 p-2.5 rounded-md border text-left transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
-                on ? 'border-green-700 border-[1.5px] bg-green-100' : 'border-border hover:bg-muted',
-              )}
-            >
-              <span aria-hidden className={cn('h-6 rounded-sm border border-black/5', o.swatch)} />
-              <span className={cn('text-sm', on ? 'font-semibold text-primary' : 'text-secondary')}>{o.label}</span>
-            </button>
-          )
-        })}
-      </div>
-    </div>
-  )
 }

@@ -1,11 +1,11 @@
-import type { RenderModel } from '@/lib/landing/render'
-import { SECTION_ANCHORS, type Feature } from '@/lib/landing/schema'
+import type { RenderModel, ViewContent } from '@/lib/landing/render'
+import { SECTION_ANCHORS } from '@/lib/landing/schema'
 import { cn } from '@/lib/utils'
 import { LandingIcon } from './icons'
 import { FeatureVisual } from './Mockups'
 import { CONTAINER, SectionHeading } from './shared'
 
-function FeatureCard({ f }: { f: Feature }) {
+function FeatureCard({ f }: { f: ViewContent['features']['rows'][number]['items'][number] }) {
   return (
     <article className="p-5 lg:p-7 rounded-2xl lg:rounded-[18px] bg-surface shadow-[0_8px_24px_rgba(36,30,25,0.07)] lg:shadow-[0_10px_30px_rgba(36,30,25,0.08)] flex gap-3.5 lg:gap-5 text-left">
       <span className="w-11 h-11 lg:w-[52px] lg:h-[52px] shrink-0 rounded-xl lg:rounded-[14px] bg-green-100 text-green-700 flex items-center justify-center">

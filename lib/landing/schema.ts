@@ -14,11 +14,15 @@
  * copywriting limits.
  */
 import { z } from 'zod'
+import { upgradeV1 } from './upgrade'
 
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
-/** The 7 middle sections — sortable and hideable. Header & footer are locked. */
-export const SECTION_KEYS = ['hero', 'stats', 'howItWorks', 'features', 'testimonials', 'faq', 'cta'] as const
+/**
+ * Middle sections — sortable and hideable. Header & footer are locked.
+ * `features` and `testimonials` are kept but hidden by default (decision K7).
+ */
+export const SECTION_KEYS = ['hero', 'dailyLog', 'howItWorks', 'stats', 'faq', 'cta', 'features', 'testimonials'] as const
 export type SectionKey = typeof SECTION_KEYS[number]
 export const SectionKey = z.enum(SECTION_KEYS)
 
@@ -28,9 +32,10 @@ export type BuilderSection = typeof BUILDER_SECTIONS[number]
 
 export const SECTION_LABELS: Record<BuilderSection, string> = {
   header: 'Header & Navigasi',
-  hero: 'Hero',
+  hero: 'Hero & piring',
+  dailyLog: 'Catatan harian',
   stats: 'Statistik',
-  howItWorks: 'Cara Kerja',
+  howItWorks: 'Cara pakai',
   features: 'Fitur',
   testimonials: 'Testimoni',
   faq: 'FAQ',
@@ -42,6 +47,7 @@ export const SECTION_LABELS: Record<BuilderSection, string> = {
 export const SECTION_SLUGS: Record<BuilderSection, string> = {
   header: 'header',
   hero: 'hero',
+  dailyLog: 'catatan-harian',
   stats: 'statistik',
   howItWorks: 'cara-kerja',
   features: 'fitur',
@@ -58,17 +64,20 @@ export function sectionFromSlug(slug: string): BuilderSection | null {
 /** In-page anchor (without #) each section renders with. */
 export const SECTION_ANCHORS: Record<SectionKey, string> = {
   hero: 'top',
-  stats: 'statistik',
-  howItWorks: 'cara-kerja',
+  dailyLog: 'catatan',
+  stats: 'angka',
+  howItWorks: 'cara',
   features: 'fitur',
   testimonials: 'testimoni',
   faq: 'faq',
-  cta: 'unduh',
+  cta: 'mulai',
 }
 
 const CAP = { short: 200, text: 2000, url: 2048, html: 10000 } as const
 
 const str = (max: number = CAP.short) => z.string().max(max)
+/** Teks dua bahasa. */
+const txt = (max: number = CAP.short) => z.object({ id: str(max), en: str(max) })
 const Id = z.string().min(1).max(64)
 
 // ── Links ────────────────────────────────────────────────────────────────────
@@ -81,7 +90,7 @@ export const LinkTarget = z.discriminatedUnion('kind', [
 ])
 export type LinkTarget = z.infer<typeof LinkTarget>
 
-export const Link = z.object({ label: str(), target: LinkTarget })
+export const Link = z.object({ label: txt(), target: LinkTarget })
 export type Link = z.infer<typeof Link>
 
 // ── Shared pieces ────────────────────────────────────────────────────────────
@@ -108,21 +117,26 @@ export const Visual = z.object({
 export type Visual = z.infer<typeof Visual>
 
 // ── Settings (global) ────────────────────────────────────────────────────────
-const StoreLink = z.object({ enabled: z.boolean(), url: str(CAP.url) })
+export const STORE_STATUS = ['live', 'soon', 'hidden'] as const
+export const StoreStatus = z.enum(STORE_STATUS)
+export type StoreStatus = z.infer<typeof StoreStatus>
+const StoreLink = z.object({ status: StoreStatus, url: str(CAP.url) })
 export const Settings = z.object({
   ctaUrlGuest: str(CAP.url),
   ctaUrlAuth: str(CAP.url),
   stores: z.object({ appStore: StoreLink, googlePlay: StoreLink, telegram: StoreLink }),
   seo: z.object({
-    title: str(),
-    description: str(CAP.text),
+    title: txt(),
+    description: txt(CAP.text),
     ogImageUrl: str(CAP.url).nullable(),
   }),
+  /** `/en` hanya hidup kalau ini aktif (diperiksa saat terbit). */
+  enPublished: z.boolean(),
 })
 export type Settings = z.infer<typeof Settings>
 
 // ── Sections ─────────────────────────────────────────────────────────────────
-export const NavItem = z.object({ id: Id, label: str(), target: LinkTarget, active: z.boolean() })
+export const NavItem = z.object({ id: Id, label: txt(), target: LinkTarget, active: z.boolean() })
 export type NavItem = z.infer<typeof NavItem>
 
 export const Header = z.object({
@@ -131,20 +145,50 @@ export const Header = z.object({
   nav: z.array(NavItem).max(10),
   button: Link,
   sticky: z.boolean(),
+  showLanguageSwitch: z.boolean(),
 })
 export type Header = z.infer<typeof Header>
 
+/** Stiker bawaan (digambar di components/landing/sections/stickers.tsx). */
+export const STICKER_KEYS = [
+  'nasi-kuning', 'bakso-sapi', 'es-kopi-susu', 'sate-ayam', 'martabak-manis',
+  'seblak', 'bakwan', 'telur-ceplok', 'es-teh-manis', 'pisang-goreng',
+] as const
+export const StickerKey = z.enum(STICKER_KEYS)
+export type StickerKey = z.infer<typeof StickerKey>
+
+const num = z.number().int().min(0).max(5000)
+export const Food = z.object({
+  id: Id,
+  sticker: StickerKey,
+  name: txt(),
+  kcal: num, p: num, c: num, f: num,
+  /** Masuk piring sendiri saat halaman dibuka. */
+  initial: z.boolean(),
+})
+export type Food = z.infer<typeof Food>
+
+export const BUBBLE_KEYS = ['empty', 'inviteDesktop', 'inviteMobile', 'added', 'removed', 'nearTarget', 'overTarget'] as const
+export type BubbleKey = typeof BUBBLE_KEYS[number]
+
 export const Hero = z.object({
-  eyebrow: str(),
-  title: str(CAP.text),
-  subtitle: str(CAP.text),
-  primary: Link,
-  secondary: Link.nullable(),
-  benefits: z.array(str()).max(8),
-  visual: Visual,
+  wordLeft: txt(),
+  wordRight: txt(),
+  tagline: txt(CAP.text),
+  dailyTarget: z.number().int().min(500).max(10000),
+  maxItems: z.number().int().min(1).max(8),
+  foods: z.array(Food).max(10),
+  bubbles: z.object({
+    empty: txt(), inviteDesktop: txt(), inviteMobile: txt(), added: txt(),
+    removed: txt(), nearTarget: txt(), overTarget: txt(),
+  }),
+  labels: z.object({ thinking: txt(), shuffle: txt(), clear: txt() }),
   showStoreBadges: z.boolean(),
 })
 export type Hero = z.infer<typeof Hero>
+
+export const DailyLog = z.object({ title: txt(), description: txt(CAP.text) })
+export type DailyLog = z.infer<typeof DailyLog>
 
 export const STAT_METRICS = ['users_active', 'users_login_30d', 'meals_total'] as const
 export const StatMetric = z.enum(STAT_METRICS)
@@ -158,40 +202,48 @@ export const StatItem = z.object({
   metric: StatMetric.nullable(),
   format: StatFormat,
   value: str(),
-  label: str(),
+  label: txt(),
+  /** Angka manual yang belum terbukti disimpan sebagai draf (tidak tampil). */
+  status: z.enum(['live', 'draft']),
   /** Written at publish time for `auto` items — the public page never counts. */
   resolvedValue: str().nullable(),
 })
 export type StatItem = z.infer<typeof StatItem>
 
 export const Stats = z.object({
-  intro: str(CAP.text),
-  band: z.enum(['green', 'sand', 'dark']),
+  title: txt(),
   items: z.array(StatItem).max(8),
 })
 export type Stats = z.infer<typeof Stats>
 
-export const Step = z.object({ id: Id, icon: IconKey, title: str(), description: str(CAP.text) })
-export type Step = z.infer<typeof Step>
+export const CARD_KINDS = ['photo', 'correction', 'remaining', 'telegram'] as const
+export const HowCard = z.object({
+  id: Id,
+  kind: z.enum(CARD_KINDS),
+  title: txt(),
+  description: txt(CAP.text),
+  sticker: StickerKey.nullable(),
+  /** Hanya dipakai kartu `correction`. */
+  userMessage: txt(),
+  reply: txt(),
+})
+export type HowCard = z.infer<typeof HowCard>
 
 export const HowItWorks = z.object({
-  eyebrow: str(),
-  title: str(),
-  subtitle: str(CAP.text),
-  showNumbers: z.boolean(),
-  items: z.array(Step).max(8),
+  title: txt(),
+  cards: z.array(HowCard).max(4),
 })
 export type HowItWorks = z.infer<typeof HowItWorks>
 
-export const Feature = z.object({ id: Id, icon: IconKey, title: str(), description: str(CAP.text) })
+export const Feature = z.object({ id: Id, icon: IconKey, title: txt(), description: txt(CAP.text) })
 export type Feature = z.infer<typeof Feature>
 export const FeatureRow = z.object({ visual: Visual, items: z.array(Feature).max(8) })
 export type FeatureRow = z.infer<typeof FeatureRow>
 
 export const Features = z.object({
-  eyebrow: str(),
-  title: str(),
-  subtitle: str(CAP.text),
+  eyebrow: txt(),
+  title: txt(),
+  subtitle: txt(CAP.text),
   rows: z.tuple([FeatureRow, FeatureRow]),
 })
 export type Features = z.infer<typeof Features>
@@ -201,7 +253,7 @@ export const Testimonial = z.object({
   name: str(),
   city: str(),
   rating: z.number().int().min(1).max(5),
-  quote: str(CAP.text),
+  quote: txt(CAP.text),
   avatarUrl: str(CAP.url).nullable(),
   /** ISO timestamp the admin ticked "pengguna sudah mengizinkan". Required for live. */
   consentAt: z.string().max(40).nullable(),
@@ -210,9 +262,9 @@ export const Testimonial = z.object({
 export type Testimonial = z.infer<typeof Testimonial>
 
 export const Testimonials = z.object({
-  eyebrow: str(),
-  title: str(),
-  subtitle: str(CAP.text),
+  eyebrow: txt(),
+  title: txt(),
+  subtitle: txt(CAP.text),
   autoplay: z.boolean(),
   showRating: z.boolean(),
   items: z.array(Testimonial).max(50),
@@ -221,30 +273,27 @@ export type Testimonials = z.infer<typeof Testimonials>
 
 export const FaqItem = z.object({
   id: Id,
-  question: str(),
-  answerHtml: str(CAP.html),
+  question: txt(),
+  answerHtml: txt(CAP.html),
   openDefault: z.boolean(),
   status: ItemStatus,
 })
 export type FaqItem = z.infer<typeof FaqItem>
 
 export const Faq = z.object({
-  eyebrow: str(),
-  title: str(),
-  subtitle: str(CAP.text),
-  contact: Link,
+  title: txt(),
+  /** Kalimat sebelum alamat email bantuan. */
+  help: txt(CAP.text),
+  email: str(),
   items: z.array(FaqItem).max(50),
 })
 export type Faq = z.infer<typeof Faq>
 
 export const Cta = z.object({
-  title: str(),
-  subtitle: str(CAP.text),
-  button: Link,
-  bg: z.enum(['green', 'dark', 'sand']),
+  title: txt(),
+  /** Tautan teks di bawah badge ("atau coba langsung di web"). */
+  link: Link,
   showBadges: z.boolean(),
-  badgeLabel: str(),
-  badges: z.array(StoreKey).max(3),
 })
 export type Cta = z.infer<typeof Cta>
 
@@ -268,7 +317,7 @@ export const FooterLink = Link.extend({ id: Id })
 export type FooterLink = z.infer<typeof FooterLink>
 export const LinkGroup = z.object({
   id: Id,
-  name: str(),
+  name: txt(),
   /** `legal` groups can mirror the active Legal Documents (footer.legalAutoSync). */
   kind: z.enum(['custom', 'legal']),
   links: z.array(FooterLink).max(20),
@@ -276,12 +325,15 @@ export const LinkGroup = z.object({
 export type LinkGroup = z.infer<typeof LinkGroup>
 
 export const Footer = z.object({
-  tagline: str(CAP.text),
+  /** Baris baru = baris kedua. */
+  tagline: txt(CAP.text),
+  supportLabel: txt(),
+  supportEmail: str(),
   socials: z.array(Social).max(10),
   groups: z.array(LinkGroup).max(8),
   legalAutoSync: z.boolean(),
   /** `{tahun}` is replaced with the current year at render time. */
-  copyright: str(),
+  copyright: txt(),
 })
 export type Footer = z.infer<typeof Footer>
 
@@ -293,12 +345,13 @@ export type Visibility = Record<SectionKey, boolean>
 export const LandingContent = z.object({
   order: z.array(SectionKey).length(SECTION_KEYS.length).refine(
     o => new Set(o).size === SECTION_KEYS.length,
-    { message: 'Urutan section harus berisi 7 section unik' },
+    { message: 'Urutan section harus berisi semua section, masing-masing sekali' },
   ),
   visibility: Visibility,
   settings: Settings,
   header: Header,
   hero: Hero,
+  dailyLog: DailyLog,
   stats: Stats,
   howItWorks: HowItWorks,
   features: Features,
@@ -316,6 +369,7 @@ export const PATCH_PATHS = {
   settings: Settings,
   header: Header,
   hero: Hero,
+  dailyLog: DailyLog,
   stats: Stats,
   howItWorks: HowItWorks,
   features: Features,
@@ -329,12 +383,11 @@ export const PatchPath = z.enum(Object.keys(PATCH_PATHS) as [PatchPath, ...Patch
 
 /**
  * Upgrade an older stored document to the current SCHEMA_VERSION before
- * parsing. v1 is the first version — add `if (version < 2) { … }` steps here
- * when the shape changes, instead of writing a SQL migration.
+ * parsing — no SQL migration needed. Draft, published and history all go
+ * through this.
  */
 export function upgradeContent(raw: unknown, version: number): unknown {
-  void version
-  return raw
+  return version < 2 ? upgradeV1(raw) : raw
 }
 
 /** Parse a stored document (throws a ZodError if it doesn't fit). */

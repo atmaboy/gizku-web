@@ -29,7 +29,7 @@ function useSize(ref: React.RefObject<HTMLElement | null>) {
 }
 
 export function PreviewFrame({ device, highlight, className }: { device: PreviewDevice; highlight: BuilderSection | null; className?: string }) {
-  const { draft, legalDocs, metrics } = useBuilder()
+  const { draft, legalDocs, metrics, lang } = useBuilder()
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [ready, setReady] = useState(false)
@@ -48,10 +48,10 @@ export function PreviewFrame({ device, highlight, className }: { device: Preview
   useEffect(() => {
     if (!ready || !draft) return
     const t = setTimeout(() => {
-      frame.current?.contentWindow?.postMessage({ type: PREVIEW_MSG.state, content: draft, legalDocs, metrics, highlight }, window.location.origin)
+      frame.current?.contentWindow?.postMessage({ type: PREVIEW_MSG.state, content: draft, legalDocs, metrics, highlight, lang }, window.location.origin)
     }, 120)
     return () => clearTimeout(t)
-  }, [ready, draft, legalDocs, metrics, highlight])
+  }, [ready, draft, legalDocs, metrics, highlight, lang])
 
   const pad = device === 'mobile' ? 32 : 0
   const scale = w > 0 ? Math.min(1, (w - pad) / WIDTH[device]) : 1
