@@ -23,10 +23,10 @@ const COL_H = 'lg:h-[calc(100vh-var(--staging-banner-h,0px)-232px)] lg:min-h-[64
 function SavedNote() {
   const { saveState, savedAt, total } = useBuilder()
   const time = savedAt ? savedAt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : null
-  let dot = 'bg-green-600'
+  let dot = 'bg-green-700'
   let text = time ? `Draf tersimpan otomatis · ${time}` : 'Draf tersimpan otomatis'
-  if (saveState === 'pending' || saveState === 'saving') { dot = 'bg-honey-500'; text = 'Menyimpan…' }
-  else if (saveState === 'error') { dot = 'bg-rose-500'; text = 'Belum tersimpan — coba lagi sebentar' }
+  if (saveState === 'pending' || saveState === 'saving') { dot = 'bg-warning'; text = 'Menyimpan…' }
+  else if (saveState === 'error') { dot = 'bg-danger'; text = 'Belum tersimpan, coba lagi sebentar' }
   else if (total === 0) text = 'Sama dengan versi tayang'
   return (
     <p className="m-0 flex items-center gap-2 text-sm text-secondary" aria-live="polite">

@@ -88,16 +88,30 @@ export async function resendVerification(userId: string): Promise<ResendResult> 
     email: users.email,
     username: users.username,
     emailVerifiedAt: users.emailVerifiedAt,
+    pendingEmail: users.pendingEmail,
   }).from(users).where(eq(users.id, userId)).limit(1)
 
-  if (!user || !user.email) return { ok: false, code: 'already_verified' }
-  if (user.emailVerifiedAt) return { ok: false, code: 'already_verified' }
+  const target = user?.pendingEmail ?? (user?.emailVerifiedAt ? null : user?.email)
+  if (!user || !target) return { ok: false, code: 'already_verified' }
 
   const recentSends = await countRecentSends(userId)
   if (recentSends >= MAX_SENDS_PER_WINDOW) return { ok: false, code: 'rate_limited' }
 
-  await createAndSendVerification({ userId, email: user.email, username: user.username })
+  await createAndSendVerification({ userId, email: target, username: user.username })
   return { ok: true }
+}
+
+/** Batalkan ganti email: hapus alamat yang menunggu dan matikan tautan yang sudah terkirim ke sana. */
+export async function cancelEmailChange(userId: string): Promise<void> {
+  const [user] = await db.select({ pendingEmail: users.pendingEmail }).from(users).where(eq(users.id, userId)).limit(1)
+  if (!user?.pendingEmail) return
+  await db.update(users).set({ pendingEmail: null, pendingEmailAt: null, updatedAt: new Date() }).where(eq(users.id, userId))
+  await db.update(emailVerificationTokens).set({ consumedAt: new Date() })
+    .where(and(
+      eq(emailVerificationTokens.userId, userId),
+      eq(emailVerificationTokens.email, user.pendingEmail),
+      isNull(emailVerificationTokens.consumedAt),
+    ))
 }
 
 /** Dipanggil dari Server Component app/verify/page.tsx saat user klik link di email. */
@@ -109,13 +123,29 @@ export async function consumeToken(rawToken: string): Promise<ConsumeResult> {
 
     if (!row) return 'error'
 
-    const [user] = await db.select({ emailVerifiedAt: users.emailVerifiedAt })
-      .from(users).where(eq(users.id, row.userId)).limit(1)
+    const [user] = await db.select({
+      email: users.email, emailVerifiedAt: users.emailVerifiedAt, pendingEmail: users.pendingEmail,
+    }).from(users).where(eq(users.id, row.userId)).limit(1)
     if (!user) return 'error'
+
+    // Tautan untuk email baru yang masih menunggu: pindahkan ke email aktif. Harus dicek sebelum
+    // "already_verified", karena akunnya memang sudah terverifikasi dengan email lama.
+    if (user.pendingEmail && row.email === user.pendingEmail) {
+      if (row.consumedAt || row.expiresAt.getTime() < Date.now()) return 'expired'
+      const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, row.email)).limit(1)
+      if (taken && taken.id !== row.userId) return 'error'
+      await db.update(users)
+        .set({ email: row.email, emailVerifiedAt: new Date(), pendingEmail: null, pendingEmailAt: null, updatedAt: new Date() })
+        .where(eq(users.id, row.userId))
+      await db.update(emailVerificationTokens).set({ consumedAt: new Date() })
+        .where(and(eq(emailVerificationTokens.userId, row.userId), isNull(emailVerificationTokens.consumedAt)))
+      return 'success'
+    }
 
     // Idempotent: token ini (atau token lain) sudah pernah berhasil memverifikasi
     // akunnya — jangan tampilkan error kalau user klik link yang sama dua kali.
-    if (user.emailVerifiedAt) return 'already_verified'
+    // Tautan untuk alamat yang sudah dibatalkan atau diganti lagi tidak boleh mengaku berhasil.
+    if (user.emailVerifiedAt) return row.email === user.email ? 'already_verified' : 'expired'
 
     // Token ini sendiri sudah pernah dipakai tapi akun belum ke-flag verified
     // (kasus langka — mis. di-reset manual) — treat seperti expired, minta

@@ -13,13 +13,13 @@ import SidebarNav from './SidebarNav'
 import UserMenu from './UserMenu'
 import { adminLogout, getEnvInfo } from './nav'
 
-const iconBtn = 'inline-flex items-center justify-center rounded-sm text-bark-700 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500'
+const iconBtn = 'inline-flex items-center justify-center rounded-sm text-ink-900 hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600'
 
-function Brand({ size = 32, textClass = 'text-[19px]' }: { size?: number; textClass?: string }) {
+function Brand({ size = 32, textClass = 'text-[19px]', onGreen }: { size?: number; textClass?: string; onGreen?: boolean }) {
   return (
     <>
       <GizkuLogo size={size} className="shrink-0" />
-      <span className={cn('text-primary tracking-[-0.01em] whitespace-nowrap', textClass)}>
+      <span className={cn('tracking-[-0.01em] whitespace-nowrap', onGreen ? 'text-white' : 'text-primary', textClass)}>
         <strong className="font-bold">Gizku</strong> <span className="font-light">Admin</span>
       </span>
     </>
@@ -30,8 +30,8 @@ function EnvStatus() {
   const env = getEnvInfo()
   if (!env) return null
   return (
-    <div className="px-[18px] py-3 border-t border-border text-xs text-secondary flex items-center gap-2">
-      <span aria-hidden className={cn('w-2 h-2 rounded-full shrink-0', env.tone === 'production' ? 'bg-green-500' : 'bg-honey-500')} />
+    <div className="px-[18px] py-3 border-t border-white/15 text-xs text-white/85 flex items-center gap-2">
+      <span aria-hidden className={cn('w-2 h-2 rounded-full shrink-0', env.tone === 'production' ? 'bg-green-300' : 'bg-warning')} />
       <span className="truncate">{env.label}</span>
     </div>
   )
@@ -63,7 +63,7 @@ function Drawer({ open, onClose, counts, onLogout }: { open: boolean; onClose: (
   return createPortal(
     <div className={cn('fixed inset-0 z-[90] lg:hidden', !open && 'pointer-events-none')} aria-hidden={!open} inert={!open}>
       <div
-        className={cn('absolute inset-0 bg-bark-900/45 transition-opacity duration-200', open ? 'opacity-100' : 'opacity-0')}
+        className={cn('absolute inset-0 bg-scrim transition-opacity duration-200', open ? 'opacity-100' : 'opacity-0')}
         onClick={onClose}
         aria-hidden
       />
@@ -74,13 +74,13 @@ function Drawer({ open, onClose, counts, onLogout }: { open: boolean; onClose: (
         aria-label="Navigasi admin"
         tabIndex={-1}
         className={cn(
-          'absolute bottom-0 top-[var(--staging-banner-h,0px)] left-0 w-[292px] max-w-[85vw] bg-surface shadow-[4px_0_24px_rgba(36,30,25,0.18)] flex flex-col transition-transform duration-200 ease-out focus:outline-none',
+          'absolute bottom-0 top-[var(--staging-banner-h,0px)] left-0 w-[292px] max-w-[85vw] bg-brand shadow-[4px_0_24px_rgba(36,30,25,0.18)] flex flex-col transition-transform duration-200 ease-out focus:outline-none',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="h-14 pl-4 pr-1.5 border-b border-border flex items-center gap-2.5 shrink-0">
-          <Brand size={28} textClass="text-lg" />
-          <button type="button" onClick={onClose} aria-label="Tutup menu" className={cn(iconBtn, 'ml-auto w-11 h-11')}>
+        <div className="h-14 pl-4 pr-1.5 border-b border-white/15 flex items-center gap-2.5 shrink-0">
+          <Brand size={28} textClass="text-lg" onGreen />
+          <button type="button" onClick={onClose} aria-label="Tutup menu" className={cn(iconBtn, 'ml-auto w-11 h-11 text-white hover:bg-white/10 focus-visible:ring-white')}>
             <X size={20} aria-hidden />
           </button>
         </div>
@@ -88,8 +88,8 @@ function Drawer({ open, onClose, counts, onLogout }: { open: boolean; onClose: (
           <SidebarNav counts={counts} onNavigate={onClose} mobile />
         </nav>
         <EnvStatus />
-        <div className="p-3 border-t border-border">
-          <Button variant="outline-danger" icon={LogOut} fullWidth onClick={onLogout}>Keluar</Button>
+        <div className="p-3 border-t border-white/15">
+          <Button variant="outline-danger" icon={LogOut} fullWidth onClick={onLogout} className="bg-surface">Keluar</Button>
         </div>
       </div>
     </div>,
@@ -141,10 +141,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       {/* Desktop sidebar */}
       <aside
         aria-label="Navigasi admin"
-        className={cn('hidden w-sidebar shrink-0 bg-surface border-r border-border flex-col sticky top-[var(--staging-banner-h,0px)] h-[calc(100vh-var(--staging-banner-h,0px))]', !sidebarHidden && 'lg:flex')}
+        className={cn('hidden w-sidebar shrink-0 bg-brand flex-col sticky top-[var(--staging-banner-h,0px)] h-[calc(100vh-var(--staging-banner-h,0px))]', !sidebarHidden && 'lg:flex')}
       >
-        <Link prefetch={false} href="/admin" className="h-navbar px-[18px] border-b border-border flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500">
-          <Brand />
+        <Link prefetch={false} href="/admin" className="h-navbar px-[18px] border-b border-white/15 flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white">
+          <Brand onGreen />
         </Link>
         <nav aria-label="Menu admin" className="flex-1 overflow-y-auto px-2.5 pt-2.5 pb-4">
           <SidebarNav counts={counts} />
@@ -164,8 +164,8 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           >
             <Menu size={20} aria-hidden />
           </button>
-          <Link prefetch={false} href="/admin" className="text-base text-bark-700 px-3 py-2 rounded-sm hover:bg-muted">Beranda</Link>
-          <a href="https://gizku.com" target="_blank" rel="noopener" className="text-base text-bark-700 px-3 py-2 rounded-sm hover:bg-muted inline-flex items-center gap-1.5">
+          <Link prefetch={false} href="/admin" className="text-base text-ink-900 px-3 py-2 rounded-sm hover:bg-muted">Beranda</Link>
+          <a href="https://gizku.com" target="_blank" rel="noopener" className="text-base text-ink-900 px-3 py-2 rounded-sm hover:bg-muted inline-flex items-center gap-1.5">
             Lihat Situs <ExternalLink size={13} aria-hidden />
           </a>
           <div className="flex-1" />
@@ -198,7 +198,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
         <footer className="bg-surface border-t border-border px-6 py-3.5 flex justify-between gap-2 text-base text-secondary max-lg:px-4 max-lg:flex-col max-lg:items-center max-lg:text-xs max-lg:text-center max-lg:gap-0.5">
           <div>
-            <strong className="font-semibold text-primary">Copyright © {year} <a href="https://gizku.com" className="text-link hover:text-green-800">Gizku</a>.</strong> Hak cipta dilindungi.
+            <strong className="font-semibold text-primary">Copyright © {year} <a href="https://gizku.com" className="text-link hover:text-blue-700">Gizku</a>.</strong> Hak cipta dilindungi.
           </div>
           <div><strong className="font-semibold text-primary">Versi</strong> {APP_VERSION}</div>
         </footer>

@@ -1,13 +1,14 @@
 import AuthAwareLink from '@/components/landing/AuthAwareLink'
 import { resolveTarget } from '@/lib/landing/links'
-import type { Link, Settings } from '@/lib/landing/schema'
+import type { ViewLink } from '@/lib/landing/render'
+import type { Settings } from '@/lib/landing/schema'
 
 /**
  * Renders a builder `Link`. Static targets are a plain <a> (server-rendered);
  * "Otomatis" targets become the AuthAwareLink client island.
  */
 export default function CmsLink({ link, settings, className, children, ariaLabel }: {
-  link: Link
+  link: ViewLink
   settings: Pick<Settings, 'ctaUrlGuest' | 'ctaUrlAuth'>
   className?: string
   children?: React.ReactNode

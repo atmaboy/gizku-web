@@ -101,7 +101,7 @@ export default function AppUpdateView() {
     return (
       <Card className="w-full max-w-[800px]">
         <div role="alert" className="flex flex-col items-center gap-4 py-10">
-          <span className="size-14 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center"><TriangleAlert size={26} aria-hidden /></span>
+          <span className="size-14 rounded-full bg-danger-tint text-danger-text flex items-center justify-center"><TriangleAlert size={26} aria-hidden /></span>
           <p className="text-md font-semibold text-primary">Gagal memuat</p>
           <Button icon={RotateCw} onClick={load}>Coba lagi</Button>
         </div>
@@ -194,13 +194,13 @@ export default function AppUpdateView() {
           return (
             <button key={p} type="button" role="tab" aria-selected={on} onClick={() => { setOs(p); setFull(false) }}
               aria-label={`${PLATFORM_NAME[p]}, ${notLive ? 'belum rilis' : describeMode(c)}${dirty ? ', belum disimpan' : ''}`}
-              className={cn('flex-1 min-h-16 px-4 py-3 rounded-md border-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-left text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-                on ? 'border-brand bg-green-50' : 'border-border bg-surface')}>
+              className={cn('flex-1 min-h-16 px-4 py-3 rounded-md border-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-left text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+                on ? 'border-brand bg-green-100' : 'border-border bg-surface')}>
               <span className="flex-1 inline-flex items-center gap-2 text-md font-semibold">
                 <PlatformIcon platform={p} size={22} />{PLATFORM_NAME[p]}
-                {dirty && <span className="size-2 rounded-full bg-honey-500" />}
+                {dirty && <span className="size-2 rounded-full bg-warning" />}
               </span>
-              <span className={cn('inline-flex gap-1.5 whitespace-nowrap text-base', status === 'Force' ? 'text-rose-600' : status === 'Soft' ? 'text-bark-800' : 'text-secondary')}>
+              <span className={cn('inline-flex gap-1.5 whitespace-nowrap text-base', status === 'Force' ? 'text-danger-text' : status === 'Soft' ? 'text-ink-900' : 'text-secondary')}>
                 <span>{status}</span><span className="font-semibold tabular-nums">{detail}</span>
               </span>
             </button>
@@ -239,8 +239,8 @@ export default function AppUpdateView() {
               <Row label="Rollout">
                 <button type="button" role="checkbox" aria-checked={d.rollout} aria-label="Rollout sudah 100%" title="Semua user sudah bisa mengunduh versi ini"
                   onClick={() => set(c => ({ rollout: !c.rollout }))}
-                  className={cn('inline-flex items-center gap-2 min-h-[38px] max-lg:min-h-11 px-3 rounded-sm border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-                    d.rollout ? 'bg-green-100 border-green-200 text-green-800' : 'bg-honey-50 border-honey-300 text-bark-800')}>
+                  className={cn('inline-flex items-center gap-2 min-h-[38px] max-lg:min-h-11 px-3 rounded-sm border text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+                    d.rollout ? 'bg-green-100 border-grey-200 text-success' : 'bg-warning-tint border-warning-border text-ink-900')}>
                   {d.rollout ? <Check size={16} aria-hidden /> : <Hourglass size={16} aria-hidden />}Sudah 100%
                 </button>
               </Row>
@@ -255,7 +255,7 @@ export default function AppUpdateView() {
                   const disabled = value !== 'off' && older.length === 0
                   return (
                     <label key={value} className={cn('flex flex-wrap items-center gap-x-3 gap-y-0.5 min-h-12 px-3.5 py-2.5 rounded-sm border',
-                      d.mode === value ? 'border-brand bg-green-50' : 'border-border-strong bg-surface', disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer')}>
+                      d.mode === value ? 'border-brand bg-green-100' : 'border-border-strong bg-surface', disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer')}>
                       <input type="radio" name="u-mode" checked={d.mode === value} disabled={disabled} onChange={() => set({ mode: value })} className="size-[18px] accent-brand" />
                       <span className="w-[104px] text-base font-semibold text-primary">{label}</span>
                       {hint && <span className="text-base text-secondary">{hint}</span>}
@@ -286,10 +286,10 @@ export default function AppUpdateView() {
                     <Row label="Muncul lagi">
                       <div role="group" aria-label="Muncul lagi setelah" className="inline-flex items-center rounded-sm border border-border-strong">
                         <button type="button" aria-label="Kurangi hari" disabled={d.repeatDays <= REPEAT_DAYS.min} onClick={() => set(c => ({ repeatDays: c.repeatDays - 1 }))}
-                          className="w-10 min-h-[38px] max-lg:min-h-11 flex items-center justify-center text-bark-800 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"><Minus size={16} aria-hidden /></button>
+                          className="w-10 min-h-[38px] max-lg:min-h-11 flex items-center justify-center text-ink-900 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"><Minus size={16} aria-hidden /></button>
                         <span aria-live="polite" title="Muncul lagi setelah ditunda" className="min-w-[72px] text-center text-sm font-semibold tabular-nums">{d.repeatDays} hari</span>
                         <button type="button" aria-label="Tambah hari" disabled={d.repeatDays >= REPEAT_DAYS.max} onClick={() => set(c => ({ repeatDays: c.repeatDays + 1 }))}
-                          className="w-10 min-h-[38px] max-lg:min-h-11 flex items-center justify-center text-bark-800 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"><Plus size={16} aria-hidden /></button>
+                          className="w-10 min-h-[38px] max-lg:min-h-11 flex items-center justify-center text-ink-900 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"><Plus size={16} aria-hidden /></button>
                       </div>
                     </Row>
                   )}
@@ -310,7 +310,7 @@ export default function AppUpdateView() {
                   <Row label="Pratinjau">
                     <AppPreview kind={d.mode === 'force' ? 'force' : 'soft'} lang={lang} copy={copy} current={d.upTo ?? ''} latest={d.latest ?? ''} full={full} />
                     <button type="button" aria-pressed={full} onClick={() => setFull(f => !f)}
-                      className="mt-1 min-h-8 max-lg:min-h-11 text-sm font-semibold text-link rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+                      className="mt-1 min-h-8 max-lg:min-h-11 text-sm font-semibold text-link rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
                       {full ? 'Ringkas' : 'Lihat satu layar'}
                     </button>
                   </Row>
@@ -321,7 +321,7 @@ export default function AppUpdateView() {
 
           <Card noPadding>
             <button type="button" aria-expanded={logOpen} onClick={() => setLogOpen(o => !o)}
-              className="w-full min-h-[52px] px-4 flex items-center gap-2.5 text-md font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500">
+              className="w-full min-h-[52px] px-4 flex items-center gap-2.5 text-md font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600">
               <History size={18} className="text-secondary" aria-hidden />Riwayat
               <ChevronDown size={18} aria-hidden className={cn('ml-auto text-secondary transition-transform', logOpen && 'rotate-180')} />
             </button>
@@ -338,7 +338,7 @@ export default function AppUpdateView() {
           </Card>
 
           {changes.length > 0 && (
-            <div role="status" className="sticky bottom-4 z-10 flex items-center gap-2 rounded-md bg-bark-900 text-white shadow-md pl-4 pr-2.5 py-2.5">
+            <div role="status" className="sticky bottom-4 z-10 flex items-center gap-2 rounded-md bg-toast text-white shadow-md pl-4 pr-2.5 py-2.5">
               <span className="flex-1 text-base font-medium">{error ?? `${changes.length} perubahan`}</span>
               <button type="button" aria-label="Batalkan perubahan" title="Batalkan" onClick={() => set(structuredClone(saved[os]))}
                 className="size-11 flex items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"><RotateCcw size={18} aria-hidden /></button>

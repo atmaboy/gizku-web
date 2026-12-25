@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
         await db.update(maintenanceConfig)
           .set({
             enabled:     enabled     ?? false,
-            title:       title       ?? 'NutriLog sedang dalam perbaikan',
+            title:       title       ?? 'Gizku sedang dirawat',
             description: description ?? 'Kami sedang melakukan peningkatan sistem.',
             updatedAt:   new Date(),
           })
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
       } else {
         await db.insert(maintenanceConfig).values({
           enabled:     enabled     ?? false,
-          title:       title       ?? 'NutriLog sedang dalam perbaikan',
+          title:       title       ?? 'Gizku sedang dirawat',
           description: description ?? 'Kami sedang melakukan peningkatan sistem.',
           updatedAt:   new Date(),
         })
@@ -167,6 +167,8 @@ export async function POST(req: NextRequest) {
         if (email === '' || email === null) {
           updateData.email = null
           updateData.emailVerifiedAt = null
+          updateData.pendingEmail = null
+          updateData.pendingEmailAt = null
         } else {
           const trimmedEmail = String(email).trim().toLowerCase()
           if (!isValidEmail(trimmedEmail)) return err('Format email tidak valid')
@@ -178,6 +180,9 @@ export async function POST(req: NextRequest) {
           // link, terlepas apakah email sebelumnya sudah terverifikasi atau belum.
           if (current?.email !== trimmedEmail) {
             updateData.emailVerifiedAt = null
+            // Email yang diisi admin menggantikan permintaan ganti email yang masih menunggu.
+            updateData.pendingEmail = null
+            updateData.pendingEmailAt = null
             newVerificationEmail = trimmedEmail
           }
         }
@@ -410,6 +415,9 @@ export async function GET(req: NextRequest) {
         source:        meals.source,
         // Backoffice menampilkan riwayat yang dihapus user (ditandai), tapi klien tidak boleh menghitungnya.
         deletedAt:     meals.deletedAt,
+        // Foto ulang (sql/032): pasangan dicari lewat subquery karena bisa jatuh di halaman lain.
+        replacedAt:    sql<string | null>`(select n.logged_at from meals n where n.id = meals.replaced_by)`,
+        replacesAt:    sql<string | null>`(select o.logged_at from meals o where o.replaced_by = meals.id order by o.logged_at desc limit 1)`,
       })
         .from(meals)
         .where(whereClause)

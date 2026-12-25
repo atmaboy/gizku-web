@@ -116,7 +116,7 @@ export async function POST(req: NextRequest) {
     .limit(1)
 
   if ((usage?.count ?? 0) >= userLimit) {
-    return err(`Batas analisa harian (${userLimit}x) sudah tercapai`, 429)
+    return err(`Batas analisa harian (${userLimit}x) sudah tercapai`, 429, 'quota_exceeded')
   }
 
   const contentType = req.headers.get('content-type') || ''
@@ -239,10 +239,11 @@ export async function POST(req: NextRequest) {
     const body = error?.error ?? null
 
     if (error?.status === 529 || (body as { type?: string })?.type === 'overloaded_error') {
-      return err('Server AI sedang sibuk. Tunggu beberapa detik lalu coba lagi.', 503)
+      return err('Server AI sedang sibuk. Tunggu beberapa detik lalu coba lagi.', 503, 'ai_busy')
     }
     if (error?.status === 429) {
-      return err('Batas permintaan AI tercapai. Coba lagi dalam beberapa menit.', 429)
+      // 503, bukan 429: 429 hanya untuk kuota user. App lama menampilkan "Server sibuk".
+      return err('Server AI sedang sibuk. Coba lagi dalam beberapa menit.', 503, 'ai_busy')
     }
     if (error?.status === 401) {
       return err('API key Anthropic tidak valid. Hubungi admin.', 503)

@@ -51,7 +51,7 @@ export function TelegramBodyPreview({ text, dark = true, placeholder = 'Isi pesa
           {images.map((im, i) => <PreviewImage key={i} src={im.src} />)}
         </span>
       )}
-      <span className={cn('block whitespace-pre-wrap break-words', dark ? 'text-white' : 'text-bark-700')}>
+      <span className={cn('block whitespace-pre-wrap break-words', dark ? 'text-white' : 'text-ink-900')}>
         {caption || (images.length ? '' : placeholder)}
       </span>
     </>

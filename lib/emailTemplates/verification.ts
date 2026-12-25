@@ -32,30 +32,30 @@ export function buildVerificationEmailHtml(opts: {
 <![endif]-->
 <style>
   body, table, td { font-family: Arial, Helvetica, sans-serif; }
-  body { margin:0; padding:0; width:100% !important; background-color:#faf6ef; }
+  body { margin:0; padding:0; width:100% !important; background-color:#f5f6f4; }
   table { border-collapse: collapse; }
   img { border:0; line-height:100%; outline:none; text-decoration:none; }
-  a.button-link:hover { background-color:#305f29 !important; }
-  a.plain-link:hover { color:#254a20 !important; }
+  a.button-link:hover { background-color:#0e6331 !important; }
+  a.plain-link:hover { color:#0e6331 !important; }
   @media (prefers-color-scheme: dark) {
-    .bg-page { background-color:#241e19 !important; }
-    .bg-card { background-color:#332b25 !important; }
-    .text-primary { color:#f3ecdf !important; }
-    .text-secondary { color:#d5c5a8 !important; }
-    .border-card { border-color:#4a4038 !important; }
+    .bg-page { background-color:#1b1f1b !important; }
+    .bg-card { background-color:#22261f !important; }
+    .text-primary { color:#eef0ec !important; }
+    .text-secondary { color:#cdd2ca !important; }
+    .border-card { border-color:#1b1f1b !important; }
   }
 </style>
 </head>
-<body style="margin:0; padding:0; background-color:#faf6ef;">
-  <span style="display:none; font-size:1px; color:#faf6ef; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
+<body style="margin:0; padding:0; background-color:#f5f6f4;">
+  <span style="display:none; font-size:1px; color:#f5f6f4; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
     Konfirmasi email kamu untuk menyelesaikan pendaftaran akun Gizku. Link ini berlaku ${expiryHours} jam.
   </span>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg-page" style="background-color:#faf6ef;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg-page" style="background-color:#f5f6f4;">
     <tr>
       <td align="center" style="padding:40px 16px;">
 
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="bg-card border-card" style="width:600px; max-width:600px; background-color:#ffffff; border-radius:16px; border:1px solid #e7dcc7;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="bg-card border-card" style="width:600px; max-width:600px; background-color:#ffffff; border-radius:16px; border:1px solid #e3e6e1;">
           <!-- Header / logo -->
           <tr>
             <td align="center" style="padding:36px 40px 20px 40px;">
@@ -65,7 +65,7 @@ export function buildVerificationEmailHtml(opts: {
                     <img src="${logoUrl}" width="44" height="44" alt="Gizku" style="display:block; width:44px; height:44px; border-radius:12px;">
                   </td>
                   <td style="width:10px;">&nbsp;</td>
-                  <td valign="middle" style="font-family: Arial, Helvetica, sans-serif; font-size:20px; font-weight:600; color:#241e19; letter-spacing:-0.2px;" class="text-primary">
+                  <td valign="middle" style="font-family: Arial, Helvetica, sans-serif; font-size:20px; font-weight:600; color:#1b1f1b; letter-spacing:-0.2px;" class="text-primary">
                     Gizku
                   </td>
                 </tr>
@@ -76,7 +76,7 @@ export function buildVerificationEmailHtml(opts: {
           <!-- Heading -->
           <tr>
             <td align="center" style="padding:8px 40px 0 40px;">
-              <p style="margin:0; font-family: Arial, Helvetica, sans-serif; font-size:20px; line-height:1.4; font-weight:600; color:#241e19;" class="text-primary">
+              <p style="margin:0; font-family: Arial, Helvetica, sans-serif; font-size:20px; line-height:1.4; font-weight:600; color:#1b1f1b;" class="text-primary">
                 Verifikasi email kamu
               </p>
             </td>
@@ -84,7 +84,7 @@ export function buildVerificationEmailHtml(opts: {
 
           <!-- Body copy -->
           <tr>
-            <td style="padding:16px 40px 0 40px; font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#6b5c4a;" class="text-secondary">
+            <td style="padding:16px 40px 0 40px; font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#5a605a;" class="text-secondary">
               <p style="margin:0 0 16px 0;">Hai ${escapeHtml(username)},</p>
               <p style="margin:0 0 16px 0;">
                 Terima kasih sudah bergabung dengan Gizku. Konfirmasi alamat email kamu untuk mengaktifkan verifikasi akun dan mulai melacak nutrisimu.
@@ -97,7 +97,7 @@ export function buildVerificationEmailHtml(opts: {
             <td align="center" style="padding:8px 40px 0 40px;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td align="center" bgcolor="#3d7833" style="border-radius:10px; background-color:#3d7833;">
+                  <td align="center" bgcolor="#147a3d" style="border-radius:10px; background-color:#147a3d;">
                     <a href="${verifyUrl}" class="button-link" style="display:block; padding:14px 32px; font-family: Arial, Helvetica, sans-serif; font-size:15px; font-weight:600; color:#ffffff; text-decoration:none; border-radius:10px; mso-line-height-rule:exactly; line-height:20px;">
                       Verifikasi email
                     </a>
@@ -109,16 +109,16 @@ export function buildVerificationEmailHtml(opts: {
 
           <!-- Expiry note -->
           <tr>
-            <td align="center" style="padding:16px 40px 0 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.5; color:#b7a382;">
+            <td align="center" style="padding:16px 40px 0 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.5; color:#676d67;">
               Link ini berlaku selama ${expiryHours} jam.
             </td>
           </tr>
 
           <!-- Fallback raw link -->
           <tr>
-            <td align="center" style="padding:20px 40px 0 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.5; color:#8a7862;" class="text-secondary">
+            <td align="center" style="padding:20px 40px 0 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.5; color:#676d67;" class="text-secondary">
               <p style="margin:0 0 6px 0;">Atau salin link berikut ke browser kamu:</p>
-              <a href="${verifyUrl}" class="plain-link" style="color:#305f29; word-break:break-all;">${verifyUrl}</a>
+              <a href="${verifyUrl}" class="plain-link" style="color:#1a5fb8; word-break:break-all;">${verifyUrl}</a>
             </td>
           </tr>
 
@@ -126,15 +126,15 @@ export function buildVerificationEmailHtml(opts: {
           <tr>
             <td style="padding:28px 40px 0 40px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr><td style="border-top:1px solid #e7dcc7; font-size:1px; line-height:1px;" class="border-card">&nbsp;</td></tr>
+                <tr><td style="border-top:1px solid #e3e6e1; font-size:1px; line-height:1px;" class="border-card">&nbsp;</td></tr>
               </table>
             </td>
           </tr>
 
           <!-- Security note -->
           <tr>
-            <td style="padding:20px 40px 36px 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#b7a382;">
-              Kalau kamu tidak membuat akun Gizku atau tidak meminta perubahan email ini, abaikan saja email ini — tidak ada perubahan yang akan terjadi pada akunmu.
+            <td style="padding:20px 40px 36px 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#676d67;">
+              Kalau kamu tidak membuat akun Gizku atau tidak meminta perubahan email ini, abaikan saja email ini, tidak ada perubahan yang akan terjadi pada akunmu.
             </td>
           </tr>
         </table>
@@ -142,12 +142,12 @@ export function buildVerificationEmailHtml(opts: {
         <!-- Footer -->
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
           <tr>
-            <td align="center" style="padding:24px 24px 0 24px; font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#b7a382;">
-              Butuh bantuan? Hubungi kami di <a href="mailto:support@gizku.com" class="plain-link" style="color:#8a7862; text-decoration:underline;">support@gizku.com</a>
+            <td align="center" style="padding:24px 24px 0 24px; font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#676d67;">
+              Butuh bantuan? Hubungi kami di <a href="mailto:support@gizku.com" class="plain-link" style="color:#676d67; text-decoration:underline;">support@gizku.com</a>
             </td>
           </tr>
           <tr>
-            <td align="center" style="padding:6px 24px 32px 24px; font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#d5c5a8;">
+            <td align="center" style="padding:6px 24px 32px 24px; font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#cdd2ca;">
               © 2026 Gizku. All rights reserved.
             </td>
           </tr>

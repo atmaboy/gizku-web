@@ -57,6 +57,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Pengguna',
       items: [
+        { name: 'Foto ulang', description: 'Foto yang ditandai bisa diulang; hasil baru menimpa yang lama dan kuota tetap terpotong.' },
         { name: 'Progres & target harian (API)', description: 'API progres harian (6 hari), mingguan (4 minggu Senin–Minggu), dan bulanan (12 bulan tahun berjalan) dengan batas hari WIB dan meal terhapus diabaikan, target kalori & makro per user, rata-rata kalori terbakar dari gender + umur (AKG Kemenkes 2019), dan profil gender/tanggal lahir. Hari sebelumnya, mingguan, bulanan, dan target makro bisa dikunci untuk Premium; user gratis mendapat 403 premium_required.' },
         { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil. AI juga mencatat sumber gambar (foto langsung, screenshot, foto dari layar, atau gambar cetak) untuk pemantauan admin; belum ada yang diblokir.' },
         { name: 'Tab Progres (info)', description: 'Tab Progres di nav web membuka /main/progres: isi Progres (Gratis/Premium) dan cara membukanya di aplikasi. Premium tidak dijual di web.' },
@@ -67,13 +68,14 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Request Kenaikan Limit Analisa', description: 'Ajukan tambahan kuota harian via transfer bank manual (tier, kode unik, bukti transfer) + ledger penggunaan.' },
         { name: 'Integrasi Telegram Bot', description: 'Hubungkan akun via OTP 6 digit, kirim foto ke bot untuk dianalisa dan tercatat ke riwayat.' },
         { name: 'Halaman legal publik', description: '/legal/[slug] — Syarat & Ketentuan, Kebijakan Privasi, dokumen custom, dwibahasa.' },
-        { name: 'Landing page', description: 'Landing publik 9 section (Hero, Statistik, Cara Kerja, Fitur, Testimoni, FAQ, CTA & Download, Footer) dengan SEO.' },
+        { name: 'Landing page', description: 'Landing publik dua bahasa (Indonesia di /, English di /en) dengan piring interaktif, diatur dari builder, dengan SEO.' },
         { name: 'Maintenance mode aware', description: 'Saat mode pemeliharaan aktif, semua API user dijawab 503 (kecuali backoffice, cron, webhook, webhook bot Telegram, konten publik; bot membalas pesan maintenance); user web/mobile otomatis logout & diarahkan ke halaman maintenance.' },
       ],
     },
     {
       group: 'Backoffice',
       items: [
+        { name: 'Cari user', description: 'Cari berdasarkan username atau email dari Manajemen User.' },
         { name: 'Update Aplikasi', description: 'Menu Sistem → Update Aplikasi: per platform pilih Mati, Force update (app terkunci), atau Soft update (bisa ditunda 1–30 hari). Versi Terbaru diambil dari release notes yang sudah tayang di store dan wajib dicentang rollout 100%. Sasaran semua user atau maksimal 200 user, teks ID/EN, pratinjau layar app, riwayat perubahan. Setiap simpan wajib password admin. Di app butuh mobile ≥ 1.5.0.' },
         { name: 'Dashboard admin', description: 'Statistik ringkasan, status sistem, recent users, badge laporan open & request limit.' },
         { name: 'Permintaan Paket', description: 'Menu Pengguna → Permintaan Paket: daftar permintaan paket persetujuan (Trial) dengan tab status, aktivitas 30 hari, durasi per permintaan atau massal, Setujui/Tolak/Akhiri, ringkasan rating, dan setelan feedback & notifikasi. Persetujuan mengirim push, inbox, dan email.' },
@@ -107,6 +109,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Akun & Keamanan',
       items: [
+        { name: 'Tampilan Gizku 2.0', description: 'Kartu ring harian, strip minggu, layar menganalisa dengan Batal, Foto ulang, dan perayaan 7 hari.', unreleasedIn: '2.0.0' },
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
         { name: 'Ubah password, lupa password', description: 'Ubah password dari Pengaturan; lupa password dari layar login, lewat tautan ke email akun.' },
         { name: 'Hapus akun', description: 'Dari halaman Pengaturan, dengan konfirmasi password. Data pribadi dihapus permanen; catatan pembayaran disimpan.', unreleasedIn: '1.5.0' },
@@ -165,6 +168,21 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '2.0.0',
+      date: '2026-12-25',
+      note: 'Gizku 2.0. Jalankan sql/032_meals_replaced_by.sql dan sql/033_users_pending_email.sql sebelum deploy (staging sudah, production belum). Landing yang sudah tayang tetap tampil; halaman /en baru aktif setelah draf 2.0 dimuat dan diterbitkan dari builder. Ekspor baris landing_page sebelum menerbitkan, karena versi 1.29.x tidak bisa membaca dokumen landing baru.',
+      changes: [
+        { type: 'feat', text: 'Tampilan baru di web app, landing, dan backoffice: warna hijau dan lemon, komponen serta teks disamakan dengan app.' },
+        { type: 'feat', text: 'Foto yang ditandai (screenshot, foto layar, cetakan) memberi peringatan dan bisa Foto ulang: hasil baru menimpa yang lama, kuota tetap terpotong.' },
+        { type: 'feat', text: 'Ganti email lebih aman: email lama tetap aktif sampai email baru diverifikasi, bisa kirim ulang atau dibatalkan.' },
+        { type: 'feat', text: 'Kuota habis dibedakan dari AI sibuk; layar menganalisa menampilkan persen dan tombol Batal.' },
+        { type: 'feat', text: 'API: ringkasan per hari, Riwayat 10 hari, penggantian meal (replacesId), dan kode KUOTA_HABIS / AI_SIBUK. App lama tetap jalan.' },
+        { type: 'feat', text: 'Landing dua bahasa (Indonesia dan English di /en) dengan piring interaktif; builder bisa mengisi kedua bahasa.' },
+        { type: 'feat', text: 'Backoffice: cari user berdasarkan username atau email.' },
+        { type: 'improve', text: 'Backoffice: detail user dalam satu halaman, Buat blast per langkah, Pengaturan dikelompokkan, dashboard tetap tampil bila sebagian data gagal dimuat, tabel tidak terpotong.' },
+      ],
+    },
     {
       version: '1.29.1',
       date: '2026-12-24',
@@ -634,6 +652,20 @@ export const RELEASES: Record<Platform, Release[]> = {
     },
   ],
   mobile: [
+    {
+      version: '2.0.0',
+      date: '2026-12-25',
+      status: 'unreleased',
+      note: 'Gizku 2.0. Butuh backend web ≥ 2.0.0 (jalankan sql/032 dan sql/033 sebelum deploy web).',
+      changes: [
+        { type: 'feat', text: 'Tampilan baru di seluruh app, termasuk ikon dan layar pembuka.' },
+        { type: 'feat', text: 'Riwayat: kartu ring persen target, strip Senin sampai Minggu, dan 10 hari terakhir per tanggal.' },
+        { type: 'feat', text: 'Layar menganalisa menampilkan persen, kalimat bergantian, dan tombol Batal; ada perayaan 7 hari berturut-turut.' },
+        { type: 'feat', text: 'Foto yang ditandai bisa Foto ulang dan menimpa hasil lama (butuh backend web ≥ 2.0.0).' },
+        { type: 'feat', text: 'Ganti email: email lama tetap aktif sampai email baru diverifikasi (butuh backend web ≥ 2.0.0).' },
+        { type: 'improve', text: 'Kuota habis dibedakan dari AI sibuk; Progres, Premium, notifikasi, dan Pengaturan dirapikan.' },
+      ],
+    },
     {
       version: '1.5.0',
       date: '2026-12-22',

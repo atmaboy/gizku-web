@@ -38,7 +38,7 @@ export default function UserMenu({ compact }: { compact?: boolean }) {
         aria-label={compact ? 'Menu akun Administrator' : undefined}
         onClick={() => setOpen(o => !o)}
         className={cn(
-          'flex items-center gap-2 rounded-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
+          'flex items-center gap-2 rounded-sm hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
           compact ? 'w-11 h-11 justify-center' : 'h-10 px-2',
         )}
       >

@@ -42,6 +42,10 @@ type Meal = {
   loggedAt: string
   /** Diisi bila user menghapus riwayat ini. Tampil bertanda, tidak boleh masuk hitungan kalori. */
   deletedAt?: string | null
+  /** Jam hasil foto ulang yang menimpa entri ini (entri ini juga punya deletedAt). */
+  replacedAt?: string | null
+  /** Jam entri yang ditimpa oleh entri ini. */
+  replacesAt?: string | null
 }
 
 type PageData = { meals: Meal[]; total: number; page: number; totalPages: number }
@@ -52,9 +56,9 @@ const PER_PAGE = 10
 
 const SOURCE_META: Record<string, { label: string; dot: string; icon: LucideIcon }> = {
   'app-android': { label: 'Android',  dot: 'bg-android',  icon: Smartphone },
-  'app-ios':     { label: 'iOS',      dot: 'bg-bark-900', icon: Smartphone },
+  'app-ios':     { label: 'iOS',      dot: 'bg-ink-900', icon: Smartphone },
   telegram:      { label: 'Telegram', dot: 'bg-tg',       icon: Send },
-  web:           { label: 'Web',      dot: 'bg-clay-500', icon: Globe },
+  web:           { label: 'Web',      dot: 'bg-ink-500', icon: Globe },
 }
 
 // Sumber gambar selain foto langsung (shadow mode: hanya ditandai, tidak diblokir).
@@ -119,7 +123,7 @@ function Thumb({ meal, label, onOpen, className }: { meal: Meal; label: string; 
       onClick={onOpen}
       title="Klik untuk perbesar"
       aria-label={`Perbesar foto ${label}`}
-      className={cn('shrink-0 rounded-sm overflow-hidden bg-muted border border-border group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2', className)}
+      className={cn('shrink-0 rounded-sm overflow-hidden bg-muted border border-border group relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2', className)}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={meal.imageUrl} alt={label} loading="lazy" onError={() => setBroken(true)} className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" />
@@ -326,6 +330,7 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                 const dishLabel  = meal.dishNames.length > 0 ? meal.dishNames.join(', ') : 'Tidak terdeteksi'
                 const sm = SOURCE_META[meal.source] ?? SOURCE_META.web
                 const isDeleted = !!meal.deletedAt
+                const isReplaced = isDeleted && !!meal.replacedAt
                 const suspectLabel = SUSPECT_SOURCE_LABEL[String(meal.rawAnalysis?.imageSource ?? '')]
                 const kcal = `${meal.totalCalories}`
                 const p = `${Number(meal.totalProtein).toFixed(1)}g`
@@ -339,18 +344,11 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                   <TimelineItem key={meal.id} icon={isDeleted ? Trash2 : sm.icon}>
                     <div className={cn(isDeleted && 'opacity-70')} data-deleted={isDeleted || undefined}>
                     {isDeleted && (
-                      <div className="px-4 py-2 max-lg:px-3 bg-rose-50 border-b border-rose-200 text-sm text-rose-700 flex items-center gap-2" role="status">
-                        <Trash2 size={14} aria-hidden />
-                        <span><strong>Dihapus user</strong> · {fmtDateTime(meal.deletedAt!)} · tidak dihitung di total kalori</span>
-                      </div>
-                    )}
-                    {suspectLabel && (
-                      <div className="px-4 py-2 max-lg:px-3 bg-honey-50 border-b border-honey-300 text-sm text-bark-700 flex items-center gap-2" role="note">
-                        <AlertTriangle size={14} className="text-honey-500 shrink-0" aria-hidden />
-                        <span>
-                          <strong>{suspectLabel}</strong> · bukan foto langsung dari makanan
-                          {meal.rawAnalysis?.imageSourceReason ? <> · {meal.rawAnalysis.imageSourceReason}</> : null}
-                        </span>
+                      <div className="px-4 py-2 max-lg:px-3 bg-danger-tint border-b border-danger-border text-sm text-danger-text flex items-center gap-2" role="status">
+                        <Trash2 size={14} className="shrink-0" aria-hidden />
+                        {isReplaced
+                          ? <span><strong>Ditimpa foto ulang {fmtTime(meal.replacedAt!)} karena anomali</strong> · kalori tidak dihitung, kuota tetap terpotong</span>
+                          : <span><strong>Dihapus user</strong> · {fmtDateTime(meal.deletedAt!)} · tidak dihitung di total kalori</span>}
                       </div>
                     )}
                     {/* Header */}
@@ -359,6 +357,14 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                       <div className="min-w-0 flex-1 flex items-start gap-3 max-lg:flex-col max-lg:gap-1">
                         <h3 className={cn('text-[15px] font-semibold flex-1 min-w-0 leading-snug', meal.dishNames.length ? 'text-primary' : 'text-secondary italic', isDeleted && 'line-through')}>
                           {dishLabel}
+                          {meal.replacesAt && (
+                            <span className="ml-2 inline-flex rounded-xs bg-success-tint text-success px-2 py-0.5 text-xs font-semibold align-middle">Hasil foto ulang, menimpa {fmtTime(meal.replacesAt)}</span>
+                          )}
+                          {suspectLabel && (
+                            <span title={meal.rawAnalysis?.imageSourceReason} className="ml-2 inline-flex items-center gap-1 rounded-xs bg-warning-tint text-ink-900 px-2 py-0.5 text-xs font-semibold align-middle">
+                              <AlertTriangle size={12} className="text-warning-text" aria-hidden />Foto tidak langsung · {suspectLabel}
+                            </span>
+                          )}
                         </h3>
                         <div className="flex items-center gap-3 text-sm text-secondary shrink-0">
                           <span className="inline-flex items-center gap-1.5">
@@ -373,7 +379,8 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                     <div className="p-4 max-lg:p-3 flex gap-4">
                       <Thumb meal={meal} label={dishLabel} onOpen={openLightbox} className="w-28 h-28 max-lg:hidden" />
                       <div className="min-w-0 flex-1">
-                        {desc && <p className="text-base text-bark-700 italic leading-normal line-clamp-3">“{desc}”</p>}
+                        {desc && <p className="text-base text-ink-900 italic leading-normal line-clamp-3">“{desc}”</p>}
+                        {suspectLabel && meal.rawAnalysis?.imageSourceReason && <p className="text-sm text-secondary mt-1">{meal.rawAnalysis.imageSourceReason}</p>}
                         <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 max-lg:hidden">
                           <Macro value={kcal} label="kcal" className="text-kcal" />
                           <Macro value={p} label="protein" className="text-protein" dotClass="bg-protein" />
@@ -421,7 +428,7 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
                       </div>
                     )}
                     {isExpanded && menuItems.length === 0 && desc && (
-                      <div className="border-t border-border px-4 py-3 text-base text-bark-700 leading-normal">{desc}</div>
+                      <div className="border-t border-border px-4 py-3 text-base text-ink-900 leading-normal">{desc}</div>
                     )}
 
                     {/* Footer */}
@@ -479,7 +486,7 @@ export default function RiwayatDetail({ userId }: { userId: string }) {
           </>
         }
       >
-        <p className="text-base text-bark-700 leading-normal">
+        <p className="text-base text-ink-900 leading-normal">
           <strong className="text-primary">{pendingDelete?.dishNames.length ? pendingDelete.dishNames.join(', ') : 'Entri ini'}</strong> akan dihapus permanen dari riwayat user. Tindakan ini tidak dapat dibatalkan.
         </p>
       </Modal>

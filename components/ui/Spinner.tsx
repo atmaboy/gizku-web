@@ -8,13 +8,13 @@ export function Spinner({ size = 16, color = 'currentColor', className = '' }: {
 }
 
 const SLICES = [
-  { d: 'M12 12L12.00 7.40A4.6 4.6 0 0 1 15.98 14.30z', color: 'var(--accent-tomato)', delay: '0ms' },
-  { d: 'M12 12L15.98 14.30A4.6 4.6 0 0 1 8.02 14.30z', color: 'var(--accent-honey)', delay: '200ms' },
-  { d: 'M12 12L8.02 14.30A4.6 4.6 0 0 1 12.00 7.40z', color: 'var(--accent-sage)', delay: '400ms' },
+  { d: 'M12 12L12.00 7.40A4.6 4.6 0 0 1 15.98 14.30z', color: 'var(--logo-protein)', delay: '0ms' },
+  { d: 'M12 12L15.98 14.30A4.6 4.6 0 0 1 8.02 14.30z', color: 'var(--logo-carbs)', delay: '200ms' },
+  { d: 'M12 12L8.02 14.30A4.6 4.6 0 0 1 12.00 7.40z', color: 'var(--logo-fat)', delay: '400ms' },
 ]
 
 /** Loader halaman penuh: cincin berputar + tiga potong makro menyala bergantian. */
-export function PageLoader({ label, size = 64 }: { label: string; size?: number }) {
+export function PageLoader({ label, size = 64, hideLabel = false }: { label: string; size?: number; hideLabel?: boolean }) {
   return (
     <div role="progressbar" aria-label={label} className="flex flex-col items-center gap-4">
       <div className="relative" style={{ width: size, height: size }} aria-hidden>
@@ -27,7 +27,7 @@ export function PageLoader({ label, size = 64 }: { label: string; size?: number 
           <path d="M21.27 9.52A9.6 9.6 0 1 1 15.28 2.98" stroke="var(--color-bg-brand)" strokeWidth={2} strokeLinecap="round" fill="none" />
         </svg>
       </div>
-      <div className="text-[13px] font-medium text-secondary text-center">{label}</div>
+      {!hideLabel && <div className="text-[13px] font-medium text-secondary text-center">{label}</div>}
     </div>
   )
 }

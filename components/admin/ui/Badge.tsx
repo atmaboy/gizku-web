@@ -6,13 +6,13 @@ export type BadgeVariant = 'success' | 'warning' | 'danger' | 'secondary' | 'lig
 const V: Record<BadgeVariant, string> = {
   success:   'bg-brand text-white',
   warning:   'bg-warning text-primary',
-  danger:    'bg-rose-600 text-white',
-  secondary: 'bg-sand-200 text-bark-800',
+  danger:    'bg-danger text-white',
+  secondary: 'bg-grey-200 text-ink-900',
   light:     'bg-muted text-secondary',
-  soft:      'bg-green-100 text-green-800',
-  honeysoft: 'bg-honey-100 text-bark-800',
-  dark:      'bg-bark-800 text-white',
-  outline:   'bg-surface border border-border-strong text-bark-800',
+  soft:      'bg-green-100 text-success',
+  honeysoft: 'bg-warning-tint text-ink-900',
+  dark:      'bg-toast text-white',
+  outline:   'bg-surface border border-border-strong text-ink-900',
 }
 
 export default function Badge({ variant = 'secondary', pill, size = 'md', icon: Icon, className, children, title }: {

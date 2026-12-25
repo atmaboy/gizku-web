@@ -5,7 +5,7 @@ export const CONTAINER = 'mx-auto w-full max-w-[1280px] px-5 md:px-10'
 
 export const EYEBROW = 'text-xs lg:text-[13px] font-bold uppercase tracking-[0.08em] text-green-700'
 export const H2 = 'font-extrabold tracking-[-0.02em] text-primary text-[28px] leading-[1.2] lg:text-[40px] lg:leading-[1.15]'
-export const LEAD = 'text-[15px] lg:text-[17px] leading-[1.55] text-clay-600'
+export const LEAD = 'text-[15px] lg:text-[17px] leading-[1.55] text-ink-600'
 
 /** Centered eyebrow + H2 + lead used by most sections. */
 export function SectionHeading({ eyebrow, title, subtitle, id, className, align = 'center' }: {

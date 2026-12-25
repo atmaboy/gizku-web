@@ -1,109 +1,108 @@
 'use client'
-import { useState } from 'react'
-import { X } from 'lucide-react'
-import { Input, SegmentedControl } from '@/components/admin/ui'
+import { Input, Select } from '@/components/admin/ui'
 import { LIMITS } from '@/lib/landing/publish-rules'
-import type { Hero, SectionKey } from '@/lib/landing/schema'
+import { BUBBLE_KEYS, STICKER_KEYS, newId, type BubbleKey, type Food, type Hero } from '@/lib/landing/schema'
+import { tx } from '@/lib/landing/text'
 import { useBuilder, useDraft } from '../BuilderContext'
-import { AddButton, Group, LinkField, TextField, ToggleCard } from '../fields'
-import ImageUploader from '../ImageUploader'
+import { AddButton, BiField, Group, ItemCard, ListHeader, RemoveButton, ToggleCard, useBi, useOpenItem } from '../fields'
+import SortableList, { DragHandle } from '../SortableList'
+
+const MAX_FOODS = 10
+const BUBBLES: Record<BubbleKey, string> = {
+  empty: 'Piring kosong', inviteDesktop: 'Ajakan (desktop)', inviteMobile: 'Ajakan (HP)', added: 'Makanan masuk',
+  removed: 'Makanan keluar', nearTarget: 'Hampir target', overTarget: 'Lewat target',
+}
 
 export default function HeroForm() {
   const { update } = useBuilder()
   const c = useDraft()
   const x = c.hero
+  const bi = useBi()
   const set = (patch: Partial<Hero>) => update('hero', { ...x, ...patch })
-  const [newBenefit, setNewBenefit] = useState('')
-  const [adding, setAdding] = useState(false)
-  const hidden = (k: SectionKey) => !c.visibility[k]
-
-  function addBenefit() {
-    const v = newBenefit.trim()
-    if (!v || x.benefits.length >= LIMITS.benefits) return
-    set({ benefits: [...x.benefits, v] })
-    setNewBenefit('')
-    setAdding(false)
-  }
+  const setFood = (id: string, patch: Partial<Food>) => set({ foods: x.foods.map(f => (f.id === id ? { ...f, ...patch } : f)) })
+  const { open, toggle, setOpen } = useOpenItem(null)
+  const num = (v: string, max = 5000) => Math.min(max, Math.max(0, Math.round(Number(v) || 0)))
 
   return (
     <div className="flex flex-col gap-5">
-      <TextField label="Label kecil" value={x.eyebrow} onChange={v => set({ eyebrow: v })} max={LIMITS.eyebrow} />
-      <TextField
-        label="Judul" required multiline rows={2}
-        value={x.title} onChange={v => set({ title: v })} max={LIMITS.heroTitle}
-        help="Tekan Enter untuk baris kedua — baris kedua otomatis berwarna hijau."
-      />
-      <TextField label="Deskripsi" multiline rows={3} value={x.subtitle} onChange={v => set({ subtitle: v })} max={LIMITS.heroSubtitle} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <BiField label="Kata kiri" required value={x.wordLeft} onChange={wordLeft => set({ wordLeft })} max={LIMITS.word} />
+        <BiField label="Kata kanan" required value={x.wordRight} onChange={wordRight => set({ wordRight })} max={LIMITS.word} />
+      </div>
+      <BiField label="Kalimat pengantar" multiline rows={2} value={x.tagline} onChange={tagline => set({ tagline })} max={LIMITS.tagline} />
 
-      <Group title="Tombol">
-        <LinkField label="Tombol utama" value={x.primary} onChange={primary => set({ primary })} sectionHidden={hidden} />
-        <LinkField
-          label="Tombol kedua" optional
-          value={x.secondary ?? { label: '', target: { kind: 'section', section: 'howItWorks' } }}
-          onChange={l => set({ secondary: l.label === '' ? null : l })}
-          sectionHidden={hidden}
-          placeholder="Kosongkan untuk menyembunyikan"
+      <div className="grid grid-cols-2 gap-4">
+        <label className="text-base font-semibold text-primary">Target harian (kkal)
+          <Input className="mt-1.5" type="number" min={500} max={10000} value={x.dailyTarget} onChange={e => set({ dailyTarget: Math.min(10000, Math.max(500, Math.round(Number(e.target.value) || 500))) })} />
+        </label>
+        <label className="text-base font-semibold text-primary">Maks. makanan di piring
+          <Input className="mt-1.5" type="number" min={1} max={8} value={x.maxItems} onChange={e => set({ maxItems: Math.max(1, num(e.target.value, 8)) })} />
+        </label>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <ListHeader
+          title="Makanan di piring" count={x.foods.length} max={MAX_FOODS}
+          action={<AddButton disabled={x.foods.length >= MAX_FOODS} onClick={() => {
+            const f: Food = { id: newId('food'), sticker: 'nasi-kuning', name: tx(''), kcal: 100, p: 0, c: 0, f: 0, initial: false }
+            set({ foods: [...x.foods, f] })
+            setOpen(f.id)
+          }}>Tambah makanan</AddButton>}
         />
-        <p className="text-sm text-secondary leading-normal">“Otomatis” = pengunjung ke {c.settings.ctaUrlGuest || '/login'}, user yang sudah login ke {c.settings.ctaUrlAuth || '/main/riwayat'} (diatur di Pengaturan global). Kosongkan label tombol kedua untuk menyembunyikannya.</p>
+        <SortableList
+          items={x.foods}
+          getId={f => f.id}
+          onReorder={foods => set({ foods })}
+          className="flex flex-col gap-2.5"
+          renderItem={(f, handle) => (
+            <ItemCard
+              open={open === f.id}
+              onToggle={() => toggle(f.id)}
+              handle={<DragHandle label={`Urutkan ${f.name.id}`} {...handle} />}
+              title={f.name.id || 'Tanpa nama'}
+              subtitle={`${f.kcal} kkal${f.initial ? ' · ada di piring saat dibuka' : ''}`}
+            >
+              <BiField label="Nama makanan" required value={f.name} onChange={name => setFood(f.id, { name })} max={LIMITS.foodName} />
+              <label className="text-base font-semibold text-primary">Stiker
+                <Select className="mt-1.5" value={f.sticker} onChange={e => setFood(f.id, { sticker: e.target.value as Food['sticker'] })}>
+                  {STICKER_KEYS.map(k => <option key={k} value={k}>{k.replace(/-/g, ' ')}</option>)}
+                </Select>
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {([['kcal', 'Kalori'], ['p', 'Protein (g)'], ['c', 'Karbo (g)'], ['f', 'Lemak (g)']] as const).map(([k, label]) => (
+                  <label key={k} className="text-base font-semibold text-primary">{label}
+                    <Input className="mt-1.5" type="number" min={0} value={f[k]} onChange={e => setFood(f.id, { [k]: num(e.target.value) })} />
+                  </label>
+                ))}
+              </div>
+              <label className="flex items-center gap-2.5 text-base text-primary cursor-pointer min-h-11">
+                <input type="checkbox" className="w-4 h-4 accent-[var(--green-700)]" checked={f.initial} onChange={e => setFood(f.id, { initial: e.target.checked })} />
+                Sudah ada di piring saat halaman dibuka
+              </label>
+              <div className="flex justify-end"><RemoveButton label={`Hapus ${f.name.id}`} onClick={() => set({ foods: x.foods.filter(i => i.id !== f.id) })} /></div>
+            </ItemCard>
+          )}
+        />
+      </div>
+
+      <Group title="Balon chat">
+        <p className="text-sm text-secondary">{'Isian otomatis: {nama}, {kkal}, {sisa}, {lewat}.'}</p>
+        {BUBBLE_KEYS.map(k => (
+          <BiField key={k} label={BUBBLES[k]} value={x.bubbles[k]} onChange={v => set({ bubbles: { ...x.bubbles, [k]: v } })} max={LIMITS.bubble} />
+        ))}
       </Group>
 
-      <div>
-        <p className="text-base font-semibold text-primary mb-2">Poin keunggulan <span className="font-normal text-secondary">(maks. {LIMITS.benefits})</span></p>
-        <ul className="m-0 p-0 list-none flex flex-wrap gap-2">
-          {x.benefits.map((b, i) => (
-            <li key={`${b}-${i}`} className="inline-flex items-center gap-1 pl-3 pr-1 min-h-9 rounded-sm bg-sunken border border-border text-base text-primary">
-              <span className={b.length > LIMITS.benefit ? 'text-rose-600' : undefined}>{b}</span>
-              <button type="button" aria-label={`Hapus poin ${b}`} onClick={() => set({ benefits: x.benefits.filter((_, j) => j !== i) })} className="w-8 h-8 inline-flex items-center justify-center rounded-sm text-secondary hover:bg-muted hover:text-primary">
-                <X size={14} aria-hidden />
-              </button>
-            </li>
-          ))}
-          <li>
-            {adding ? (
-              <span className="inline-flex gap-2">
-                <Input
-                  autoFocus aria-label="Poin keunggulan baru" value={newBenefit} maxLength={LIMITS.benefit}
-                  onChange={e => setNewBenefit(e.target.value)}
-                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addBenefit() } if (e.key === 'Escape') setAdding(false) }}
-                  onBlur={() => { if (!newBenefit.trim()) setAdding(false) }}
-                  className="w-52"
-                  placeholder={`Maks. ${LIMITS.benefit} karakter`}
-                />
-              </span>
-            ) : (
-              <AddButton disabled={x.benefits.length >= LIMITS.benefits} onClick={() => setAdding(true)}>Tambah poin</AddButton>
-            )}
-          </li>
-        </ul>
-      </div>
-
-      <div className="flex flex-col gap-2.5">
-        <p className="text-base font-semibold text-primary">Visual hero</p>
-        <SegmentedControl
-          ariaLabel="Visual hero"
-          value={x.visual.kind === 'image' ? 'image' : 'mockup'}
-          onChange={v => set({ visual: v === 'image' ? { kind: 'image', imageUrl: x.visual.imageUrl } : { kind: 'analysis', imageUrl: x.visual.imageUrl } })}
-          options={[{ value: 'mockup', label: 'Mockup bawaan' }, { value: 'image', label: 'Gambar kustom' }]}
-          mobileGrid={false}
-        />
-        {x.visual.kind === 'image' ? (
-          <ImageUploader
-            value={x.visual.imageUrl}
-            onChange={url => set({ visual: { kind: 'image', imageUrl: url } })}
-            folder="landing/hero"
-            previewClass="w-20 h-40"
-            hint="PNG/WebP, rasio 1:2 (mis. 640×1280), maks 2 MB — tampil di dalam bingkai HP."
-          />
-        ) : (
-          <p className="text-sm text-secondary">Mockup layar “Hasil Analisa” bawaan (angka ilustratif).</p>
-        )}
-      </div>
+      <Group title="Tombol piring">
+        {([['thinking', 'Saat berpikir'], ['shuffle', 'Tombol acak'], ['clear', 'Tombol kosongkan']] as const).map(([k, label]) => (
+          <BiField key={k} label={label} value={x.labels[k]} onChange={v => set({ labels: { ...x.labels, [k]: v } })} max={LIMITS.buttonText} />
+        ))}
+      </Group>
 
       <ToggleCard
         checked={x.showStoreBadges}
-        onChange={v => set({ showStoreBadges: v })}
+        onChange={showStoreBadges => set({ showStoreBadges })}
         label="Tampilkan badge download"
-        description="App Store, Google Play, Telegram — tautannya di Pengaturan global. Badge tanpa tautan tidak tampil."
+        description={`Google Play, App Store, Telegram: status dan tautannya di Pengaturan global. Bahasa yang diedit: ${bi.lang === 'en' ? 'English' : 'Indonesia'}.`}
       />
     </div>
   )
