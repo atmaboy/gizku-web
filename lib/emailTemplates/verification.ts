@@ -134,7 +134,7 @@ export function buildVerificationEmailHtml(opts: {
           <!-- Security note -->
           <tr>
             <td style="padding:20px 40px 36px 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#676d67;">
-              Kalau kamu tidak membuat akun Gizku atau tidak meminta perubahan email ini, abaikan saja email ini — tidak ada perubahan yang akan terjadi pada akunmu.
+              Kalau kamu tidak membuat akun Gizku atau tidak meminta perubahan email ini, abaikan saja email ini, tidak ada perubahan yang akan terjadi pada akunmu.
             </td>
           </tr>
         </table>

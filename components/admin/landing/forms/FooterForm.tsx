@@ -48,7 +48,7 @@ export default function FooterForm() {
                 {SOCIAL_PLATFORMS.filter(p => p !== 'linkedin' || s.platform === 'linkedin').map(p => <option key={p} value={p}>{SOCIAL_LABELS[p]}</option>)}
               </Select>
               {s.platform === 'telegram'
-                ? <Input aria-label="URL Telegram" disabled value={tgUrl ? `Ikut tautan bot: ${tgUrl}` : 'Ikut tautan bot (Pengaturan global) — belum diisi'} />
+                ? <Input aria-label="URL Telegram" disabled value={tgUrl ? `Ikut tautan bot: ${tgUrl}` : 'Ikut tautan bot (Pengaturan global), belum diisi'} />
                 : <Input aria-label={`URL ${SOCIAL_LABELS[s.platform]}`} className="font-mono text-[13px]" value={s.url} placeholder="https://" onChange={e => setSocial(s.id, { url: e.target.value })} />}
               <RemoveButton label={`Hapus ${SOCIAL_LABELS[s.platform]}`} onClick={() => set({ socials: x.socials.filter(i => i.id !== s.id) })} />
             </div>
@@ -97,7 +97,7 @@ export default function FooterForm() {
                   </div>
                 )}
                 {synced ? (
-                  <ul className="m-0 pl-5 list-disc text-sm text-secondary">{legalDocs.map(d => <li key={d.slug}>{d.title} — /legal/{d.slug}</li>)}</ul>
+                  <ul className="m-0 pl-5 list-disc text-sm text-secondary">{legalDocs.map(d => <li key={d.slug}>{d.title} · /legal/{d.slug}</li>)}</ul>
                 ) : (
                   <>
                     <SortableList

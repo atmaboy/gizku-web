@@ -399,7 +399,7 @@ async function handlePost(req: NextRequest) {
     const result = await checkPushReceipts(id)
     return ok({
       message: result.checked === 0
-        ? 'Belum ada receipt baru dari Expo — coba lagi beberapa menit lagi.'
+        ? 'Belum ada receipt baru dari Expo, coba lagi beberapa menit lagi.'
         : `${result.checked} status delivery diperbarui${result.nowFailed > 0 ? `, ${result.nowFailed} ternyata gagal terkirim` : ''}.`,
       ...result,
     })

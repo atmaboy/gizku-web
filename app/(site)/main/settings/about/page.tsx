@@ -41,7 +41,7 @@ export default function AboutPage() {
 
       <div className="flex-1 overflow-auto px-4 pt-7 pb-10 flex flex-col items-center">
         <div className="text-2xl font-semibold text-primary tracking-tight">Gizku</div>
-        <div className="text-sm text-secondary mt-0.5">{t('about.version', { version: '1.2.0' })}</div>
+        <div className="text-sm text-secondary mt-0.5">{t('about.version', { version: process.env.NEXT_PUBLIC_APP_VERSION ?? '' })}</div>
         <div className="text-sm text-secondary text-center leading-normal max-w-[280px] mt-3.5">
           {description ?? t('about.tagline')}
         </div>

@@ -183,7 +183,7 @@ export async function POST(req: NextRequest) {
   } catch (e: unknown) {
     console.error('[admin/legal POST]', e)
     if (e instanceof Error && e.message.includes('unique')) {
-      return err('Data duplikat — slug atau key sudah digunakan', 409)
+      return err('Data duplikat, slug atau key sudah digunakan', 409)
     }
     return err('Gagal menyimpan konfigurasi dokumen legal')
   }

@@ -55,7 +55,7 @@ export default function HeaderForm() {
                 <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Input aria-label={`Label menu ${i + 1}`} value={bi.v(n.label)} placeholder={bi.lang === 'en' ? n.label.id : 'Label'} invalid={bi.v(n.label).length > LIMITS.linkLabel} onChange={e => patch({ label: bi.s(n.label, e.target.value) })} className={off || !n.active ? 'text-secondary' : undefined} />
                   <TargetSelect ariaLabel={`Tujuan menu ${i + 1}`} value={n.target} allowAuto={false} onChange={t => patch({ target: t })} sectionHidden={k => !c.visibility[k]} />
-                  {off && <p className="sm:col-span-2 text-sm text-secondary">Section {n.target.kind === 'section' ? SECTION_LABELS[n.target.section] : ''} disembunyikan — menu ini otomatis tidak tampil.</p>}
+                  {off && <p className="sm:col-span-2 text-sm text-secondary">Section {n.target.kind === 'section' ? SECTION_LABELS[n.target.section] : ''} disembunyikan, menu ini otomatis tidak tampil.</p>}
                 </div>
                 <div className="flex items-center gap-1 pt-1.5">
                   <Switch checked={n.active && !off} disabled={off} onChange={v => patch({ active: v })} ariaLabel={`Aktifkan menu ${n.label.id}`} />

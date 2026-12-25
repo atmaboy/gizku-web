@@ -360,7 +360,7 @@ export default function TelegramAdminPage() {
       <Modal
         open={!!selectedUser}
         onClose={() => { setSelectedUser(null); setDetailMeal(null) }}
-        title={<>Riwayat Analisa — {selectedUser ? userName(selectedUser) : ''}</>}
+        title={<>Riwayat Analisa, {selectedUser ? userName(selectedUser) : ''}</>}
         size="lg"
         sheetOnMobile
       >

@@ -74,8 +74,8 @@ function recipientLabel(r: Recipient) {
 }
 
 const PROVIDER_LABEL: Record<string, string> = {
-  fcm: 'FCM — Google (Android)',
-  apns: 'APNs — Apple (iOS)',
+  fcm: 'FCM · Google (Android)',
+  apns: 'APNs · Apple (iOS)',
   telegram: 'Telegram Bot API',
   resend: 'Resend (Email)',
 }
@@ -340,7 +340,7 @@ export default function BlastDetailPage() {
 
       {hasStats && isChannelPush && (
         <Alert variant="info" icon={Info} title="“Terkirim” di atas cuma berarti Expo sudah menerima pesannya">
-          — bukan bukti sudah sampai ke perangkat. Klik “Cek Status Pengiriman” untuk cek status asli dari Expo (butuh beberapa menit sejak dikirim sebelum receipt-nya siap).
+          Itu bukan bukti sudah sampai ke perangkat. Klik “Cek Status Pengiriman” untuk cek status asli dari Expo (butuh beberapa menit sejak dikirim sebelum receipt-nya siap).
         </Alert>
       )}
 
@@ -408,7 +408,7 @@ export default function BlastDetailPage() {
         <Card
           title="Log Pengiriman"
           icon={ListChecks}
-          subtitle="Status mentah per-penerima, termasuk response asli dari provider — klik baris untuk lihat detail."
+          subtitle="Status mentah per-penerima, termasuk response asli dari provider, klik baris untuk lihat detail."
           tools={<span className="text-sm text-secondary whitespace-nowrap">{fmtNum(recipientsTotal)} penerima</span>}
           noPadding
           footer={!recipientsLoading && recipients.length > 0 ? (

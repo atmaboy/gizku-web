@@ -73,7 +73,7 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     const r = await publish()
     setBusy(false)
     if (r.ok) {
-      toast.success('Landing page diterbitkan — pengunjung melihat versi baru.')
+      toast.success('Landing page diterbitkan, pengunjung melihat versi baru.')
       r.warnings.forEach(w => toast.message(w.message))
       setServerErrors(null)
       onClose()
@@ -135,7 +135,7 @@ export function DiscardModal({ open, onClose }: { open: boolean; onClose: () => 
     setBusy(true)
     const ok = await discard()
     setBusy(false)
-    if (ok) { toast.success('Draf dibuang — kembali sama dengan versi tayang.'); onClose() }
+    if (ok) { toast.success('Draf dibuang, kembali sama dengan versi tayang.'); onClose() }
   }
   return (
     <Modal
@@ -169,7 +169,7 @@ export default function StatusBar() {
           title="Diubah admin lain, muat ulang."
           action={<Button size="sm" variant="outline" icon={RefreshCw} onClick={() => void reload()}>Muat ulang</Button>}
         >
-          Draf ini baru saja disimpan dari tab/admin lain. Muat ulang untuk melihat versi terbaru — perubahan terakhirmu yang belum tersimpan tidak ditimpa diam-diam.
+          Draf ini baru saja disimpan dari tab/admin lain. Muat ulang untuk melihat versi terbaru, perubahan terakhirmu yang belum tersimpan tidak ditimpa diam-diam.
         </Alert>
       )}
       <div className="hidden lg:flex items-center justify-end gap-2 flex-wrap">

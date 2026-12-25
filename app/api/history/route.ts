@@ -206,7 +206,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json()
   const { analysis, imageDataUrl, source, imageHash, loggedAt, replacesId } = body
 
-  if (!analysis) return err('Data analisis diperlukan')
+  if (!analysis) return err('Data analisa diperlukan')
 
   // A caller-supplied loggedAt means this is a backdated save — a draft finally
   // re-analyzed, or a save retried after the first upload attempt failed — so the
@@ -295,7 +295,7 @@ export async function PATCH(req: NextRequest) {
   const { analysis, loggedAt } = body
   const hasAnalysis = !!analysis
   const hasLoggedAt = loggedAt !== undefined
-  if (!hasAnalysis && !hasLoggedAt) return err('Data analisis atau tanggal diperlukan')
+  if (!hasAnalysis && !hasLoggedAt) return err('Data analisa atau tanggal diperlukan')
 
   const [existing] = await db.select().from(meals)
     .where(and(eq(meals.id, id), eq(meals.userId, user.userId), liveMeal)).limit(1)

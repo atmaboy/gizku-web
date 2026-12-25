@@ -111,7 +111,7 @@ export function buildReportReplyEmailHtml(opts: {
 
           <tr>
             <td style="padding:20px 40px 36px 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#676d67;">
-              Balas email ini kalau masih ada yang perlu ditambahkan — akan langsung masuk ke thread yang sama.
+              Balas email ini kalau masih ada yang perlu ditambahkan, akan langsung masuk ke thread yang sama.
             </td>
           </tr>
         </table>

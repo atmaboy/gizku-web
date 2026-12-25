@@ -216,7 +216,7 @@ async function handlePost(req: NextRequest) {
     const floor = await getUserFloor(target.userId)
     const currentEffectiveLimit = await computeEffectiveLimit(target.userId, floor)
     if (target.totalPerDay < currentEffectiveLimit) {
-      return err(`Tidak bisa disetujui — limit tier ini (${target.totalPerDay}/hari) lebih rendah dari limit aktif user saat ini (${currentEffectiveLimit}/hari). Menyetujui request ini akan menurunkan limit user secara tidak semestinya.`)
+      return err(`Tidak bisa disetujui, limit tier ini (${target.totalPerDay}/hari) lebih rendah dari limit aktif user saat ini (${currentEffectiveLimit}/hari). Menyetujui request ini akan menurunkan limit user secara tidak semestinya.`)
     }
 
     const updated = await db.update(limitRequests)
