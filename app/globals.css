@@ -335,3 +335,18 @@
 .gz-green .gz-consent [role='checkbox'] { border: 2px solid var(--color-text-onbrand) !important; }
 .gz-green .gz-consent [role='checkbox'][aria-checked='true'] { background: var(--color-bg-accent) !important; border-color: var(--color-bg-accent) !important; }
 .gz-green .gz-consent [role='checkbox'] svg { color: var(--color-text-onaccent) !important; fill: var(--color-text-onaccent); }
+
+/* Backoffice (R13): kolom aksi menempel di kanan saat tabel digeser. */
+.tabel-aksi tr > *:last-child { position: sticky; right: 0; background: var(--color-bg-surface); box-shadow: -8px 0 8px -8px rgba(0, 0, 0, .22); }
+.tabel-aksi tbody tr.bg-sunken > *:last-child { background: var(--color-bg-sunken); }
+
+/* Tabel dengan isian: di HP tiap baris ditumpuk, judul kolom dari data-label. */
+@media (max-width: 639px) {
+  .tabel-tumpuk { min-width: 0 !important; }
+  .tabel-tumpuk thead { display: none; }
+  .tabel-tumpuk, .tabel-tumpuk tbody, .tabel-tumpuk tr, .tabel-tumpuk td { display: block; width: 100%; }
+  .tabel-tumpuk tr { padding: 8px 0; }
+  .tabel-tumpuk td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; text-align: left; white-space: normal; }
+  .tabel-tumpuk td:empty { display: none; }
+  .tabel-tumpuk td[data-label]::before { content: attr(data-label); font-size: 12px; color: var(--color-text-secondary); flex-shrink: 0; }
+}

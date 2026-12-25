@@ -139,7 +139,7 @@ export default function GoalsPage() {
             subtitle="Fitur Premium tampil terkunci (gembok + tombol Aktifkan Premium) untuk user gratis."
             footer={footer(() => save({ features: cfg.features }, 'Simpan akses fitur?'))}>
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse min-w-[460px]">
+              <table className="tabel-tumpuk w-full border-collapse min-w-[460px]">
                 <thead>
                   <tr className="text-sm text-secondary text-left">
                     <th className="py-2 font-medium">Fitur</th><th className="py-2 font-medium text-center">Tampil</th><th className="py-2 font-medium">Akses</th>
@@ -152,11 +152,11 @@ export default function GoalsPage() {
                         <p className="text-base font-semibold text-primary">{FEATURE_LABEL[k].name}</p>
                         <p className="text-sm text-secondary">{FEATURE_LABEL[k].desc}</p>
                       </td>
-                      <td className="py-2.5 text-center">
+                      <td data-label="Tampil" className="py-2.5 text-center">
                         <Switch className="justify-center" ariaLabel={`Tampilkan ${FEATURE_LABEL[k].name}`} checked={cfg.features[k].on}
                           onChange={v => set(c => { c.features[k].on = v })} />
                       </td>
-                      <td className="py-2.5">
+                      <td data-label="Akses" className="py-2.5">
                         <SegmentedControl size="sm" mobileGrid={false} ariaLabel={`Akses ${FEATURE_LABEL[k].name}`}
                           value={cfg.features[k].premium ? 'premium' : 'free'}
                           onChange={v => set(c => { c.features[k].premium = v === 'premium' })}

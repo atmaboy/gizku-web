@@ -1,8 +1,8 @@
 'use client'
 
 import { startTransition, useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
-import { Alert, Button } from '@/components/admin/ui'
+import { usePathname, useRouter } from 'next/navigation'
+import { Card, ErrorPanel } from '@/components/admin/ui'
 
 /**
  * Batas error untuk halaman admin. Tanpa ini, request RSC yang gagal di tengah jalan (koneksi putus saat
@@ -11,6 +11,7 @@ import { Alert, Button } from '@/components/admin/ui'
  */
 export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const router = useRouter()
+  const pathname = usePathname()
   const retried = useRef(false)
 
   useEffect(() => {
@@ -29,14 +30,13 @@ export default function AdminError({ error, reset }: { error: Error & { digest?:
 
   return (
     <div className="p-4 md:p-6">
-      <Alert
-        variant="danger"
-        title="Halaman gagal dimuat"
-        action={<Button onClick={() => startTransition(() => { router.refresh(); reset() })}>Coba lagi</Button>}
-      >
-        Koneksi ke server terputus sesaat atau terjadi kesalahan saat memuat halaman. Coba lagi; kalau terus berulang, muat ulang halaman.
-        {error.digest ? <span className="block text-xs mt-1 opacity-70">Kode: {error.digest}</span> : null}
-      </Alert>
+      <Card>
+        <ErrorPanel
+          title={pathname === '/admin' ? 'Dashboard gagal dimuat' : /^\/admin\/users\/.+/.test(pathname) ? 'Detail user gagal dimuat' : 'Halaman gagal dimuat'}
+          body={`Sudah dicoba ulang otomatis. Periksa koneksi, lalu coba lagi.${error.digest ? ` Kode: ${error.digest}` : ''}`}
+          onRetry={() => startTransition(() => { router.refresh(); reset() })}
+        />
+      </Card>
     </div>
   )
 }

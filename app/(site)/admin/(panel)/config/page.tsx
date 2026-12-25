@@ -5,9 +5,10 @@ import {
   AlertTriangle, Bell, Camera, Cpu, Eye, EyeOff, KeyRound, Lock, Mail, Pencil, Plus, Shield, Smartphone, X,
 } from 'lucide-react'
 import AdminPage from '@/components/admin/shell/AdminPage'
+import UpdateSummaryCard from '@/components/admin/app-update/UpdateSummaryCard'
 import ConfirmPasswordModal, { type ConfirmRequest } from '@/components/admin/ConfirmPasswordModal'
 import {
-  Alert, AddonButton, Button, Card, FormField, Input, InputGroup, Modal, Select, Skeleton, Switch, Tabs, Textarea,
+  Alert, AddonButton, Button, Card, FormField, Input, InputGroup, Modal, SegmentedControl, Select, Skeleton, Switch, Tabs, Textarea,
 } from '@/components/admin/ui'
 
 type BetaOptinLang = { title: string; points: string[]; callout: string }
@@ -109,7 +110,7 @@ export default function ConfigPage() {
   return (
     <AdminPage title="Pengaturan" breadcrumb={[{ label: 'Pengaturan' }]}>
       <Alert variant="light" icon={Shield}>
-        Setiap perubahan di halaman ini wajib dikonfirmasi dengan password admin.
+        Setiap perubahan butuh password admin.
       </Alert>
 
       {!loaded ? (
@@ -117,7 +118,9 @@ export default function ConfigPage() {
           {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-[220px] rounded-md" />)}
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5 max-lg:gap-4 items-start">
+        <>
+        <h2 className="text-lg font-semibold text-primary -mb-2">Analisa AI</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 max-lg:gap-4 items-stretch">
           {/* 1. Limit harian */}
           <Card
             outline="brand" icon={Camera} title="Batas Analisa Harian"
@@ -204,6 +207,10 @@ export default function ConfigPage() {
             </FormField>
           </Card>
 
+        </div>
+
+        <h2 className="text-lg font-semibold text-primary -mb-2">Akun &amp; keamanan</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 max-lg:gap-4 items-stretch">
           {/* 4. Verifikasi email */}
           <Card
             outline="brand" icon={Mail} title="Verifikasi Email"
@@ -250,6 +257,10 @@ export default function ConfigPage() {
             </FormField>
           </Card>
 
+        </div>
+
+        <h2 className="text-lg font-semibold text-primary -mb-2">Aplikasi</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 max-lg:gap-4 items-start">
           {/* Push Notification */}
           <Card
             outline="brand" icon={Bell} title="Push Notification"
@@ -319,6 +330,8 @@ export default function ConfigPage() {
             </FormField>
           </Card>
         </div>
+        <UpdateSummaryCard />
+        </>
       )}
 
       {betaOptin && (
@@ -426,16 +439,8 @@ function BetaOptinSection({
           <div className="flex items-center justify-between gap-3 mb-3 flex-wrap">
             <h3 className="text-base font-semibold text-primary">Konten Popup Penjelasan</h3>
             <div className="flex items-center gap-2">
-              <div role="group" aria-label="Bahasa pratinjau" className="inline-flex">
-                {(['id', 'en'] as const).map((l, i) => (
-                  <button
-                    key={l} type="button" aria-pressed={previewLang === l} onClick={() => setPreviewLang(l)}
-                    className={`min-h-8 max-lg:min-h-10 px-2.5 text-xs font-semibold border ${i === 0 ? 'rounded-l-sm' : '-ml-px rounded-r-sm'} ${previewLang === l ? 'bg-brand text-white border-brand' : 'bg-surface text-ink-900 border-border-strong hover:bg-muted'}`}
-                  >
-                    {l.toUpperCase()}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl<'id' | 'en'> ariaLabel="Bahasa pratinjau" size="sm" mobileGrid={false} value={previewLang} onChange={setPreviewLang}
+                options={[{ value: 'id', label: 'ID' }, { value: 'en', label: 'EN' }]} />
               <Button variant="outline" size="sm" icon={Pencil} onClick={openModal}>Edit Konten</Button>
             </div>
           </div>
@@ -477,7 +482,6 @@ function BetaOptinSection({
               items={[{ value: 'id', label: 'Bahasa Indonesia' }, { value: 'en', label: 'English' }]}
               value={editLang}
               onChange={setEditLang}
-              className="lg:border-b lg:border-border"
             />
             <FormField label="Judul Popup" htmlFor="beta-title">
               <Input id="beta-title" value={draft[editLang].title} onChange={e => setDraftField(editLang, 'title', e.target.value)} />

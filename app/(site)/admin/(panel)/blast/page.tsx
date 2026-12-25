@@ -118,6 +118,7 @@ export default function BlastHistoryPage() {
             loading={loading}
             striped
             minWidth={1100}
+            stickyLast
             emptyState={emptyState}
             columns={[
               { key: 'n', header: 'Nama Batch', render: b => (

@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils'
 export type TabItem<T extends string> = { value: T; label: React.ReactNode; mobileLabel?: React.ReactNode; badge?: React.ReactNode }
 
 /**
- * AdminLTE nav-tabs / nav-pills. On mobile (<lg) both variants render as a
- * segmented pill group filling the width.
+ * Tab berbentuk pil. Di mobile (<lg) jadi grup pil selebar layar.
+ * `variant` dipertahankan untuk jarak bawah di header kartu.
  */
 export default function Tabs<T extends string>({ items, value, onChange, variant = 'tabs', className, ariaLabel, idPrefix }: {
   items: TabItem<T>[]; value: T; onChange: (v: T) => void; variant?: 'tabs' | 'pills'; className?: string; ariaLabel?: string; idPrefix?: string
@@ -25,8 +25,8 @@ export default function Tabs<T extends string>({ items, value, onChange, variant
       aria-label={ariaLabel}
       className={cn(
         'flex items-end gap-1',
-        variant === 'tabs' && 'lg:-mb-px',
-        'max-lg:grid max-lg:gap-1 max-lg:p-1 max-lg:bg-muted max-lg:rounded-md max-lg:w-full',
+        variant === 'tabs' && 'lg:pb-1',
+        'max-lg:grid max-lg:gap-1 max-lg:p-1 max-lg:bg-muted max-lg:rounded-pill max-lg:w-full',
         className,
       )}
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
@@ -48,12 +48,9 @@ export default function Tabs<T extends string>({ items, value, onChange, variant
             className={cn(
               'inline-flex items-center justify-center gap-1.5 text-base whitespace-nowrap transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
-              variant === 'tabs'
-                ? cn('lg:px-4 lg:py-2.5 lg:rounded-t-sm lg:border lg:border-transparent',
-                    active ? 'lg:bg-surface lg:border-border lg:border-b-surface lg:font-semibold lg:text-primary' : 'lg:text-link lg:hover:bg-muted')
-                : cn('lg:px-3.5 lg:py-2 lg:rounded-sm',
-                    active ? 'lg:bg-brand lg:text-white lg:font-semibold' : 'lg:text-link lg:hover:bg-muted'),
-              'max-lg:min-h-11 max-lg:px-2 max-lg:rounded-sm max-lg:text-[15px]',
+              'lg:px-4 lg:py-2 lg:rounded-pill',
+              active ? 'lg:bg-brand lg:text-white lg:font-semibold' : 'lg:text-ink-900 lg:hover:bg-muted',
+              'max-lg:min-h-11 max-lg:px-2 max-lg:rounded-pill max-lg:text-[15px]', items.length > 3 && 'max-lg:text-xs max-lg:px-1',
               active ? 'max-lg:bg-brand max-lg:text-white max-lg:font-semibold max-lg:shadow-xs' : 'max-lg:text-ink-900',
             )}
           >

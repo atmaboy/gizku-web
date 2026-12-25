@@ -415,6 +415,9 @@ export async function GET(req: NextRequest) {
         source:        meals.source,
         // Backoffice menampilkan riwayat yang dihapus user (ditandai), tapi klien tidak boleh menghitungnya.
         deletedAt:     meals.deletedAt,
+        // Foto ulang (sql/032): pasangan dicari lewat subquery karena bisa jatuh di halaman lain.
+        replacedAt:    sql<string | null>`(select n.logged_at from meals n where n.id = meals.replaced_by)`,
+        replacesAt:    sql<string | null>`(select o.logged_at from meals o where o.replaced_by = meals.id order by o.logged_at desc limit 1)`,
       })
         .from(meals)
         .where(whereClause)

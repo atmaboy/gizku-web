@@ -2,8 +2,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Crown, Lock, XCircle } from 'lucide-react'
-import { Button, FormField, Select } from '@/components/admin/ui'
+import { Button, Select } from '@/components/admin/ui'
 import ConfirmPasswordModal, { type ConfirmRequest } from './ConfirmPasswordModal'
 import { PREMIUM_GRANT_DAYS } from '@/lib/premiumGrant'
 
@@ -52,17 +51,18 @@ export default function PremiumControls({ userId, username, active }: { userId: 
   })
 
   return (
-    <div className="flex flex-col gap-3 pt-3 mt-1 border-t border-border">
-      <FormField label="Durasi Premium" htmlFor="premium-days">
-        <Select id="premium-days" value={days} onChange={e => setDays(Number(e.target.value))}>
+    <div className="pt-3">
+      <label htmlFor="premium-days" className="block text-sm font-semibold text-primary mb-1">Durasi</label>
+      <div className="flex flex-wrap gap-2">
+        <Select id="premium-days" value={days} onChange={e => setDays(Number(e.target.value))} className="w-auto">
           {PREMIUM_GRANT_DAYS.map(d => <option key={d} value={d}>{d} hari</option>)}
         </Select>
-      </FormField>
-      <div className="flex flex-wrap gap-2">
-        <Button icon={Crown} onClick={grant} disabled={loading}>{active ? 'Perpanjang dari sekarang' : 'Beri Premium'}</Button>
-        {active && <Button variant="outline" icon={XCircle} onClick={revoke} disabled={loading}>Cabut Premium</Button>}
+        <Button onClick={grant} disabled={loading}>{active ? 'Perpanjang' : 'Aktifkan Premium'}</Button>
+        {active && <Button variant="outline-danger" onClick={revoke} disabled={loading}>Cabut</Button>}
       </div>
-      <p className="text-xs text-secondary flex items-start gap-1.5"><Lock size={12} className="mt-0.5 shrink-0" aria-hidden />Wajib password admin. Berlaku mulai saat disimpan; di app terlihat setelah app dibuka ulang.</p>
+      <p className="text-xs text-secondary mt-2">
+        Perlu password admin. {active ? 'Perpanjang dihitung dari sekarang. ' : ''}Di app terlihat setelah app dibuka ulang.
+      </p>
       <ConfirmPasswordModal request={confirm} loading={loading} onCancel={() => setConfirm(null)} />
     </div>
   )

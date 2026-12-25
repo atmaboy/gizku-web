@@ -159,12 +159,12 @@ export default function PremiumPackagesPage() {
                 </Alert>
               )}
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[760px] border-collapse text-base">
+                <table className="tabel-tumpuk w-full min-w-[680px] border-collapse text-base">
                   <thead>
                     <tr className="text-left text-secondary text-xs uppercase tracking-wide">
-                      <th className="p-2 font-semibold">Aktif</th><th className="p-2 font-semibold">Paket</th><th className="p-2 font-semibold">Cara aktif</th>
-                      <th className="p-2 font-semibold">Durasi</th><th className="p-2 font-semibold">Harga (Rp)</th>
-                      <th className="p-2 font-semibold">Per bulan</th><th className="p-2 font-semibold">Label hemat</th><th className="p-2 font-semibold">Terpilih awal</th>
+                      <th className="p-1.5 font-semibold">Aktif</th><th className="p-1.5 font-semibold">Paket</th><th className="p-1.5 font-semibold">Cara aktif</th>
+                      <th className="p-1.5 font-semibold">Durasi</th><th className="p-1.5 font-semibold">Harga (Rp)</th>
+                      <th className="p-1.5 font-semibold">Per bulan</th><th className="p-1.5 font-semibold">Label hemat</th><th className="p-1.5 font-semibold">Terpilih awal</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -174,35 +174,35 @@ export default function PremiumPackagesPage() {
                       const name = planName(p)
                       return (
                         <tr key={p.key} className={cn('border-t border-border', appr && 'bg-grey-50')}>
-                          <td className="p-2.5"><Switch checked={p.active} onChange={v => setPlan(p.key, x => { x.active = v })} ariaLabel={`Aktifkan paket ${name}`} /></td>
-                          <td className="p-2.5 font-semibold">{appr ? cap(p.key) : name}</td>
-                          <td className="p-2.5">
+                          <td data-label="Aktif" className="p-1.5"><Switch checked={p.active} onChange={v => setPlan(p.key, x => { x.active = v })} ariaLabel={`Aktifkan paket ${name}`} /></td>
+                          <td data-label="Paket" className="p-1.5 font-semibold">{appr ? cap(p.key) : name}</td>
+                          <td data-label="Cara aktif" className="p-1.5">
                             {appr ? (
                               <span title={DAYS_TOOLTIP} className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full bg-success-tint text-success"><ShieldCheck size={14} aria-hidden />Persetujuan admin</span>
                             ) : (
                               <span title={PAY_TOOLTIP} className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-full bg-grey-100 text-ink-900"><CreditCard size={14} aria-hidden />Bayar</span>
                             )}
                           </td>
-                          <td className="p-2.5">
+                          <td data-label="Durasi" className="p-1.5">
                             {appr ? (
                               <span className="inline-flex items-center gap-1.5">
-                                <Input type="number" inputMode="numeric" min={1} max={365} className="w-[80px]" aria-label={`Durasi ${name} (hari)`} value={p.duration.value}
+                                <Input type="number" inputMode="numeric" min={1} max={365} className="w-[68px]" aria-label={`Durasi ${name} (hari)`} value={p.duration.value}
                                   onChange={e => setPlan(p.key, x => { x.duration.value = Math.round(Number(e.target.value) || 0) })} />
                                 <span className="text-sm text-ink-900">hari</span>
                               </span>
                             ) : <span className="text-ink-900">{p.duration.value} bulan kalender</span>}
                           </td>
-                          <td className="p-2.5">
+                          <td data-label="Harga (Rp)" className="p-1.5">
                             {appr ? (
-                              <Input readOnly aria-label={`Harga ${name}`} className="w-[130px] bg-muted text-secondary" value="0 · Gratis" />
+                              <Input readOnly aria-label={`Harga ${name}`} className="w-[104px] bg-muted text-secondary" value="0 · Gratis" />
                             ) : (
-                              <Input type="number" inputMode="numeric" className="w-[130px]" aria-label={`Harga ${name}`} value={p.priceIdr}
+                              <Input type="number" inputMode="numeric" className="w-[104px]" aria-label={`Harga ${name}`} value={p.priceIdr}
                                 onChange={e => setPlan(p.key, x => { x.priceIdr = Math.round(Number(e.target.value) || 0) })} />
                             )}
                           </td>
-                          <td className="p-2.5 text-ink-900">{appr ? '-' : `${rp(p.priceIdr / p.duration.value)}/bulan`}</td>
-                          <td className="p-2.5">{!appr && pct > 0 ? `Hemat ${pct}%` : '-'}</td>
-                          <td className="p-2.5"><input type="radio" name="defplan" aria-label={`Terpilih awal ${name}`} checked={sale.defaultPlan === p.key}
+                          <td data-label="Per bulan" className="p-1.5 text-ink-900">{appr ? '-' : `${rp(p.priceIdr / p.duration.value)}/bulan`}</td>
+                          <td data-label="Label hemat" className="p-1.5">{!appr && pct > 0 ? `Hemat ${pct}%` : '-'}</td>
+                          <td data-label="Terpilih awal" className="p-1.5"><input type="radio" name="defplan" aria-label={`Terpilih awal ${name}`} checked={sale.defaultPlan === p.key}
                             onChange={() => set(c => { c.defaultPlan = p.key })} className="size-[18px] accent-green-700" /></td>
                         </tr>
                       )
