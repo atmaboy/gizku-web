@@ -395,7 +395,7 @@ export async function POST(req: NextRequest) {
       const m = cfg.maintenance as Record<string, unknown>
       await db.insert(maintenanceConfig).values({
         enabled:     (m.enabled as boolean) ?? false,
-        title:       (m.title as string) ?? 'NutriLog sedang dalam perbaikan',
+        title:       (m.title as string) ?? 'Gizku sedang dirawat',
         description: (m.description as string) ?? 'Kami sedang melakukan peningkatan sistem.',
         updatedAt:   toDate(m.updatedAt),
       }).onConflictDoUpdate({

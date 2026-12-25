@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import GizkuLogo from '@/components/GizkuLogo'
 import Button from '@/components/ui/Button'
 import { GizkuIcon } from '@/components/GizkuIcon'
+import { useTranslation } from '@/lib/i18n/LanguageContext'
 
 export type VerifyStatus = 'success' | 'already_verified' | 'expired' | 'error'
 
@@ -32,15 +33,16 @@ function ErrorIcon({ color }: { color: string }) {
 
 export default function VerifyResult({ status }: { status: VerifyStatus }) {
   const router = useRouter()
+  const { t } = useTranslation()
 
   const configs: Record<VerifyStatus, StatusConfig> = {
     success: {
       badgeBg: 'var(--color-bg-brand-tint)',
       iconColor: 'var(--color-text-brand)',
       icon: <CheckIcon color="var(--color-text-brand)" />,
-      heading: 'Email terverifikasi',
-      body: 'Akun Gizku kamu siap. Kamu bisa menutup halaman ini dan lanjut di aplikasi.',
-      primaryLabel: 'Lanjut ke Gizku',
+      heading: t('verify.successTitle'),
+      body: t('verify.successBody'),
+      primaryLabel: t('verify.continue'),
       showSecondary: false,
       secondaryLabel: '',
     },
@@ -48,9 +50,9 @@ export default function VerifyResult({ status }: { status: VerifyStatus }) {
       badgeBg: 'var(--color-bg-brand-tint)',
       iconColor: 'var(--color-text-brand)',
       icon: <CheckIcon color="var(--color-text-brand)" />,
-      heading: 'Email sudah terverifikasi',
-      body: 'Email kamu sudah diverifikasi sebelumnya. Tidak ada tindakan lebih lanjut yang diperlukan.',
-      primaryLabel: 'Lanjut ke Gizku',
+      heading: t('verify.alreadyTitle'),
+      body: t('verify.alreadyBody'),
+      primaryLabel: t('verify.continue'),
       showSecondary: false,
       secondaryLabel: '',
     },
@@ -58,21 +60,21 @@ export default function VerifyResult({ status }: { status: VerifyStatus }) {
       badgeBg: 'rgba(217,155,63,0.12)',
       iconColor: 'var(--color-warning)',
       icon: <ClockIcon color="var(--color-warning)" />,
-      heading: 'Link kedaluwarsa',
-      body: 'Link verifikasi ini sudah kedaluwarsa. Login lalu buka Settings → Email untuk minta link baru.',
-      primaryLabel: 'Ke halaman login',
+      heading: t('verify.expiredTitle'),
+      body: t('verify.expiredBody'),
+      primaryLabel: t('verify.toLogin'),
       showSecondary: true,
-      secondaryLabel: 'Hubungi support',
+      secondaryLabel: t('verify.support'),
     },
     error: {
       badgeBg: 'rgba(194,91,88,0.08)',
       iconColor: 'var(--color-danger)',
       icon: <ErrorIcon color="var(--color-danger)" />,
-      heading: 'Verifikasi gagal',
-      body: 'Terjadi kesalahan pada sistem kami. Silakan coba lagi beberapa saat lagi.',
-      primaryLabel: 'Coba lagi',
+      heading: t('verify.errorTitle'),
+      body: t('verify.errorBody'),
+      primaryLabel: t('verify.retry'),
       showSecondary: true,
-      secondaryLabel: 'Hubungi support',
+      secondaryLabel: t('verify.support'),
     },
   }
 
@@ -93,7 +95,7 @@ export default function VerifyResult({ status }: { status: VerifyStatus }) {
       <div className="w-full max-w-[400px]">
         <div className="flex flex-col items-center gap-2 mb-7">
           <GizkuLogo size={44} />
-          <div className="text-xl font-semibold text-primary tracking-tight">Gizku</div>
+          <div className="text-xl font-semibold text-primary tracking-tight">{t('common.appName')}</div>
         </div>
 
         <div
@@ -124,7 +126,7 @@ export default function VerifyResult({ status }: { status: VerifyStatus }) {
           </div>
         </div>
 
-        <div className="text-center text-2xs text-tertiary mt-5">© 2026 gizku.com</div>
+        <div className="text-center text-2xs text-tertiary mt-5">{t('common.footer')}</div>
       </div>
     </div>
   )

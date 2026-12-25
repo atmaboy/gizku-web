@@ -5,6 +5,7 @@ import Link from 'next/link'
 import GizkuLogo from '@/components/GizkuLogo'
 import Button from '@/components/ui/Button'
 import TextField from '@/components/ui/TextField'
+import AuthScreen from '@/components/auth/AuthScreen'
 import { IconLock } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
@@ -46,6 +47,42 @@ export default function ResetPasswordForm() {
 
   if (token === null) return null
 
+  if (token && !done) {
+    return (
+      <AuthScreen title={t('login.resetTitle')} subtitle={t('login.resetNewSubtitle')} language={false}>
+        <form onSubmit={handleSubmit}>
+          {error && <div role="alert" className="rounded-md px-3.5 py-2.5 text-sm mb-3.5 bg-danger-tint text-danger-text">{error}</div>}
+          <TextField
+            label={t('login.newPasswordLabel')}
+            isPassword
+            leadingIcon={<IconLock size={18} color="var(--color-icon-default)" />}
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+            placeholder={t('login.newPasswordPlaceholder')}
+            required
+            autoFocus
+          />
+          <TextField
+            label={t('login.confirmPasswordLabel')}
+            isPassword
+            leadingIcon={<IconLock size={18} color="var(--color-icon-default)" />}
+            value={confirmPassword}
+            onChange={e => setConfirmPassword(e.target.value)}
+            placeholder={t('login.confirmPasswordPlaceholder')}
+            required
+            errorText={confirmPassword && confirmPassword !== newPassword ? t('login.confirmMismatch') : undefined}
+          />
+          <Button type="submit" variant="accent" loading={loading}>{t('login.resetSave')}</Button>
+        </form>
+        <div className="mt-3 text-center">
+          <Link href="/login" className="inline-flex items-center min-h-11 text-sm font-semibold" style={{ color: 'var(--color-text-link-oninverse)' }}>
+            {t('login.backToLogin')}
+          </Link>
+        </div>
+      </AuthScreen>
+    )
+  }
+
   return (
     <div className="min-h-dvh bg-page flex items-center justify-center px-5 py-8">
       <div className="w-full max-w-[380px]">
@@ -55,48 +92,11 @@ export default function ResetPasswordForm() {
         </div>
 
         <div className="w-full bg-surface rounded-2xl p-6 box-border" style={{ boxShadow: 'var(--shadow-hairline), var(--shadow-sm)' }}>
-          <div className="text-xl font-semibold text-primary mb-4">{t('login.resetTitle')}</div>
-
-          {done ? (
-            <p className="text-sm text-secondary leading-normal">{t('login.resetSuccess')}</p>
-          ) : !token ? (
-            <p className="text-sm text-secondary leading-normal">{t('login.resetLinkInvalid')}</p>
-          ) : (
-            <form onSubmit={handleSubmit}>
-              {error && (
-                <div className="rounded-md px-3.5 py-2.5 text-sm mb-3.5" style={{ background: 'rgba(194,91,88,0.08)', border: '1px solid rgba(194,91,88,0.25)', color: 'var(--color-danger)' }}>
-                  {error}
-                </div>
-              )}
-              <TextField
-                label={t('login.newPasswordLabel')}
-                isPassword
-                leadingIcon={<IconLock size={18} color="var(--color-text-tertiary)" strokeWidth={1.8} />}
-                value={newPassword}
-                onChange={e => setNewPassword(e.target.value)}
-                placeholder={t('login.newPasswordPlaceholder')}
-                required
-                autoFocus
-              />
-              <TextField
-                label={t('login.confirmPasswordLabel')}
-                isPassword
-                leadingIcon={<IconLock size={18} color="var(--color-text-tertiary)" strokeWidth={1.8} />}
-                value={confirmPassword}
-                onChange={e => setConfirmPassword(e.target.value)}
-                placeholder={t('login.confirmPasswordPlaceholder')}
-                required
-                errorText={confirmPassword && confirmPassword !== newPassword ? t('login.confirmMismatch') : undefined}
-              />
-              <div className="mt-1">
-                <Button type="submit" loading={loading}>{t('login.resetSave')}</Button>
-              </div>
-            </form>
-          )}
-
-          <div className="mt-4 text-center">
-            <Link href={done ? '/login' : token ? '/login' : '/login?tab=reset'} className="text-sm font-medium text-link">
-              {done || token ? t('login.backToLogin') : t('login.requestNewLink')}
+          <h1 className="text-xl font-semibold text-primary mb-4">{t('login.resetTitle')}</h1>
+          <p className="text-sm text-secondary leading-normal">{done ? t('login.resetSuccess') : t('login.resetLinkInvalid')}</p>
+          <div className="mt-2 text-center">
+            <Link href={done ? '/login' : '/login?tab=reset'} className="inline-flex items-center min-h-11 text-sm font-medium text-link">
+              {done ? t('login.backToLogin') : t('login.requestNewLink')}
             </Link>
           </div>
         </div>

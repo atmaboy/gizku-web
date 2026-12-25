@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
         await db.update(maintenanceConfig)
           .set({
             enabled:     enabled     ?? false,
-            title:       title       ?? 'NutriLog sedang dalam perbaikan',
+            title:       title       ?? 'Gizku sedang dirawat',
             description: description ?? 'Kami sedang melakukan peningkatan sistem.',
             updatedAt:   new Date(),
           })
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
       } else {
         await db.insert(maintenanceConfig).values({
           enabled:     enabled     ?? false,
-          title:       title       ?? 'NutriLog sedang dalam perbaikan',
+          title:       title       ?? 'Gizku sedang dirawat',
           description: description ?? 'Kami sedang melakukan peningkatan sistem.',
           updatedAt:   new Date(),
         })
