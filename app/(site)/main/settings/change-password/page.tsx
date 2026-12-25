@@ -69,7 +69,7 @@ export default function ChangePasswordPage() {
           <TextField
             label={t('changePassword.currentPasswordLabel')}
             isPassword
-            leadingIcon={<IconLock size={18} color="var(--color-text-tertiary)" strokeWidth={1.8} />}
+            leadingIcon={<IconLock size={18} color="var(--color-text-primary)" strokeWidth={1.8} />}
             value={current}
             onChange={e => { setCurrent(e.target.value); setErrors(er => ({ ...er, current: undefined })) }}
             placeholder={t('changePassword.currentPasswordPlaceholder')}
@@ -78,7 +78,7 @@ export default function ChangePasswordPage() {
           <TextField
             label={t('changePassword.newPasswordLabel')}
             isPassword
-            leadingIcon={<IconLock size={18} color="var(--color-text-tertiary)" strokeWidth={1.8} />}
+            leadingIcon={<IconLock size={18} color="var(--color-text-primary)" strokeWidth={1.8} />}
             value={next}
             onChange={e => { setNext(e.target.value); setErrors(er => ({ ...er, next: undefined })) }}
             placeholder={t('changePassword.newPasswordPlaceholder')}
@@ -87,7 +87,7 @@ export default function ChangePasswordPage() {
           <TextField
             label={t('changePassword.confirmPasswordLabel')}
             isPassword
-            leadingIcon={<IconLock size={18} color="var(--color-text-tertiary)" strokeWidth={1.8} />}
+            leadingIcon={<IconLock size={18} color="var(--color-text-primary)" strokeWidth={1.8} />}
             value={confirm}
             onChange={e => { setConfirm(e.target.value); setErrors(er => ({ ...er, confirm: undefined })) }}
             placeholder={t('changePassword.confirmPasswordPlaceholder')}
@@ -95,7 +95,7 @@ export default function ChangePasswordPage() {
           />
 
           <div className="mt-2">
-            <Button type="submit" loading={loading}>{t('changePassword.saveChanges')}</Button>
+            <Button type="submit" loading={loading} className="!h-14 !rounded-full">{t('changePassword.saveChanges')}</Button>
           </div>
         </form>
         </Card>
