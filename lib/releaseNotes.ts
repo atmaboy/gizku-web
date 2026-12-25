@@ -658,6 +658,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       status: 'unreleased',
       note: 'Gizku 2.0. Butuh backend web ≥ 2.0.0 (jalankan sql/032 sampai sql/036 sebelum deploy web).',
       changes: [
+        { type: 'feat', text: 'Detail notifikasi bisa menampilkan header, teks, gambar, dan tombol yang disusun dari backoffice, mengikuti bahasa app (butuh backend web ≥ 2.0.0).' },
         { type: 'feat', text: 'Tampilan baru di seluruh app, termasuk ikon dan layar pembuka.' },
         { type: 'fix', text: 'Detail Draft tidak lagi macet di layar memuat.' },
         { type: 'improve', text: 'Analisa dari Draft memakai layar yang sama dengan analisa foto baru.' },
