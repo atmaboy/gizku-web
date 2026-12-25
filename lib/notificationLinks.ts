@@ -12,6 +12,7 @@ export const LINK_TYPES: LinkType[] = ['detail', 'screen', 'url']
 /** key → label di backoffice. Route-nya diatur di sisi mobile. */
 export const NOTIFICATION_SCREENS: { key: string; label: string }[] = [
   { key: 'riwayat',  label: 'Riwayat' },
+  { key: 'progres',  label: 'Progres (app 2.0.0 ke atas)' },
   { key: 'limit',    label: 'Request kenaikan limit' },
   { key: 'telegram', label: 'Pengaturan Telegram' },
   { key: 'language', label: 'Pengaturan Bahasa' },

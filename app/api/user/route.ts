@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { sendVerificationEmailInBackground, resendVerification } from '@/lib/emailVerification'
+import { sendVerificationEmailInBackground, resendVerification, cancelEmailChange } from '@/lib/emailVerification'
 import { db } from '@/lib/db'
 import { users, meals, dailyUsage, telegramUsers, userGoals, premiumInterestEvents } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
@@ -52,6 +52,7 @@ export async function GET(req: NextRequest) {
       dailyLimit:      users.dailyLimit,
       createdAt:       users.createdAt,
       emailVerifiedAt: users.emailVerifiedAt,
+      pendingEmail:    users.pendingEmail,
       gender:          users.gender,
       birthDate:       users.birthDate,
       statsSeenAt:     users.statsSeenAt,
@@ -163,14 +164,26 @@ export async function POST(req: NextRequest) {
     if (existing && existing.id !== user.userId) return err('Email sudah digunakan', 409)
 
     if (existing?.id === user.userId) {
-      // Email tidak benar-benar berubah — jangan reset status verifikasi.
+      // Email tidak benar-benar berubah — jangan reset status verifikasi. Mengisi alamat yang sekarang
+      // juga berarti batal pindah ke alamat yang menunggu.
+      await cancelEmailChange(user.userId)
       return ok({ message: 'Email berhasil disimpan' })
+    }
+
+    const [current] = await db.select({ emailVerifiedAt: users.emailVerifiedAt })
+      .from(users).where(eq(users.id, user.userId)).limit(1)
+    if (current?.emailVerifiedAt) {
+      // Email terverifikasi tetap aktif (termasuk untuk lupa password) sampai alamat baru dibuktikan.
+      await db.update(users).set({ pendingEmail: trimmedEmail, pendingEmailAt: new Date(), updatedAt: new Date() })
+        .where(eq(users.id, user.userId))
+      sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username })
+      return ok({ message: 'Tautan verifikasi dikirim ke email baru', pendingEmail: trimmedEmail })
     }
 
     // Email benar-benar berubah → selalu reset status verifikasi & kirim ulang
     // link verifikasi ke email yang baru, terlepas email lama sudah terverifikasi
     // atau belum.
-    await db.update(users).set({ email: trimmedEmail, emailVerifiedAt: null, updatedAt: new Date() })
+    await db.update(users).set({ email: trimmedEmail, emailVerifiedAt: null, pendingEmail: null, pendingEmailAt: null, updatedAt: new Date() })
       .where(eq(users.id, user.userId))
     sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username })
 
@@ -184,6 +197,11 @@ export async function POST(req: NextRequest) {
       return err('Batas 3x pengiriman dalam 24 jam tercapai, coba lagi nanti', 429)
 
     return ok({ message: 'Email verifikasi telah dikirim ulang' })
+  }
+
+  if (action === 'cancel_email_change') {
+    await cancelEmailChange(user.userId)
+    return ok({ message: 'Perubahan email dibatalkan' })
   }
 
   if (action === 'update_profile') {

@@ -167,6 +167,8 @@ export async function POST(req: NextRequest) {
         if (email === '' || email === null) {
           updateData.email = null
           updateData.emailVerifiedAt = null
+          updateData.pendingEmail = null
+          updateData.pendingEmailAt = null
         } else {
           const trimmedEmail = String(email).trim().toLowerCase()
           if (!isValidEmail(trimmedEmail)) return err('Format email tidak valid')
@@ -178,6 +180,9 @@ export async function POST(req: NextRequest) {
           // link, terlepas apakah email sebelumnya sudah terverifikasi atau belum.
           if (current?.email !== trimmedEmail) {
             updateData.emailVerifiedAt = null
+            // Email yang diisi admin menggantikan permintaan ganti email yang masih menunggu.
+            updateData.pendingEmail = null
+            updateData.pendingEmailAt = null
             newVerificationEmail = trimmedEmail
           }
         }
