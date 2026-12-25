@@ -3,12 +3,12 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import BrandAnnouncement from '@/components/BrandAnnouncement'
-import GizkuLogo from '@/components/GizkuLogo'
+import AuthScreen from '@/components/auth/AuthScreen'
 import LegalConsentCheckbox from '@/components/LegalConsentCheckbox'
 import BetaOptinToggle from '@/components/BetaOptinToggle'
 import Button from '@/components/ui/Button'
 import TextField from '@/components/ui/TextField'
-import { IconArrowLeft, IconLock, IconPerson, IconMail } from '@/components/ui/icons'
+import { IconLock, IconPerson, IconMail } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 import { EMAIL_NOT_ALLOWED_CODE, isPlaceholderEmail } from '@/lib/emailDomain'
 
@@ -26,7 +26,7 @@ export default function LoginPage() {
 function LoginPageInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { language, setLanguage, t } = useTranslation()
+  const { t } = useTranslation()
   const [tab, setTab] = useState<PageTab>('login')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -167,200 +167,126 @@ function LoginPageInner() {
   }
 
   const ErrorBanner = error ? (
-    <div className="rounded-md px-3.5 py-2.5 text-sm mb-3.5" style={{ background: 'rgba(194,91,88,0.08)', border: '1px solid rgba(194,91,88,0.25)', color: 'var(--color-danger)' }}>
-      {error}
-    </div>
+    <div role="alert" className="rounded-md px-3.5 py-2.5 text-sm mb-3.5 bg-danger-tint text-danger-text">{error}</div>
   ) : null
 
-  const LangSwitch = (
-    <div className="w-full flex justify-end gap-1.5 mb-3">
-      <button
-        type="button"
-        onClick={() => setLanguage('id')}
-        className="h-[30px] px-3 rounded-pill text-xs font-semibold cursor-pointer"
-        style={{
-          background: language === 'id' ? 'var(--color-bg-brand-tint)' : 'var(--color-bg-sunken)',
-          color: language === 'id' ? 'var(--color-text-brand)' : 'var(--color-text-secondary)',
-          border: `1px solid ${language === 'id' ? 'var(--color-border-brand)' : 'var(--color-border-default)'}`,
-        }}
-      >
-        ID
-      </button>
-      <button
-        type="button"
-        onClick={() => setLanguage('en')}
-        className="h-[30px] px-3 rounded-pill text-xs font-semibold cursor-pointer"
-        style={{
-          background: language === 'en' ? 'var(--color-bg-brand-tint)' : 'var(--color-bg-sunken)',
-          color: language === 'en' ? 'var(--color-text-brand)' : 'var(--color-text-secondary)',
-          border: `1px solid ${language === 'en' ? 'var(--color-border-brand)' : 'var(--color-border-default)'}`,
-        }}
-      >
-        EN
-      </button>
-    </div>
-  )
+  const SuccessBanner = successMsg ? (
+    <div role="status" className="rounded-md px-3.5 py-2.5 text-sm mb-3.5 bg-brand-tint text-success">{successMsg}</div>
+  ) : null
+
+  const icon = 'var(--color-icon-default)'
+  const linkClass = 'min-h-11 font-semibold cursor-pointer'
+  const linkStyle = { color: 'var(--color-text-link-oninverse)' }
 
   // ── Render: Reset Password View ───────────────────────────────────
   if (tab === 'reset') {
     return (
-      <div className="min-h-dvh bg-page flex items-center justify-center px-5 py-8">
-        <div className="w-full max-w-[380px]">
-          {LangSwitch}
-
-          <div
-            onClick={() => switchTab('login')}
-            className="w-full flex items-center gap-1.5 mb-[22px] cursor-pointer text-secondary text-sm font-medium"
-          >
-            <IconArrowLeft size={16} />
-            {t('login.backToLogin')}
-          </div>
-
-          <div className="w-full bg-surface rounded-2xl p-6 box-border" style={{ boxShadow: 'var(--shadow-hairline), var(--shadow-sm)' }}>
-            <div className="flex items-center gap-2 mb-1">
-              <IconLock size={18} color="var(--color-text-brand)" strokeWidth={1.8} />
-              <div className="text-xl font-semibold text-primary">{t('login.resetTitle')}</div>
-            </div>
-            <div className="text-sm text-secondary leading-normal mb-[22px]">{t('login.resetSubtitle')}</div>
-
-            {successMsg && (
-              <div className="rounded-md px-3.5 py-2.5 text-sm mb-3.5 text-center" style={{ background: 'var(--color-bg-brand-tint)', color: 'var(--color-text-brand)' }}>
-                {successMsg}
-              </div>
-            )}
-            {ErrorBanner}
-
-            <form onSubmit={handleReset}>
-              <TextField
-                label={t('login.identifierLabel')}
-                leadingIcon={<IconPerson size={18} color="var(--color-text-tertiary)" />}
-                value={username}
-                onChange={e => setUsername(e.target.value)}
-                placeholder={t('login.identifierPlaceholder')}
-                required
-                autoFocus
-              />
-
-              <div className="mt-1">
-                <Button type="submit" loading={loading}>{t('login.resetSubmit')}</Button>
-              </div>
-              {error !== t('login.errors.resetNoEmailAccount') && (
-                <div className="text-xs text-secondary leading-normal mt-3 text-center">{t('login.resetNoEmail')}</div>
-              )}
-            </form>
-          </div>
-        </div>
-      </div>
+      <AuthScreen key="reset" title={t('login.resetTitle')} subtitle={t('login.resetSubtitle')} onBack={() => switchTab('login')}>
+        {SuccessBanner}
+        {ErrorBanner}
+        <form onSubmit={handleReset}>
+          <TextField
+            label={t('login.identifierLabel')}
+            leadingIcon={<IconPerson size={18} color={icon} />}
+            value={username}
+            onChange={e => setUsername(e.target.value)}
+            placeholder={t('login.identifierPlaceholder')}
+            required
+            autoFocus
+          />
+          <Button type="submit" variant="accent" loading={loading}>{t('login.resetSubmit')}</Button>
+          {error !== t('login.errors.resetNoEmailAccount') && (
+            <p className="text-sm leading-normal mt-5" style={{ color: 'var(--color-text-oninverse-soft)' }}>{t('login.resetNoEmail')}</p>
+          )}
+        </form>
+      </AuthScreen>
     )
   }
 
   // ── Render: Login & Register View ────────────────────────────────
   return (
-    <div className="min-h-dvh bg-page flex items-center justify-center px-5 py-8">
-      <div className="w-full max-w-[380px]">
-        {LangSwitch}
+    <AuthScreen
+      key="auth"
+      title={t(tab === 'login' ? 'login.welcomeTitle' : 'login.registerTitle')}
+      subtitle={t(tab === 'login' ? 'login.welcomeSubtitle' : 'login.registerSubtitle')}
+      logo={tab === 'login'}
+    >
+      <BrandAnnouncement />
 
-        <div className="flex flex-col items-center gap-1.5 mb-7">
-          <GizkuLogo size={52} />
-          <div className="text-xl font-semibold text-primary tracking-tight">{t('common.appName')}</div>
+      {maintenance && (
+        <div role="status" className="rounded-lg px-[18px] py-4 mb-[18px] text-center bg-warning-tint">
+          <div className="font-semibold text-sm mb-1.5 text-warning-text">{maintenance.title}</div>
+          <div className="text-primary text-sm leading-normal">{maintenance.description}</div>
         </div>
+      )}
 
-        <BrandAnnouncement />
+      {SuccessBanner}
 
-        {maintenance && (
-          <div className="rounded-lg px-[18px] py-4 mb-[18px] text-center" style={{ background: 'rgba(217,155,63,0.08)', border: '1px solid rgba(217,155,63,0.3)' }}>
-            <div className="font-semibold text-sm mb-1.5" style={{ color: 'var(--color-warning)' }}>{maintenance.title}</div>
-            <div className="text-secondary text-sm leading-normal">{maintenance.description}</div>
-          </div>
+      <form onSubmit={handleSubmit}>
+        {ErrorBanner}
+
+        <TextField
+          label={t('login.usernameLabel')}
+          leadingIcon={<IconPerson size={18} color={icon} />}
+          value={username}
+          onChange={e => setUsername(e.target.value)}
+          placeholder={t('login.usernamePlaceholder')}
+          required
+          autoFocus
+        />
+
+        {tab === 'register' && (
+          <TextField
+            label={t('login.emailLabel')}
+            leadingIcon={<IconMail size={16} color={icon} />}
+            type="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            placeholder={t('login.emailPlaceholder')}
+            required
+          />
         )}
 
-        {successMsg && (
-          <div className="rounded-lg px-[18px] py-3.5 mb-[18px] text-center text-sm" style={{ background: 'var(--color-bg-brand-tint)', color: 'var(--color-text-brand)' }}>
-            {successMsg}
-          </div>
-        )}
-
-        <div className="w-full bg-surface rounded-2xl p-6 box-border" style={{ boxShadow: 'var(--shadow-hairline), var(--shadow-sm)' }}>
-          {tab === 'login' ? (
-            <>
-              <div className="text-xl font-semibold text-primary mb-1">{t('login.welcomeTitle')}</div>
-              <div className="text-sm text-secondary leading-normal mb-[22px]">{t('login.welcomeSubtitle')}</div>
-            </>
-          ) : (
-            <>
-              <div className="text-xl font-semibold text-primary mb-1">{t('login.registerTitle')}</div>
-              <div className="text-sm text-secondary leading-normal mb-[22px]">{t('login.registerSubtitle')}</div>
-            </>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            {ErrorBanner}
-
-            <TextField
-              label={t('login.usernameLabel')}
-              leadingIcon={<IconPerson size={18} color="var(--color-text-tertiary)" />}
-              value={username}
-              onChange={e => setUsername(e.target.value)}
-              placeholder={t('login.usernamePlaceholder')}
-              required
-              autoFocus
-            />
-
-            <TextField
-              label={t('login.passwordLabel')}
-              isPassword
-              leadingIcon={<IconLock size={18} color="var(--color-text-tertiary)" strokeWidth={1.8} />}
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder={t('login.passwordPlaceholder')}
-              required
-            />
-
-            {tab === 'login' && (
-              <div className="flex justify-end -mt-2 mb-[18px]">
-                <span onClick={() => switchTab('reset')} className="text-xs font-medium text-link cursor-pointer">
-                  {t('login.forgotPassword')}
-                </span>
-              </div>
-            )}
-
-            {tab === 'register' && (
-              <>
-                <TextField
-                  label={t('login.emailLabel')}
-                  leadingIcon={<IconMail size={16} color="var(--color-text-tertiary)" />}
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder={t('login.emailPlaceholder')}
-                  required
-                />
-                <LegalConsentCheckbox
-                  checked={agreedToTerms}
-                  onChange={setAgreedToTerms}
-                  onAvailabilityChange={setConsentRequired}
-                />
-                <BetaOptinToggle checked={betaOptin} onChange={setBetaOptin} />
-              </>
-            )}
-
-            <Button type="submit" loading={loading} disabled={tab === 'register' && consentRequired && !agreedToTerms}>
-              {tab === 'login' ? t('login.signIn') : t('login.register')}
-            </Button>
-          </form>
-
-          <div className="flex justify-center gap-1.5 mt-[18px] text-xs">
-            <span className="text-secondary">{tab === 'login' ? t('login.noAccount') : t('login.haveAccount')}</span>
-            <span onClick={() => switchTab(tab === 'login' ? 'register' : 'login')} className="text-link font-semibold cursor-pointer">
-              {tab === 'login' ? t('login.registerNow') : t('login.signInLink')}
-            </span>
-          </div>
-        </div>
+        <TextField
+          label={t('login.passwordLabel')}
+          isPassword
+          leadingIcon={<IconLock size={18} color={icon} />}
+          value={password}
+          onChange={e => setPassword(e.target.value)}
+          placeholder={t(tab === 'login' ? 'login.passwordPlaceholder' : 'login.newPasswordPlaceholder')}
+          required
+        />
 
         {tab === 'login' && (
-          <div className="text-center text-2xs text-tertiary mt-5">{t('common.footer')}</div>
+          <div className="flex justify-end -mt-2 mb-3">
+            <button type="button" onClick={() => switchTab('reset')} className={`${linkClass} text-sm`} style={linkStyle}>
+              {t('login.forgotPassword')}
+            </button>
+          </div>
         )}
+
+        {tab === 'register' && (
+          <>
+            <LegalConsentCheckbox
+              checked={agreedToTerms}
+              onChange={setAgreedToTerms}
+              onAvailabilityChange={setConsentRequired}
+            />
+            <BetaOptinToggle checked={betaOptin} onChange={setBetaOptin} />
+          </>
+        )}
+
+        <Button type="submit" variant="accent" loading={loading} disabled={tab === 'register' && consentRequired && !agreedToTerms}>
+          {tab === 'login' ? t('login.signIn') : t('login.register')}
+        </Button>
+      </form>
+
+      <div className="flex justify-center items-center gap-1.5 mt-3 text-sm">
+        <span style={{ color: 'var(--color-text-oninverse-soft)' }}>{tab === 'login' ? t('login.noAccount') : t('login.haveAccount')}</span>
+        <button type="button" onClick={() => switchTab(tab === 'login' ? 'register' : 'login')} className={linkClass} style={linkStyle}>
+          {tab === 'login' ? t('login.registerNow') : t('login.signInLink')}
+        </button>
       </div>
-    </div>
+    </AuthScreen>
   )
 }

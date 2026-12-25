@@ -51,6 +51,7 @@
   --color-bg-toast: #22261f;
   --color-bg-inverse: var(--green-700);
   --color-bg-inverse-raised: var(--green-800);
+  --color-bg-inverse-ring: var(--green-600);
   --color-bg-active-tile: var(--green-700);
   --color-bg-scrim: rgba(14,28,12,0.62);
   --color-text-primary: var(--ink-900);
@@ -323,3 +324,14 @@
   .gz-press:active { transform: none; }
   .gz-capture[data-open='false'] { transition: none; }
 }
+
+/* Layar akun berlatar hijau (masuk, daftar, lupa dan ganti password). */
+.gz-green .gz-field-label { color: var(--color-text-onbrand); }
+.gz-green .gz-field-error { color: #ffe1de; }
+.gz-green .gz-field { box-shadow: none; }
+.gz-green .gz-field:focus-within { box-shadow: 0 0 0 3px var(--color-bg-accent); }
+.gz-green .gz-consent p, .gz-green .gz-consent p span { color: var(--color-text-oninverse-soft); }
+.gz-green .gz-consent a { color: var(--color-text-link-oninverse); font-weight: 600; }
+.gz-green .gz-consent [role='checkbox'] { border: 2px solid var(--color-text-onbrand) !important; }
+.gz-green .gz-consent [role='checkbox'][aria-checked='true'] { background: var(--color-bg-accent) !important; border-color: var(--color-bg-accent) !important; }
+.gz-green .gz-consent [role='checkbox'] svg { color: var(--color-text-onaccent) !important; fill: var(--color-text-onaccent); }

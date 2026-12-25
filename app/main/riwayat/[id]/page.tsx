@@ -5,23 +5,15 @@ import { useParams, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import Dialog from '@/components/ui/Dialog'
-import { IconMeal, IconTrash, IconLightbulb } from '@/components/ui/icons'
+import Button from '@/components/ui/Button'
+import { IconMeal, IconTrash, IconInfo } from '@/components/ui/icons'
+import NutritionSummaryCard from '@/components/meal/NutritionSummaryCard'
+import DishList from '@/components/meal/DishList'
+import MealDateRow from '@/components/meal/MealDateRow'
+import ExpandableText from '@/components/meal/ExpandableText'
+import type { Meal } from '@/components/riwayat/types'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 import { pickLocalizedText } from '@/lib/i18n/localizedAnalysis'
-
-type Dish = { name: string; portion: string; calories: number; protein: number; carbs: number; fat: number }
-type Meal = {
-  id: string
-  dishNames: string[]
-  totalCalories: number
-  totalProtein: string
-  totalCarbs: string
-  totalFat: string
-  imageUrl?: string | null
-  loggedAt: string
-  source?: string
-  rawAnalysis?: { dishes: Dish[]; total: Record<string, unknown>; notes?: string; notesEn?: string }
-}
 
 function authHeaders() {
   return { Authorization: `Bearer ${localStorage.getItem('nl_token') || ''}` }
@@ -63,21 +55,15 @@ export default function RiwayatDetailPage() {
   if (meal === undefined) return null
   if (meal === null) return null
 
-  const macros = [
-    { val: meal.totalCalories, label: t('riwayat.kcal'), color: 'var(--color-kcal)' },
-    { val: `${parseFloat(meal.totalProtein).toFixed(1)}g`, label: t('riwayat.protein'), color: 'var(--color-protein)' },
-    { val: `${parseFloat(meal.totalCarbs).toFixed(1)}g`, label: t('riwayat.carbs'), color: 'var(--color-carbs)' },
-    { val: `${parseFloat(meal.totalFat).toFixed(1)}g`, label: t('riwayat.fat'), color: 'var(--color-fat)' },
-  ]
-
-  const localizedNotes = pickLocalizedText(meal.rawAnalysis?.notes, meal.rawAnalysis?.notesEn, language)
+  const assessment = pickLocalizedText(meal.rawAnalysis?.assessment, meal.rawAnalysis?.assessmentEn, language)
+  const dishes = meal.rawAnalysis?.dishes ?? []
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
       <ScreenHeader title={t('riwayatDetail.title')} onBack={() => router.back()} />
 
-      <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
-        <div className="w-full rounded-2xl bg-sunken flex items-center justify-center mb-[18px] overflow-hidden" style={{ height: 220 }}>
+      <div className="flex-1 overflow-auto p-4 pb-10 flex flex-col gap-3">
+        <div className="w-full h-[220px] shrink-0 rounded-[18px] bg-sunken flex items-center justify-center overflow-hidden">
           {meal.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={meal.imageUrl} alt="" className="w-full h-full object-cover" />
@@ -86,56 +72,39 @@ export default function RiwayatDetailPage() {
           )}
         </div>
 
-        <div className="text-xl font-semibold text-primary leading-tight mb-4">
-          {meal.dishNames.length > 0 ? meal.dishNames.join(', ') : t('riwayatDetail.unnamedMeal')}
+        <ExpandableText text={meal.dishNames.join(', ') || t('riwayatDetail.unnamedMeal')} lines={1} className="text-xl font-semibold text-primary shrink-0" />
+        <MealDateRow date={meal.loggedAt} />
+
+        <div className="shrink-0">
+          <NutritionSummaryCard
+            total={{
+              calories: meal.totalCalories,
+              protein: parseFloat(meal.totalProtein) || 0,
+              carbs: parseFloat(meal.totalCarbs) || 0,
+              fat: parseFloat(meal.totalFat) || 0,
+            }}
+            healthScore={meal.rawAnalysis?.healthScore}
+            assessment={assessment}
+          />
         </div>
 
-        <div className="flex gap-2 mb-5">
-          {macros.map(m => (
-            <div key={m.label} className="flex-1 bg-surface shadow-hairline rounded-lg py-3.5 px-2 flex flex-col items-center gap-1">
-              <span className="text-lg font-semibold" style={{ color: m.color }}>{m.val}</span>
-              <span className="text-2xs text-secondary">{m.label}</span>
-            </div>
-          ))}
-        </div>
-
-        {meal.rawAnalysis?.dishes && meal.rawAnalysis.dishes.length > 0 && (
+        {dishes.length > 0 && (
           <>
-            <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-2.5">{t('riwayatDetail.detectedMenu')}</div>
-            {meal.rawAnalysis.dishes.map((dish, i) => (
-              <div key={i} className="bg-surface shadow-hairline rounded-lg px-3.5 py-3 mb-2">
-                <div className="flex justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-base font-medium text-primary">{dish.name}</div>
-                    <div className="text-xs text-secondary mt-0.5">{dish.portion}</div>
-                  </div>
-                  <div className="text-base font-semibold whitespace-nowrap" style={{ color: 'var(--color-kcal)' }}>{dish.calories} {t('riwayat.kkalLabel')}</div>
-                </div>
-                <div className="flex gap-3.5 mt-2">
-                  <span className="text-xs" style={{ color: 'var(--color-protein)' }}>{t('common.proteinAbbr')}: {dish.protein}g</span>
-                  <span className="text-xs" style={{ color: 'var(--color-carbs)' }}>{t('common.carbsAbbr')}: {dish.carbs}g</span>
-                  <span className="text-xs" style={{ color: 'var(--color-fat)' }}>{t('common.fatAbbr')}: {dish.fat}g</span>
-                </div>
-              </div>
-            ))}
+            <h2 className="text-base font-semibold text-primary mt-2">{t('riwayatDetail.itemsCount', { count: dishes.length })}</h2>
+            <div className="shrink-0"><DishList dishes={dishes} /></div>
           </>
         )}
 
-        {localizedNotes && (
-          <div className="flex gap-2.5 bg-muted rounded-md px-3.5 py-3 my-3.5 mb-[22px]">
-            <IconLightbulb size={16} color="var(--color-text-brand)" className="shrink-0 mt-0.5" />
-            <span className="text-sm text-secondary leading-normal">{localizedNotes}</span>
-          </div>
-        )}
+        <div className="flex gap-2.5 bg-info-tint rounded-xl px-3.5 py-3">
+          <IconInfo size={16} color="var(--color-icon-info)" className="shrink-0 mt-0.5" />
+          <span className="text-sm text-primary leading-normal">{t('riwayatDetail.disclaimer')}</span>
+        </div>
 
-        <button
-          onClick={() => setConfirmDelete(true)}
-          className="w-full flex items-center justify-center gap-2 rounded-md bg-surface cursor-pointer"
-          style={{ height: 52, boxShadow: 'inset 0 0 0 1.5px var(--color-danger)' }}
-        >
-          <IconTrash size={16} color="var(--color-danger)" />
-          <span className="text-md font-semibold" style={{ color: 'var(--color-danger)' }}>{t('riwayatDetail.deleteThis')}</span>
-        </button>
+        <div className="mt-2">
+          <Button variant="danger-outline" onClick={() => setConfirmDelete(true)} icon={<IconTrash size={16} color="var(--color-text-danger)" />}>
+            {t('riwayatDetail.deleteThis')}
+          </Button>
+        </div>
       </div>
 
       <Dialog
@@ -144,7 +113,7 @@ export default function RiwayatDetailPage() {
         title={t('riwayatDetail.confirmDeleteTitle')}
         description={t('riwayatDetail.confirmDeleteDesc')}
         actions={[
-          { label: deleting ? t('riwayatDetail.deleting') : t('riwayatDetail.deleteConfirm'), variant: 'danger-outline', onClick: handleDelete, loading: deleting },
+          { label: deleting ? t('riwayatDetail.deleting') : t('riwayatDetail.delete'), variant: 'danger-outline', onClick: handleDelete, loading: deleting },
           { label: t('common.cancel'), variant: 'outline', onClick: () => setConfirmDelete(false) },
         ]}
       />

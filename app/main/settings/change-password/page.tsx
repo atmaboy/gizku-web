@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import TextField from '@/components/ui/TextField'
 import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
 import { IconLock } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
@@ -59,7 +60,8 @@ export default function ChangePasswordPage() {
       <ScreenHeader title={t('changePassword.title')} onBack={() => router.push('/main/settings')} />
 
       <div className="flex-1 overflow-auto px-4 pt-5 pb-10">
-        <div className="text-sm text-secondary leading-normal mb-5">
+        <Card className="p-4">
+        <div className="text-sm text-secondary leading-normal mb-4">
           {t('changePassword.subtitle')}
         </div>
 
@@ -96,6 +98,7 @@ export default function ChangePasswordPage() {
             <Button type="submit" loading={loading}>{t('changePassword.saveChanges')}</Button>
           </div>
         </form>
+        </Card>
       </div>
     </div>
   )

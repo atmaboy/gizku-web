@@ -3,9 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import ScreenHeader from '@/components/ui/ScreenHeader'
-import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
-import { IconGauge, IconLightbulb } from '@/components/ui/icons'
+import { IconGauge, IconTrendingUp } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
 type LimitRequestListItem = {
@@ -22,14 +21,14 @@ type LimitRequestListItem = {
 }
 
 const STATUS_COLOR: Record<LimitRequestListItem['status'], string> = {
-  pending: 'var(--color-warning)',
+  pending: 'var(--color-text-warning, var(--color-warning))',
   approved: 'var(--color-success)',
-  rejected: 'var(--color-danger)',
+  rejected: 'var(--color-text-danger)',
 }
 const STATUS_BG: Record<LimitRequestListItem['status'], string> = {
-  pending: 'rgba(217,155,63,0.12)',
-  approved: 'var(--color-bg-brand-tint)',
-  rejected: 'rgba(194,91,88,0.1)',
+  pending: 'var(--color-bg-warning-tint)',
+  approved: 'var(--color-bg-success-tint)',
+  rejected: 'var(--color-bg-danger-tint)',
 }
 
 function authHeaders() {
@@ -83,17 +82,17 @@ export default function LimitListPage() {
 
   return (
     <div className="flex flex-col min-h-0 flex-1">
-      <ScreenHeader title={t('limitList.title')} onBack={() => router.back()} />
+      <ScreenHeader
+        title={t('limitList.title')}
+        onBack={() => router.back()}
+        action={featureEnabled ? (
+          <button type="button" onClick={() => router.push('/main/limit/new')} className="min-h-[44px] text-sm font-semibold text-link whitespace-nowrap cursor-pointer">
+            {t('limitList.addNew')}
+          </button>
+        ) : undefined}
+      />
 
       <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
-        {featureEnabled && (
-          <div className="flex justify-end mb-3.5">
-            <Button size="md" fullWidth={false} onClick={() => router.push('/main/limit/new')}>
-              {t('limitList.addNew')}
-            </Button>
-          </div>
-        )}
-
         {loading && (
           <div className="flex flex-col gap-3">
             {[1, 2, 3].map(i => <div key={i} className="gizku-skeleton h-20" />)}
@@ -112,25 +111,29 @@ export default function LimitListPage() {
 
         {!loading && featureEnabled && items.length === 0 && (
           <div className="flex flex-col items-center text-center py-16 px-6 gap-2">
-            <IconLightbulb size={40} color="var(--color-text-tertiary)" strokeWidth={1.5} />
+            <IconTrendingUp size={40} color="var(--color-text-link)" />
             <div className="text-lg font-semibold text-primary">{t('limitList.emptyTitle')}</div>
             <div className="text-sm text-secondary leading-normal max-w-[260px]">
               {t('limitList.emptyBody')}
             </div>
+            <Button variant="outline" size="md" fullWidth={false} className="mt-3" onClick={() => router.push('/main/limit/new')}>
+              {t('limitList.requestButton')}
+            </Button>
           </div>
         )}
 
         {!loading && featureEnabled && items.length > 0 && (
           <div className="flex flex-col gap-2.5">
             {items.map(item => (
-              <Card
+              <button
                 key={item.id}
-                className="p-3.5 cursor-pointer"
+                type="button"
+                className="w-full text-left bg-surface rounded-xl shadow-hairline p-3.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 onClick={() => router.push(`/main/limit/${item.id}`)}
               >
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span
-                    className="inline-flex items-center rounded-pill px-2.5 py-1 text-2xs font-semibold"
+                    className="inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-semibold"
                     style={{ background: STATUS_BG[item.status], color: STATUS_COLOR[item.status] }}
                   >
                     {STATUS_LABEL[item.status]}
@@ -142,7 +145,7 @@ export default function LimitListPage() {
                 <div className="text-xs text-secondary mt-0.5">
                   {t('limitList.submittedOn', { date: fmtDate(item.submittedAt, locale), amount: fmtRupiah(item.totalTransfer) })}
                 </div>
-              </Card>
+              </button>
             ))}
           </div>
         )}

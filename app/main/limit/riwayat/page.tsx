@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import Card from '@/components/ui/Card'
-import { IconHistory } from '@/components/ui/icons'
+import { IconHistory, IconCamera, IconCheck } from '@/components/ui/icons'
+import { GizkuIcon } from '@/components/GizkuIcon'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 import { ledgerRowTitle } from '@/lib/limitFormat'
 import type { LedgerTitleKey, LedgerTitleParams } from '@/lib/limitLedger'
@@ -21,24 +22,19 @@ type LedgerRow = {
   delta: number
 }
 
-const BADGE_COLOR: Record<LedgerRowType, string> = {
-  usage: 'var(--color-text-secondary)',
-  'tier-approved-reset': 'var(--color-success)',
-  'expiry-reset': 'var(--color-warning)',
-  'daily-reset': 'var(--color-text-tertiary)',
-}
-const BADGE_BG: Record<LedgerRowType, string> = {
-  usage: 'var(--color-bg-muted)',
-  'tier-approved-reset': 'var(--color-bg-brand-tint)',
-  'expiry-reset': 'rgba(217,155,63,0.12)',
-  'daily-reset': 'var(--color-bg-muted)',
+/** Ubin ikon per jenis baris: warna latar + ikon. */
+const TILE: Record<LedgerRowType, { className: string; icon: React.ReactNode }> = {
+  usage: { className: 'bg-[var(--color-bg-info-tint)] text-link', icon: <IconCamera size={18} /> },
+  'daily-reset': { className: 'bg-accent text-accent-on', icon: <GizkuIcon name="muat-ulang" size={18} /> },
+  'tier-approved-reset': { className: 'bg-success-tint text-success', icon: <IconCheck size={18} /> },
+  'expiry-reset': { className: 'bg-muted text-secondary', icon: <GizkuIcon name="jam" size={18} /> },
 }
 
 function authHeaders() {
   return { Authorization: `Bearer ${localStorage.getItem('nl_token') || ''}` }
 }
 function fmtDate(dateStr: string, locale: string) {
-  return new Date(dateStr + 'T12:00:00').toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })
+  return new Date(dateStr + 'T12:00:00').toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 }
 
 export default function LimitLedgerPage() {
@@ -52,12 +48,7 @@ export default function LimitLedgerPage() {
   const [pageCount, setPageCount] = useState(1)
   const [total, setTotal] = useState(0)
 
-  const BADGE_LABEL: Record<LedgerRowType, string> = {
-    usage: t('limitFormat.typeUsage'),
-    'tier-approved-reset': t('limitFormat.typeApproved'),
-    'expiry-reset': t('limitFormat.typeExpired'),
-    'daily-reset': t('limitFormat.typeDailyReset'),
-  }
+  const [dailyLimit, setDailyLimit] = useState(0)
 
   function loadLedger(p: number) {
     setLoading(true)
@@ -79,6 +70,10 @@ export default function LimitLedgerPage() {
 
   useEffect(() => {
     loadLedger(1)
+    fetch('/api/limit?action=summary', { headers: authHeaders(), cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (data) setDailyLimit(data.dailyLimit ?? 0) })
+      .catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -87,13 +82,22 @@ export default function LimitLedgerPage() {
       <ScreenHeader title={t('limitHistory.title')} onBack={() => router.back()} />
 
       <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
-        <div className="rounded-lg bg-brand-tint px-4 py-4 mb-4">
-          <div className="text-xs font-medium" style={{ color: 'var(--color-text-brand)' }}>{t('limitHistory.currentBalance')}</div>
-          {loading ? (
-            <div className="gizku-skeleton h-8 w-24 mt-1.5" />
-          ) : (
-            <div className="text-3xl font-bold mt-0.5" style={{ color: 'var(--color-text-brand)' }}>
-              {balance} <span className="text-base font-semibold">{t('limitHistory.perDay')}</span>
+        <div className="rounded-xl bg-brand text-white p-4 mb-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="text-sm font-medium">{t('limitHistory.currentBalance')}</div>
+            {balance === null ? (
+              <div className="gizku-skeleton h-8 w-20" />
+            ) : (
+              <div className="text-3xl font-bold tabular-nums">
+                {balance}{dailyLimit > 0 && <span className="text-base font-semibold"> / {dailyLimit}</span>}
+              </div>
+            )}
+          </div>
+          {balance !== null && dailyLimit > 0 && (
+            <div className="flex gap-1 mt-3" aria-hidden>
+              {Array.from({ length: Math.min(dailyLimit, 20) }, (_, i) => (
+                <span key={i} className={`h-1.5 flex-1 rounded-full ${i < Math.round((balance / dailyLimit) * Math.min(dailyLimit, 20)) ? 'bg-accent' : 'bg-black/20'}`} />
+              ))}
             </div>
           )}
         </div>
@@ -123,45 +127,41 @@ export default function LimitLedgerPage() {
                   className="flex items-center gap-3 px-3.5 py-3"
                   style={{ borderBottom: i < rows.length - 1 ? '1px solid var(--color-border-default)' : 'none' }}
                 >
+                  <span className={`size-10 rounded-[10px] grid place-items-center shrink-0 ${TILE[row.type].className}`} aria-hidden>{TILE[row.type].icon}</span>
                   <div className="flex-1 min-w-0">
-                    <span
-                      className="inline-flex items-center rounded-pill px-2 py-0.5 text-2xs font-semibold mb-1"
-                      style={{ background: BADGE_BG[row.type], color: BADGE_COLOR[row.type] }}
-                    >
-                      {BADGE_LABEL[row.type]}
-                    </span>
-                    <div className="text-sm font-medium text-primary truncate">{ledgerRowTitle(row, t)}</div>
-                    <div className="text-xs text-secondary mt-0.5">{fmtDate(row.date, locale)} · {row.after}/{t('limitHistory.perDay')}</div>
+                    <div className="text-base font-medium text-primary truncate">{ledgerRowTitle(row, t)}</div>
+                    <div className="text-xs text-secondary mt-0.5">
+                      {t(row.type === 'usage' || row.type === 'daily-reset' ? 'limitHistory.rowLeft' : 'limitHistory.rowPerDay', { date: fmtDate(row.date, locale), n: row.after })}
+                    </div>
                   </div>
-                  <div
-                    className="text-base font-semibold whitespace-nowrap shrink-0"
-                    style={{ color: row.delta >= 0 ? 'var(--color-success)' : 'var(--color-danger)' }}
-                  >
+                  <div className="text-base font-bold text-primary tabular-nums whitespace-nowrap shrink-0">
                     {row.delta >= 0 ? `+${row.delta}` : row.delta}
                   </div>
                 </div>
               ))}
             </Card>
 
-            <div className="flex items-center justify-between gap-3 mt-3">
-              <span className="text-xs text-secondary tabular-nums">{t('limitHistory.pageInfo', { page, pageCount, total })}</span>
-              <div className="flex items-center gap-2">
-                <button
-                  disabled={page <= 1}
-                  onClick={() => loadLedger(page - 1)}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg text-secondary shadow-hairline-strong transition disabled:opacity-40"
-                >
-                  {t('limitHistory.prevPage')}
-                </button>
-                <button
-                  disabled={page >= pageCount}
-                  onClick={() => loadLedger(page + 1)}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg text-secondary shadow-hairline-strong transition disabled:opacity-40"
-                >
-                  {t('limitHistory.nextPage')}
-                </button>
+            {pageCount > 1 && (
+              <div className="flex items-center justify-between gap-3 mt-3">
+                <span className="text-xs text-secondary tabular-nums">{t('limitHistory.pageInfo', { page, pageCount, total })}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    disabled={page <= 1}
+                    onClick={() => loadLedger(page - 1)}
+                    className="min-h-[44px] px-3 text-xs font-semibold rounded-lg text-primary shadow-hairline-strong transition disabled:opacity-40"
+                  >
+                    {t('limitHistory.prevPage')}
+                  </button>
+                  <button
+                    disabled={page >= pageCount}
+                    onClick={() => loadLedger(page + 1)}
+                    className="min-h-[44px] px-3 text-xs font-semibold rounded-lg text-primary shadow-hairline-strong transition disabled:opacity-40"
+                  >
+                    {t('limitHistory.nextPage')}
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </>
         )}
       </div>

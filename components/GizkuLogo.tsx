@@ -11,15 +11,18 @@
 export default function GizkuLogo({
   size = 48,
   className,
+  plain = false,
 }: {
   size?: number
   className?: string
+  /** Tanpa kotak hijau, untuk layar berlatar hijau. */
+  plain?: boolean
 }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 200 200"
+      viewBox={plain ? '44 44 112 112' : '0 0 200 200'}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-label="Gizku"
@@ -27,7 +30,7 @@ export default function GizkuLogo({
       className={className}
     >
       {/* Rounded square — brand green Gizku Design System (--green-600) */}
-      <rect x="20" y="20" width="160" height="160" rx="36" fill="#147a3d" />
+      {!plain && <rect x="20" y="20" width="160" height="160" rx="36" fill="#147a3d" />}
 
       {/* Progress ring */}
       <path

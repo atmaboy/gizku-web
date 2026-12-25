@@ -5,10 +5,9 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import ScreenHeader from '@/components/ui/ScreenHeader'
 import Card from '@/components/ui/Card'
-import ListItem from '@/components/ui/ListItem'
 import Button from '@/components/ui/Button'
 import Dialog from '@/components/ui/Dialog'
-import { IconTelegram, IconCopy, IconCheck } from '@/components/ui/icons'
+import { IconTelegram, IconCopy, IconCheck, IconUnlink, IconShield } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 
 type TelegramStatus = {
@@ -108,7 +107,7 @@ export default function TelegramSettingsPage() {
 
       <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
         <Card className="px-5 py-6 mb-4 flex flex-col items-center text-center gap-2.5">
-          <div className="w-14 h-14 rounded-full bg-brand-tint flex items-center justify-center" style={{ color: 'var(--color-text-brand)' }}>
+          <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center text-link">
             <IconTelegram size={26} />
           </div>
           {status ? (
@@ -140,27 +139,32 @@ export default function TelegramSettingsPage() {
           </Card>
         ) : status.linked ? (
           <>
-            <Card className="overflow-hidden mb-4">
-              <ListItem
-                label={status.telegramUsername ? `@${status.telegramUsername}` : (status.telegramFirstName ?? t('telegram.connectedFallback'))}
-                overline={t('telegram.connectedAccountOverline')}
-                leadingIcon={<IconTelegram size={16} />}
-                showChevron={false}
-              />
-            </Card>
-            <Button variant="danger-outline" onClick={() => setConfirmDisconnect(true)}>{t('telegram.disconnect')}</Button>
+            <div className="flex items-center gap-3 rounded-xl p-4 mb-4" style={{ background: 'var(--color-bg-info-tint)' }}>
+              <div className="size-10 rounded-full grid place-items-center shrink-0 text-white font-bold" style={{ background: '#0f76a8' }} aria-hidden>
+                {(status.telegramFirstName || status.telegramUsername || 'T')[0].toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-base font-semibold text-primary truncate">{status.telegramFirstName || t('telegram.connectedFallback')}</div>
+                {status.telegramUsername && <div className="text-sm text-link truncate">@{status.telegramUsername}</div>}
+              </div>
+              <IconCheck size={18} color="var(--color-text-link)" />
+            </div>
+            <Button variant="danger-outline" icon={<IconUnlink size={16} />} onClick={() => setConfirmDisconnect(true)}>{t('telegram.disconnect')}</Button>
+            <p className="flex items-start gap-2 text-xs text-secondary leading-normal mt-3 px-1">
+              <IconShield size={14} className="shrink-0 mt-px" />{t('telegram.securityNote')}
+            </p>
           </>
         ) : (
           <>
             <Card className="p-4 mb-4">
-              <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-3">{t('telegram.howToConnect')}</div>
+              <div className="text-sm font-semibold text-primary mb-3">{t('telegram.howToConnect')}</div>
               {[
                 ['1', <>{t('telegram.step1Prefix')} <b className="text-primary">{t('telegram.step1Bold')}</b> {t('telegram.step1Suffix')}</>],
                 ['2', <>{t('telegram.step2Prefix')} <b className="text-primary">{t('telegram.step2Bold')}</b> {t('telegram.step2Suffix')}</>],
                 ['3', <>{t('telegram.step3')}</>],
               ].map(([num, text], i) => (
                 <div key={i} className="flex gap-2.5 mb-3 last:mb-0">
-                  <div className="w-5 h-5 rounded-full bg-brand-tint flex items-center justify-center shrink-0 text-2xs font-semibold" style={{ color: 'var(--color-text-brand)' }}>{num}</div>
+                  <div className="w-5 h-5 rounded-full bg-brand text-onbrand flex items-center justify-center shrink-0 text-xs font-semibold">{num}</div>
                   <span className="text-sm text-secondary leading-normal">{text}</span>
                 </div>
               ))}
@@ -171,12 +175,12 @@ export default function TelegramSettingsPage() {
             ) : (
               <Card className="p-4">
                 <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-xs font-semibold text-secondary uppercase tracking-[0.05em]">{t('telegram.verificationCode')}</span>
+                  <span className="text-sm font-semibold text-primary">{t('telegram.verificationCode')}</span>
                   <span
                     className="text-xs font-bold rounded-pill px-2 py-0.5"
                     style={{
                       color: timeLeft !== null && timeLeft < 60 ? 'var(--color-danger)' : 'var(--color-warning)',
-                      background: timeLeft !== null && timeLeft < 60 ? 'rgba(194,91,88,0.08)' : 'rgba(217,155,63,0.12)',
+                      background: timeLeft !== null && timeLeft < 60 ? 'var(--color-bg-danger-tint)' : 'var(--color-bg-warning-tint)',
                     }}
                   >
                     {timeLeft !== null ? formatTime(timeLeft) : '—'}
@@ -188,7 +192,7 @@ export default function TelegramSettingsPage() {
                 <div className="flex gap-2 mb-2.5">
                   <button
                     onClick={copyToken}
-                    className="flex-1 h-10 rounded-md shadow-hairline bg-surface flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer"
+                    className="flex-1 h-11 rounded-md shadow-hairline bg-surface flex items-center justify-center gap-1.5 text-sm font-semibold cursor-pointer"
                     style={{ color: copied ? 'var(--color-success)' : 'var(--color-text-primary)' }}
                   >
                     {copied ? <IconCheck size={15} /> : <IconCopy size={15} />}
@@ -199,7 +203,7 @@ export default function TelegramSettingsPage() {
                       href={linkToken.deepLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 h-10 rounded-md flex items-center justify-center gap-1.5 text-sm font-semibold text-white"
+                      className="flex-1 h-11 rounded-md flex items-center justify-center gap-1.5 text-sm font-semibold text-white"
                       style={{ background: 'var(--tg-blue)' }}
                     >
                       <IconTelegram size={15} color="#fff" />

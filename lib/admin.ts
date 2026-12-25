@@ -55,7 +55,7 @@ export async function getMaintenance() {
   const r = await db.select().from(maintenanceConfig).limit(1)
   return {
     enabled:     r[0]?.enabled     ?? false,
-    title:       r[0]?.title       ?? 'NutriLog sedang dalam perbaikan',
+    title:       r[0]?.title       ?? 'Gizku sedang dirawat',
     description: r[0]?.description ?? 'Kami sedang melakukan peningkatan sistem.',
   }
 }

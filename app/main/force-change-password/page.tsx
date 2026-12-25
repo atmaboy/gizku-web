@@ -3,9 +3,10 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
-import GizkuLogo from '@/components/GizkuLogo'
-import { GizkuIcon } from '@/components/GizkuIcon'
-import { Spinner } from '@/components/ui/Spinner'
+import AuthScreen from '@/components/auth/AuthScreen'
+import Button from '@/components/ui/Button'
+import TextField from '@/components/ui/TextField'
+import { IconCheck, IconLock, IconPerson } from '@/components/ui/icons'
 
 export default function ForceChangePasswordPage() {
   const router = useRouter()
@@ -14,8 +15,6 @@ export default function ForceChangePasswordPage() {
   const [username, setUsername]         = useState('')
   const [newPassword, setNewPassword]   = useState('')
   const [confirmPass, setConfirmPass]   = useState('')
-  const [showNew, setShowNew]           = useState(false)
-  const [showConfirm, setShowConfirm]   = useState(false)
   const [loading, setLoading]           = useState(false)
   const [error, setError]               = useState('')
   const [success, setSuccess]           = useState(false)
@@ -87,246 +86,67 @@ export default function ForceChangePasswordPage() {
     }
   }
 
-  // ── Design tokens (konsisten dengan AppLayout) ──
-  const C = {
-    bg: '#F9FAFB', white: '#FFFFFF', border: '#E5E7EB',
-    text: '#111827', muted: '#6B7280', green: '#2ECC71',
-    greenDim: '#D4F5E4', red: '#EF4444', orange: '#F59E0B',
-    orangeDim: '#FEF3C7', greenDeep: '#15803D',
-  }
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    background: C.bg,
-    border: `1.5px solid ${C.border}`,
-    borderRadius: 12,
-    padding: '13px 44px 13px 14px',
-    color: C.text,
-    fontSize: 15,
-    outline: 'none',
-    fontFamily: 'var(--font-inter), sans-serif',
-    transition: 'border-color .15s',
-  }
-
+  const icon = 'var(--color-icon-default)'
   return (
-    <div style={{
-      maxWidth: 480, margin: '0 auto', minHeight: '100dvh',
-      display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-      fontFamily: 'var(--font-inter), sans-serif', background: C.bg,
-      padding: '24px 20px calc(24px + env(safe-area-inset-bottom, 0px))',
-    }}>
-      {/* ── Logo ── */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 32 }}>
-        <GizkuLogo size={32} />
-        <div>
-          <div style={{ fontFamily: 'var(--font-montserrat), sans-serif', fontWeight: 600, fontSize: 20, color: C.text, lineHeight: 1.2 }}>Gizku</div>
-          <div style={{ fontSize: 12, color: C.muted, lineHeight: 1.2 }}>AI Nutrition Companion</div>
+    <AuthScreen title={t('forceChangePassword.cardTitle')} language={false}>
+      {success ? (
+        <div role="status" className="rounded-xl bg-surface p-5 text-center">
+          <span className="w-14 h-14 rounded-full bg-brand-tint inline-flex items-center justify-center" aria-hidden>
+            <IconCheck size={24} color="var(--color-icon-brand)" />
+          </span>
+          <div className="text-lg font-semibold text-primary mt-3">{t('forceChangePassword.successTitle')}</div>
+          <p className="text-sm text-secondary leading-normal mt-2">{t('forceChangePassword.successBody')}</p>
         </div>
-      </div>
-
-      {/* ── Card ── */}
-      <div style={{
-        width: '100%', maxWidth: 420,
-        background: C.white, borderRadius: 20,
-        border: `1px solid ${C.border}`,
-        padding: '28px 24px',
-        boxShadow: '0 4px 24px rgba(0,0,0,.06)',
-      }}>
-        {success ? (
-          /* ── Success state ── */
-          <div style={{ textAlign: 'center', padding: '8px 0 4px' }}>
-            <div style={{ fontSize: 48, marginBottom: 14 }}>✅</div>
-            <div style={{
-              fontFamily: 'var(--font-montserrat), sans-serif',
-              fontWeight: 700, fontSize: 18, color: C.text, marginBottom: 8,
-            }}>
-              {t('forceChangePassword.successTitle')}
-            </div>
-            <div style={{ color: C.muted, fontSize: 14, lineHeight: 1.6, marginBottom: 20 }}>
-              {t('forceChangePassword.successBody')}
-            </div>
-            <div style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-              color: C.muted, fontSize: 12,
-            }}>
-              <GizkuIcon name="jam" size={16} />
-              {t('forceChangePassword.redirecting')}
+      ) : (
+        <>
+          <div className="flex items-start gap-3 rounded-xl p-3.5 mb-6" style={{ background: 'var(--color-bg-inverse-raised)' }}>
+            <IconLock size={18} color="var(--color-icon-active)" className="shrink-0 mt-0.5" />
+            <div>
+              <div className="text-sm font-bold" style={{ color: 'var(--color-text-link-oninverse)' }}>{t('forceChangePassword.warningTitle')}</div>
+              <div className="text-sm leading-normal">{t('forceChangePassword.warningBody')}</div>
             </div>
           </div>
-        ) : (
-          <>
-            {/* ── Warning banner ── */}
-            <div style={{
-              background: C.orangeDim, border: `1px solid rgba(245,158,11,.3)`,
-              borderRadius: 12, padding: '12px 14px',
-              display: 'flex', alignItems: 'flex-start', gap: 12,
-              marginBottom: 24,
-            }}>
-              <div style={{ flexShrink: 0, marginTop: 2 }}>
-                <GizkuIcon name="kunci" size={40} color={C.orange} />
-              </div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 14, color: '#92400E', marginBottom: 4, fontFamily: 'var(--font-montserrat), sans-serif' }}>
-                  {t('forceChangePassword.warningTitle')}
-                </div>
-                <div style={{ fontSize: 13, color: '#78350F', lineHeight: 1.6 }}>
-                  {t('forceChangePassword.warningBody')}
-                </div>
-              </div>
-            </div>
 
-            <div style={{
-              fontFamily: 'var(--font-montserrat), sans-serif',
-              fontWeight: 700, fontSize: 18, color: C.text, marginBottom: 4,
-            }}>
-              {t('forceChangePassword.cardTitle')}
-            </div>
-            <div style={{ color: C.muted, fontSize: 13, marginBottom: 20, lineHeight: 1.5 }}>
-              {t('forceChangePassword.cardSubtitle')}
-            </div>
+          {error && <div role="alert" className="rounded-md px-3.5 py-2.5 text-sm mb-3.5 bg-danger-tint text-danger-text">{error}</div>}
 
-            {/* ── Error alert ── */}
-            {error && (
-              <div style={{
-                background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.2)',
-                borderRadius: 10, padding: '10px 13px', color: C.red,
-                fontSize: 13, marginBottom: 16, display: 'flex', alignItems: 'flex-start', gap: 8,
-              }}>
-                <GizkuIcon name="galat" size={16} style={{ flexShrink: 0, marginTop: 1 }} />
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {/* Username konfirmasi */}
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 6 }}>
-                  {t('forceChangePassword.usernameLabel')}
-                </label>
-                <input
-                  type="text"
-                  value={username}
-                  onChange={e => { setUsername(e.target.value); setError('') }}
-                  placeholder={t('forceChangePassword.usernamePlaceholder')}
-                  autoComplete="username"
-                  required
-                  style={inputStyle}
-                />
-                <div style={{ fontSize: 11, color: C.muted, marginTop: 4 }}>
-                  {t('forceChangePassword.usernameHint')}
-                </div>
-              </div>
-
-              {/* Password baru */}
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 6 }}>
-                  {t('forceChangePassword.newPasswordLabel')}
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <input
-                    type={showNew ? 'text' : 'password'}
-                    value={newPassword}
-                    onChange={e => { setNewPassword(e.target.value); setError('') }}
-                    placeholder={t('forceChangePassword.newPasswordPlaceholder')}
-                    autoComplete="new-password"
-                    required
-                    style={inputStyle}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNew(v => !v)}
-                    style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: C.muted, display: 'flex', alignItems: 'center', padding: 0 }}
-                    aria-label={showNew ? t('forceChangePassword.hidePassword') : t('forceChangePassword.showPassword')}
-                  >
-                    <GizkuIcon name={showNew ? 'sembunyi' : 'lihat'} size={20} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Konfirmasi password */}
-              <div>
-                <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: C.text, marginBottom: 6 }}>
-                  {t('forceChangePassword.confirmPasswordLabel')}
-                </label>
-                <div style={{ position: 'relative' }}>
-                  <input
-                    type={showConfirm ? 'text' : 'password'}
-                    value={confirmPass}
-                    onChange={e => { setConfirmPass(e.target.value); setError('') }}
-                    placeholder={t('forceChangePassword.confirmPasswordPlaceholder')}
-                    autoComplete="new-password"
-                    required
-                    style={{
-                      ...inputStyle,
-                      borderColor: confirmPass && confirmPass !== newPassword ? C.red : C.border,
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirm(v => !v)}
-                    style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: C.muted, display: 'flex', alignItems: 'center', padding: 0 }}
-                    aria-label={showConfirm ? t('forceChangePassword.hidePassword') : t('forceChangePassword.showPassword')}
-                  >
-                    <GizkuIcon name={showConfirm ? 'sembunyi' : 'lihat'} size={20} />
-                  </button>
-                </div>
-                {confirmPass && confirmPass !== newPassword && (
-                  <div style={{ fontSize: 11, color: C.red, marginTop: 4 }}>{t('forceChangePassword.confirmMismatchInline')}</div>
-                )}
-              </div>
-
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={loading || !username || !newPassword || !confirmPass}
-                style={{
-                  width: '100%',
-                  padding: '14px',
-                  background: loading || !username || !newPassword || !confirmPass ? '#9CA3AF' : C.green,
-                  color: '#fff',
-                  borderRadius: 13, border: 'none',
-                  fontWeight: 700, fontSize: 15,
-                  cursor: loading || !username || !newPassword || !confirmPass ? 'not-allowed' : 'pointer',
-                  fontFamily: 'var(--font-montserrat), sans-serif',
-                  transition: 'background .2s',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                  marginTop: 4,
-                }}
-              >
-                {loading ? (
-                  <>
-                    <Spinner size={16} />
-                    {t('forceChangePassword.saving')}
-                  </>
-                ) : (
-                  <>
-                    <GizkuIcon name="cek" size={16} />
-                    {t('forceChangePassword.save')}
-                  </>
-                )}
-              </button>
-            </form>
-
-            {/* Info keamanan */}
-            <div style={{
-              marginTop: 20, padding: '10px 13px',
-              background: '#F0FDF4', border: '1px solid #BBF7D0',
-              borderRadius: 10,
-            }}>
-              <div style={{ fontSize: 12, color: C.greenDeep, lineHeight: 1.6 }}>
-                {t('forceChangePassword.securityNote')}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Spinner keyframe */}
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-
-      <div style={{ marginTop: 24, color: C.muted, fontSize: 11, textAlign: 'center' }}>
-        {t('forceChangePassword.footer')}
-      </div>
-    </div>
+          <form onSubmit={handleSubmit}>
+            <TextField
+              label={t('forceChangePassword.usernameLabel')}
+              leadingIcon={<IconPerson size={18} color={icon} />}
+              value={username}
+              onChange={e => { setUsername(e.target.value); setError('') }}
+              placeholder={t('forceChangePassword.usernamePlaceholder')}
+              autoComplete="username"
+              required
+            />
+            <TextField
+              label={t('forceChangePassword.newPasswordLabel')}
+              isPassword
+              leadingIcon={<IconLock size={18} color={icon} />}
+              value={newPassword}
+              onChange={e => { setNewPassword(e.target.value); setError('') }}
+              placeholder={t('forceChangePassword.newPasswordPlaceholder')}
+              autoComplete="new-password"
+              required
+            />
+            <TextField
+              label={t('forceChangePassword.confirmPasswordLabel')}
+              isPassword
+              leadingIcon={<IconLock size={18} color={icon} />}
+              value={confirmPass}
+              onChange={e => { setConfirmPass(e.target.value); setError('') }}
+              placeholder={t('forceChangePassword.confirmPasswordPlaceholder')}
+              autoComplete="new-password"
+              required
+              errorText={confirmPass && confirmPass !== newPassword ? t('forceChangePassword.confirmMismatchInline') : undefined}
+            />
+            <Button type="submit" variant="accent" loading={loading} disabled={!username || !newPassword || !confirmPass}>
+              {loading ? t('forceChangePassword.saving') : t('forceChangePassword.save')}
+            </Button>
+          </form>
+          <p className="text-sm leading-normal mt-4" style={{ color: 'var(--color-text-oninverse-soft)' }}>{t('forceChangePassword.securityNote')}</p>
+        </>
+      )}
+    </AuthScreen>
   )
 }

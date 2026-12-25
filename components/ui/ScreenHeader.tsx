@@ -5,9 +5,13 @@ import { useTranslation } from '@/lib/i18n/LanguageContext'
 
 export default function ScreenHeader({
   title,
+  subtitle,
+  action,
   onBack,
 }: {
   title: string
+  subtitle?: string
+  action?: React.ReactNode
   onBack: () => void
 }) {
   const { t } = useTranslation()
@@ -26,8 +30,12 @@ export default function ScreenHeader({
       >
         <IconArrowLeft size={22} />
       </button>
-      <div className="flex-1 text-center text-lg font-semibold text-primary truncate">{title}</div>
-      <div className="w-9 shrink-0" aria-hidden />
+      <div className="flex-1 min-w-0 text-center">
+        <h1 className="m-0 text-lg font-semibold text-primary truncate">{title}</h1>
+        {subtitle ? <p className="m-0 text-xs text-secondary truncate">{subtitle}</p> : null}
+      </div>
+      {/* Lebar sisi kanan sama dengan tombol kembali supaya judul tetap di tengah. */}
+      <div className="min-w-9 shrink-0 flex justify-end">{action}</div>
     </div>
   )
 }
