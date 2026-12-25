@@ -55,7 +55,7 @@ function Meta({ k, hidden }: { k: BuilderSection; hidden?: boolean }) {
     const empty = k !== 'header' && k !== 'footer' && !sectionHasContent(c, k as SectionKey)
     return <span className="text-sm text-secondary">Disembunyikan{empty ? ' · belum ada isi' : ''}</span>
   }
-  if (n > 0) return <span className="text-sm font-semibold text-honey-500">{n} perubahan</span>
+  if (n > 0) return <span className="text-sm font-semibold text-warning-text">{n} perubahan</span>
   return <span className="text-sm text-secondary">{sectionSummary(k, c)}</span>
 }
 
@@ -67,8 +67,8 @@ function LockedRow({ k, active, mobile }: { k: 'header' | 'footer'; active: bool
       href={sectionHref(k)}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-2 rounded-md border pl-1 pr-3 min-h-[60px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-        active ? 'border-green-600 border-[1.5px] bg-green-50' : 'border-transparent hover:bg-muted',
+        'flex items-center gap-2 rounded-md border pl-1 pr-3 min-h-[60px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+        active ? 'border-green-700 border-[1.5px] bg-green-100' : 'border-transparent hover:bg-muted',
         mobile && 'bg-surface shadow-card border-transparent min-h-[64px] pl-3',
       )}
     >
@@ -77,7 +77,7 @@ function LockedRow({ k, active, mobile }: { k: 'header' | 'footer'; active: bool
       </span>
       <span className="flex-1 min-w-0 py-2">
         <span className={cn('block text-md font-semibold truncate', active ? 'text-green-800' : 'text-primary')}>{SECTION_LABELS[k]}</span>
-        <span className={cn('block text-sm truncate', n > 0 ? 'font-semibold text-honey-500' : 'text-secondary')}>
+        <span className={cn('block text-sm truncate', n > 0 ? 'font-semibold text-warning-text' : 'text-secondary')}>
           {n > 0 ? `${n} perubahan` : k === 'header' ? 'Global · terkunci di atas' : 'Terkunci di bawah'}
         </span>
       </span>
@@ -99,14 +99,14 @@ function SectionRow({ k, active, handle, mobile, reorder }: {
   return (
     <div className={cn(
       'flex items-center gap-2 rounded-md border pl-1 pr-3 min-h-[60px] transition-colors',
-      active ? 'border-green-600 border-[1.5px] bg-green-50' : 'border-transparent hover:bg-muted',
+      active ? 'border-green-700 border-[1.5px] bg-green-100' : 'border-transparent hover:bg-muted',
       mobile && 'bg-surface shadow-card border-transparent min-h-[64px] pl-3',
     )}>
       {handle}
       <TrackedLink
         href={sectionHref(k)}
         aria-current={active ? 'page' : undefined}
-        className="flex-1 min-w-0 py-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+        className="flex-1 min-w-0 py-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
       >
         <span className={cn('block text-md font-semibold truncate', active ? 'text-green-800' : visible ? 'text-primary' : 'text-secondary')}>{SECTION_LABELS[k]}</span>
         <span className="block truncate"><Meta k={k} hidden={!visible} /></span>
@@ -133,8 +133,8 @@ export function GlobalSettingsCard({ active }: { active?: boolean }) {
       href="/admin/landing/settings"
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-3 rounded-md px-4 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-        active ? 'bg-green-50 border-[1.5px] border-green-600' : 'bg-sunken hover:bg-muted',
+        'flex items-center gap-3 rounded-md px-4 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+        active ? 'bg-green-100 border-[1.5px] border-green-700' : 'bg-sunken hover:bg-muted',
       )}
     >
       <Settings2 size={20} aria-hidden className="text-secondary shrink-0" />
@@ -188,7 +188,7 @@ export function SectionListMobile() {
           type="button"
           onClick={() => setSorting(s => !s)}
           aria-pressed={sorting}
-          className={cn('min-h-11 px-3 rounded-sm text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500', sorting ? 'bg-brand text-white' : 'text-green-700 hover:bg-green-50')}
+          className={cn('min-h-11 px-3 rounded-sm text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600', sorting ? 'bg-brand text-white' : 'text-green-700 hover:bg-green-100')}
         >
           {sorting ? 'Selesai' : 'Urutkan'}
         </button>

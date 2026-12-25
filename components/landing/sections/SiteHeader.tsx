@@ -36,8 +36,8 @@ export default function SiteHeader({ model }: { model: RenderModel }) {
 
   return (
     <header
-      className={cn('z-40 border-b border-sand-200 backdrop-blur', header.sticky ? 'sticky top-[var(--staging-banner-h,0px)]' : 'relative')}
-      style={{ background: 'color-mix(in srgb, var(--sand-25) 92%, transparent)' }}
+      className={cn('z-40 border-b border-grey-200 backdrop-blur', header.sticky ? 'sticky top-[var(--staging-banner-h,0px)]' : 'relative')}
+      style={{ background: 'color-mix(in srgb, var(--white) 92%, transparent)' }}
     >
       <div className={cn(CONTAINER, 'flex items-center justify-between h-16 lg:h-20 pr-3 lg:pr-10')}>
         <a href="#top" aria-label={`${header.brandName} beranda`} className="flex items-center gap-2 lg:gap-2.5 no-underline shrink-0">
@@ -51,7 +51,7 @@ export default function SiteHeader({ model }: { model: RenderModel }) {
                 key={l.id}
                 href={l.href}
                 {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="text-[15px] font-medium text-clay-600 no-underline hover:text-green-700 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+                className="text-[15px] font-medium text-ink-600 no-underline hover:text-link transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 {l.label}
               </a>

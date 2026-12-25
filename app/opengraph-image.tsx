@@ -15,7 +15,7 @@ export default async function Image() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#faf6ef',
+          background: '#f5f6f4',
         }}
       >
         <div
@@ -24,7 +24,7 @@ export default async function Image() {
             width: 168,
             height: 168,
             borderRadius: 38,
-            background: '#3d7833',
+            background: '#147a3d',
             alignItems: 'center',
             justifyContent: 'center',
             marginBottom: 44,
@@ -38,10 +38,10 @@ export default async function Image() {
             <path d="M100,100 L79.22,112 A24,24 0 0,1 100,76 Z" fill="#6f9b7c" />
           </svg>
         </div>
-        <div style={{ display: 'flex', fontSize: 76, fontWeight: 700, color: '#241e19', letterSpacing: '-0.02em' }}>
+        <div style={{ display: 'flex', fontSize: 76, fontWeight: 700, color: '#1b1f1b', letterSpacing: '-0.02em' }}>
           Gizku
         </div>
-        <div style={{ display: 'flex', fontSize: 34, color: '#4a4038', marginTop: 18 }}>
+        <div style={{ display: 'flex', fontSize: 34, color: '#1b1f1b', marginTop: 18 }}>
           Analisa Nutrisi Makanan dengan AI
         </div>
       </div>

@@ -34,7 +34,7 @@ export default function MobileMenu({ links, brandName, button }: {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(o => !o)}
-        className="w-11 h-11 inline-flex items-center justify-center rounded-md text-primary hover:bg-sand-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+        className="w-11 h-11 inline-flex items-center justify-center rounded-md text-primary hover:bg-grey-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
       >
         {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
       </button>
@@ -43,10 +43,10 @@ export default function MobileMenu({ links, brandName, button }: {
         hidden={!open}
         className="absolute inset-x-0 top-full px-5 pt-2 pb-4"
       >
-        <nav aria-label={`Menu ${brandName}`} className="rounded-2xl bg-surface shadow-[0_12px_32px_rgba(36,30,25,0.16)] border border-sand-200 p-4">
+        <nav aria-label={`Menu ${brandName}`} className="rounded-2xl bg-surface shadow-[0_12px_32px_rgba(36,30,25,0.16)] border border-grey-200 p-4">
           <ul className="list-none m-0 p-0 flex flex-col">
             {links.map(l => (
-              <li key={l.id} className="border-b border-sand-200 last:border-b-0">
+              <li key={l.id} className="border-b border-grey-200 last:border-b-0">
                 <a
                   href={l.href}
                   onClick={() => setOpen(false)}

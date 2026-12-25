@@ -36,7 +36,7 @@ const fmtTime = (iso: string) => new Date(iso).toLocaleString('id-ID', { day: 'n
 function Stars({ n }: { n: number }) {
   return (
     <span className="inline-flex gap-px" aria-label={`${n} dari 5 bintang`}>
-      {[1, 2, 3, 4, 5].map(i => <Star key={i} size={12} aria-hidden className={i <= n ? 'fill-[#d99b3f] text-[#d99b3f]' : 'fill-[#d5c5a8] text-[#d5c5a8]'} />)}
+      {[1, 2, 3, 4, 5].map(i => <Star key={i} size={12} aria-hidden className={i <= n ? 'fill-carbs text-carbs' : 'fill-grey-300 text-grey-300'} />)}
     </span>
   )
 }
@@ -152,12 +152,12 @@ export default function PlanRequestsPage() {
     requested: 'Belum ada permintaan yang menunggu.', paid: 'Belum ada paket yang disetujui.', declined: 'Belum ada permintaan yang ditolak.', all: 'Belum ada permintaan paket.',
   }
   const statusChip = (r: Row) => {
-    if (r.status === 'requested') return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#f3ecdf] text-[#4a4038]">Menunggu</span>
+    if (r.status === 'requested') return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-grey-100 text-ink-900">Menunggu</span>
     if (r.status === 'paid') {
       const live = r.periodEnd && new Date(r.periodEnd).getTime() > Date.now()
-      return <span className={cn('text-xs font-semibold px-2 py-0.5 rounded-full', live ? 'bg-[#e2edde] text-[#305f29]' : 'bg-[#f3ecdf] text-[#4a4038]')}>{live ? 'Aktif' : 'Berakhir'}</span>
+      return <span className={cn('text-xs font-semibold px-2 py-0.5 rounded-full', live ? 'bg-success-tint text-success' : 'bg-grey-100 text-ink-900')}>{live ? 'Aktif' : 'Berakhir'}</span>
     }
-    if (r.status === 'declined') return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#f3ecdf] text-[#4a4038]">Ditolak</span>
+    if (r.status === 'declined') return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-grey-100 text-ink-900">Ditolak</span>
     return <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-muted text-secondary">Dibatalkan</span>
   }
   const allChecked = pendingIds.length > 0 && pendingIds.every(id => selected.has(id))
@@ -182,14 +182,14 @@ export default function PlanRequestsPage() {
               </div>
 
               {state === 'error' && (
-                <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 rounded-md bg-[#f8e9e3] text-[#9a3f22] text-sm">
+                <div role="alert" className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 rounded-md bg-[#fff0e2] text-[#9a4400] text-sm">
                   <span>Daftar permintaan belum bisa dimuat. Periksa koneksi, lalu muat ulang.</span>
                   <Button size="sm" variant="outline-danger" icon={RefreshCw} onClick={() => load(status, query)}>Muat ulang</Button>
                 </div>
               )}
 
               {selected.size > 0 && state === 'ready' && (
-                <div className="flex flex-wrap items-center gap-2.5 px-3 py-2.5 rounded-md bg-green-50 border border-green-200 text-sm">
+                <div className="flex flex-wrap items-center gap-2.5 px-3 py-2.5 rounded-md bg-green-100 border border-grey-200 text-sm">
                   <strong className="font-semibold">{selected.size} dipilih</strong>
                   <span className="text-secondary">· Durasi</span>
                   <DurationPicker value={bulkDays} onChange={setBulkDays} label="Durasi untuk semua yang dipilih" />
@@ -204,7 +204,7 @@ export default function PlanRequestsPage() {
                   <thead>
                     <tr className="text-left text-secondary text-xs uppercase tracking-wide">
                       <th className="p-2 w-8">
-                        <input type="checkbox" aria-label="Pilih semua yang menunggu" className="size-4 accent-[#3d7833]" disabled={!pendingIds.length || state !== 'ready'} checked={allChecked}
+                        <input type="checkbox" aria-label="Pilih semua yang menunggu" className="size-4 accent-green-700" disabled={!pendingIds.length || state !== 'ready'} checked={allChecked}
                           onChange={e => setSelected(e.target.checked ? new Set(pendingIds) : new Set())} />
                       </th>
                       <th className="p-2 font-semibold">User</th><th className="p-2 font-semibold">Diminta</th><th className="p-2 font-semibold">Aktivitas 30 hari</th>
@@ -218,7 +218,7 @@ export default function PlanRequestsPage() {
                     {state === 'ready' && rows.map(r => (
                       <tr key={r.id} className="border-t border-border align-top">
                         <td className="p-2.5">
-                          {r.status === 'requested' && <input type="checkbox" aria-label={`Pilih @${r.username}`} className="size-4 accent-[#3d7833]" checked={selected.has(r.id)}
+                          {r.status === 'requested' && <input type="checkbox" aria-label={`Pilih @${r.username}`} className="size-4 accent-green-700" checked={selected.has(r.id)}
                             onChange={e => setSelected(prev => { const n = new Set(prev); if (e.target.checked) n.add(r.id); else n.delete(r.id); return n })} />}
                         </td>
                         <td className="p-2.5">
@@ -233,7 +233,7 @@ export default function PlanRequestsPage() {
                         <td className="p-2.5">
                           {r.status === 'requested' ? (
                             <div className="flex flex-col gap-1.5">
-                              <span className="inline-flex items-center gap-1 text-xs font-semibold"><ShieldCheck size={14} className="text-[#305f29]" aria-hidden />{cap(r.planKey)}</span>
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold"><ShieldCheck size={14} className="text-success" aria-hidden />{cap(r.planKey)}</span>
                               <DurationPicker value={daysFor(r)} onChange={n => setDays(d => ({ ...d, [r.id]: n }))} label={`Durasi paket @${r.username}`} />
                             </div>
                           ) : r.status === 'paid' ? (
@@ -284,7 +284,7 @@ export default function PlanRequestsPage() {
                   ))}
                 </div>
                 <p className="text-xs text-secondary">Feedback dan rating: 30 hari terakhir.</p>
-                <Link href="/admin/reports?label=plan_feedback" className="text-sm font-semibold text-green-700 hover:underline">Lihat Feedback Paket di Laporan &amp; Helpdesk →</Link>
+                <Link href="/admin/reports?label=plan_feedback" className="text-sm font-semibold text-link hover:underline">Lihat Feedback Paket di Laporan &amp; Helpdesk →</Link>
               </div>
             ) : <Skeleton className="h-[160px] rounded-md" />}
           </Card>
@@ -300,10 +300,10 @@ export default function PlanRequestsPage() {
                     </Select>
                   ) : <strong className="text-base">{cap(settings.key)} · {settings.duration.value} hari · Gratis</strong>}
                   <span title={settings.active ? 'Paket tampil di app' : 'Paket tidak tampil di app; permintaan yang sudah masuk tetap bisa diproses'}
-                    className={cn('text-xs font-semibold px-2 py-0.5 rounded-full', settings.active ? 'bg-[#e2edde] text-[#305f29]' : 'bg-[#f3ecdf] text-[#4a4038]')}>
+                    className={cn('text-xs font-semibold px-2 py-0.5 rounded-full', settings.active ? 'bg-success-tint text-success' : 'bg-grey-100 text-ink-900')}>
                     {settings.active ? 'Aktif' : 'Nonaktif'}
                   </span>
-                  <Link href="/admin/premium" className="text-sm font-semibold text-green-700 hover:underline">Ubah di Daftar Paket</Link>
+                  <Link href="/admin/premium" className="text-sm font-semibold text-link hover:underline">Ubah di Daftar Paket</Link>
                 </div>
                 <fieldset className="border-0 m-0 p-0 flex flex-col gap-2.5">
                   <legend className="text-base font-semibold mb-1">Minta feedback</legend>
@@ -315,7 +315,7 @@ export default function PlanRequestsPage() {
                     <FormField label="Hari sebelum berakhir" htmlFor="fb-end"><Input id="fb-end" type="number" min={1} value={a.feedback.beforeEnd}
                       onChange={e => setSettings(s => s && { ...s, approval: { ...s.approval!, feedback: { ...s.approval!.feedback, beforeEnd: Math.round(Number(e.target.value) || 0) } } })} /></FormField>
                   </div>
-                  {a.feedback.day + a.feedback.beforeEnd >= settings.duration.value && <p className="text-xs text-[#4a4038]">Hanya feedback akhir yang akan muncul (durasi paket terlalu pendek).</p>}
+                  {a.feedback.day + a.feedback.beforeEnd >= settings.duration.value && <p className="text-xs text-[#1b1f1b]">Hanya feedback akhir yang akan muncul (durasi paket terlalu pendek).</p>}
                 </fieldset>
                 <FormField label="Jeda minta lagi setelah ditolak (hari)" htmlFor="cooldown"><Input id="cooldown" type="number" min={0} value={a.cooldownDays}
                   onChange={e => setSettings(s => s && { ...s, approval: { ...s.approval!, cooldownDays: Math.round(Number(e.target.value) || 0) } })} /></FormField>

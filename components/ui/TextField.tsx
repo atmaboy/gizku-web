@@ -26,11 +26,12 @@ export default function TextField({
   return (
     <div className="mb-3.5">
       {label ? (
-        <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-1.5">{label}</div>
+        <div className="text-sm font-semibold text-primary mb-1.5">{label}</div>
       ) : null}
       <div
-        className={`flex items-center gap-2.5 h-11 rounded-lg px-3.5 box-border ${readOnly ? 'bg-muted' : 'bg-sunken'}`}
-        style={{ boxShadow: hasError ? 'inset 0 0 0 1.5px var(--color-danger)' : 'var(--shadow-hairline)' }}
+        className={`flex items-center gap-2.5 h-[52px] rounded-lg px-3.5 box-border ${readOnly ? 'bg-muted' : 'bg-surface'} ${
+          hasError ? 'shadow-[inset_0_0_0_2px_var(--color-danger)]' : 'shadow-[inset_0_0_0_2px_var(--color-border-default)] focus-within:shadow-[inset_0_0_0_2px_var(--color-bg-brand)]'
+        }`}
       >
         {leadingIcon}
         <input
@@ -50,7 +51,7 @@ export default function TextField({
           </button>
         ) : null}
       </div>
-      {errorText ? <div className="text-xs text-danger mt-1">{errorText}</div> : null}
+      {errorText ? <div className="text-xs text-danger-text mt-1">{errorText}</div> : null}
     </div>
   )
 }

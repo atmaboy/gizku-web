@@ -4,94 +4,134 @@
 
 /* ══════════════════════════════════════════════
    GIZKU DESIGN SYSTEM — TOKENS
-   Earthy palette (brand green + cream/clay/bark neutrals) + Inter type scale.
+   Palet 2.0 (hijau segar, lemon, oranye, biru) + skala huruf Inter.
    Mirrors gizku-mobile/src/theme/* and the Gizku Design System HTML prototypes.
    Light mode only — no dark variant.
    ══════════════════════════════════════════════ */
 
 :root {
-  /* Brand green — derived from the Gizku bowl mark */
-  --green-50:  #f2f7f0;
-  --green-100: #e2edde;
-  --green-200: #c3dbba;
-  --green-300: #9fc494;
-  --green-400: #7bab6d;
-  --green-500: #4f9142;
-  --green-600: #3d7833; /* logo green */
-  --green-700: #305f29;
-  --green-800: #254a20;
-  --green-900: #1c3818;
-
-  /* Earthy warm neutrals (cream / clay / bark) */
-  --sand-25:  #fdfbf7;
-  --sand-50:  #faf6ef;
-  --sand-100: #f3ecdf;
-  --sand-200: #e7dcc7;
-  --sand-300: #d5c5a8;
-  --sand-400: #b7a382;
-  --clay-500: #8a7862;
-  --clay-600: #6b5c4a;
-  --bark-700: #4a4038;
-  --bark-800: #332b25;
-  --bark-900: #241e19;
-
-  /* Accents — nutrient/data highlights, used sparingly */
-  --accent-tomato: #c1603f; /* protein */
-  --accent-honey:  #d99b3f; /* carbs */
-  --accent-sage:   #6f9b7c; /* fat */
-  --accent-rose:   #c25b58; /* danger / alerts */
-
-  /* Base */
+  --green-700: #147a3d;
+  --green-600: #23874b;
+  --green-800: #0e6331;
+  --green-300: #97dfb1;
+  --green-100: #e2f5e9;
+  --green-50: #e6f7ec;
+  --lemon-500: #ffe45c;
+  --lemon-300: #ffee9e;
+  --orange-500: #ff9a3c;
+  --orange-300: #ffd08f;
+  --orange-100: #fff0e2;
+  --orange-800: #9a4400;
+  --blue-600: #2474d6;
+  --blue-700: #1a5fb8;
+  --blue-200: #bcdcff;
+  --blue-100: #e7f1fd;
+  --ink-900: #1b1f1b;
+  --ink-600: #5a605a;
+  --ink-500: #676d67;
+  --grey-300: #cdd2ca;
+  --grey-200: #e3e6e1;
+  --grey-100: #eef0ec;
+  --grey-50: #f5f6f4;
   --white: #ffffff;
-  --black: #1c1815;
+  --color-bg-page: var(--white);
+  --color-bg-surface: var(--white);
+  --color-bg-sunken: var(--grey-50);
+  --color-bg-muted: var(--grey-100);
+  --color-bg-brand: var(--green-700);
+  --color-bg-brand-hover: var(--green-800);
+  --color-bg-brand-tint: var(--green-100);
+  --color-bg-accent: var(--lemon-500);
+  --color-bg-premium: var(--orange-500);
+  --color-bg-premium-tint: var(--orange-100);
+  --color-bg-info-tint: var(--blue-100);
+  --color-bg-success-tint: var(--green-100);
+  --color-bg-warning-tint: #fff6dc;
+  --color-bg-danger-tint: #fdeceb;
+  --color-bg-toast: #22261f;
+  --color-bg-inverse: var(--green-700);
+  --color-bg-inverse-raised: var(--green-800);
+  --color-bg-active-tile: var(--green-700);
+  --color-bg-scrim: rgba(14,28,12,0.62);
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-600);
+  --color-text-tertiary: var(--ink-500);
+  --color-text-link: var(--blue-700);
+  --color-text-link-oninverse: var(--lemon-300);
+  --color-text-info: var(--blue-700);
+  --color-text-success: #17663a;
+  --color-text-premium: var(--orange-800);
+  --color-text-onpremium: #2e1500;
+  --color-text-danger: #b02a26;
+  --color-text-onbrand: var(--white);
+  --color-text-onaccent: var(--ink-900);
+  --color-text-oninverse: var(--white);
+  --color-text-oninverse-soft: var(--green-50);
+  --color-border-default: var(--grey-200);
+  --color-border-strong: var(--grey-300);
+  --color-border-focus: var(--blue-600);
+  --color-icon-default: var(--ink-900);
+  --color-icon-secondary: var(--ink-600);
+  --color-icon-brand: var(--green-700);
+  --color-icon-info: var(--blue-600);
+  --color-icon-premium: var(--orange-500);
+  --color-icon-active: var(--lemon-500);
+  --color-icon-onbrand: var(--white);
+  --color-icon-disabled: #a9aea8;
+  --color-protein: #e8622a;
+  --color-carbs: #f0b01e;
+  --color-fat: var(--blue-600);
+  --color-protein-on-dark: #ffc2a3;
+  --color-carbs-on-dark: #ffe27a;
+  --color-fat-on-dark: var(--blue-200);
+  --color-chart-on: var(--lemon-500);
+  --color-chart-under: var(--green-300);
+  --color-chart-over: #ffb98a;
+  --color-chart-running: var(--green-800);
+  --color-danger-strong: #cf3b36;
+  --color-danger-on-dark: #ff8a80;
+  --color-success-on-dark: #8edb9f;
+  --color-info-on-dark: #8cc0ff;
+  --color-warning-fill: #f0b01e;
+  --color-warning-text: #7a5400;
+  --shadow-hairline: inset 0 0 0 1px #e3e6e1;
+  --shadow-sm: 0px 1px 3px 0px rgba(28,56,24,0.08);
+  --shadow-md: 0px 4px 16px 0px rgba(28,56,24,0.10);
+  --shadow-nav: 0px 10px 28px 0px rgba(28,56,24,0.16);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-card: 22px;
+  --radius-2xl: 26px;
+  --radius-pill: 1000px;
+  --radius-xs: 4px;
+  --radius-circle: 50%;
+
+  /* Nama lama yang masih dipakai kode. Nilainya mengikuti palet 2.0. */
+  --color-bg-dialog: var(--white);
+  --color-border-brand: var(--green-700);
+  --color-text-brand: var(--green-700);
+  --color-text-link-hover: var(--green-800);
+  --color-nav-glass: rgba(255,255,255,0.88);
+  --color-kcal: var(--green-700);
+  --color-success: var(--green-700);
+  --color-warning: var(--color-warning-fill);
+  --color-danger: var(--color-danger-strong);
+  --shadow-hairline-strong: inset 0 0 0 1px var(--color-border-strong);
+  --shadow-xs: 0px 1px 2px 0px rgba(28,56,24,0.05);
+  --shadow-card: 0 0 1px rgba(28,56,24,0.18), 0 1px 3px rgba(28,56,24,0.10);
+
+  --color-danger-border: #f3b9b6;
+  --color-warning-border: #f2d488;
+
+  /* Potongan makro di logo dan loader tetap warna logo */
+  --logo-protein: #c1603f;
+  --logo-carbs: #d99b3f;
+  --logo-fat: #6f9b7c;
+
+  /* Tidak diganti oleh palet 2.0: huruf, jarak, dan ukuran kerangka */
   --tg-blue: #26a5e4;
-
-  /* ===== Semantic aliases ===== */
-  --color-bg-page:        var(--sand-25);
-  --color-bg-surface:     var(--white);
-  --color-bg-sunken:      var(--sand-50);
-  --color-bg-muted:       var(--sand-100);
-  --color-bg-brand:       var(--green-600);
-  --color-bg-brand-hover: var(--green-700);
-  --color-bg-brand-tint:  var(--green-50);
-  --color-bg-inverse:     var(--bark-900);
-  --color-bg-dialog:      var(--green-50);
-  --color-bg-scrim:       rgba(36,30,25,0.32);
-
-  --color-text-primary:   var(--bark-900);
-  --color-text-secondary: var(--clay-600);
-  --color-text-tertiary:  var(--sand-400);
-  --color-text-onbrand:   var(--white);
-  --color-text-brand:     var(--green-700);
-  --color-text-link:      var(--green-700);
-  --color-text-link-hover:var(--green-800);
-
-  --color-border-default: var(--sand-200);
-  --color-border-strong:  var(--sand-300);
-  --color-border-brand:   var(--green-500);
-
-  --color-icon-default:   var(--bark-900);
-  --color-icon-secondary: var(--clay-600);
-  --color-icon-onbrand:   var(--white);
-  --color-icon-brand:     var(--green-600);
-  /* State ikon (icon set gaya B) + kaca nav */
-  --color-icon-active:     var(--green-700);
-  --color-bg-active-tile:  var(--green-100);
-  --color-icon-disabled:   var(--sand-400);
-  --color-nav-glass:       rgba(255,255,255,0.8);
-
-  --color-success: var(--green-600);
-  --color-warning: var(--accent-honey);
-  --color-danger:  var(--accent-rose);
-  --color-danger-strong: #a84744;
-
-  /* Nutrient/data accents */
-  --color-kcal:    var(--green-600);
-  --color-protein: var(--accent-tomato);
-  --color-carbs:   var(--accent-honey);
-  --color-fat:     var(--accent-sage);
-
-  /* Typography */
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --text-2xs: 10px;
   --text-xs:  12px;
@@ -106,8 +146,6 @@
   --leading-normal: 1.5;
   --tracking-tight: -0.02em;
   --tracking-snug: -0.01em;
-
-  /* Spacing */
   --space-1: 2px;
   --space-2: 4px;
   --space-3: 6px;
@@ -120,35 +158,9 @@
   --space-10: 32px;
   --space-11: 44px;
   --space-12: 48px;
-
-  /* Radius */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 18px;
-  --radius-2xl: 24px;
-  --radius-pill: 1000px;
-  --radius-circle: 50%;
-
-  /* Elevation — mostly hairline borders instead of heavy shadows */
-  --shadow-hairline: inset 0 0 0 1px var(--color-border-default);
-  --shadow-hairline-strong: inset 0 0 0 1px var(--color-border-strong);
-  --shadow-xs: 0px 1px 2px 0px rgba(36,30,25,0.05);
-  --shadow-sm: 0px 1px 3px 0px rgba(36,30,25,0.08);
-  --shadow-md: 0px 4px 16px 0px rgba(36,30,25,0.10);
-
-  /* --- Admin additions (derived from Gizku accents) --- */
-  --honey-50:  #fbf1e0;  /* alert warning bg */
-  --honey-100: #f7e8cf;  /* info-box icon tint, "honeysoft" badge */
-  --honey-300: #ecc98f;  /* alert warning border */
-  --rose-50:   #f8e7e6;  /* alert danger bg */
-  --rose-300:  #e3b1af;  /* alert danger border */
-  --rose-600:  #b04f4c;  /* danger text & danger button — 5.16:1 on white */
   --tg-50:     #dff1fa;  /* Telegram user avatar */
   --tg-700:    #1b6f99;
   --android:   #3ddc84;  /* "Android" source dot in the history timeline */
-  --shadow-card: 0 0 1px rgba(36,30,25,0.18), 0 1px 3px rgba(36,30,25,0.10);
   --sidebar-w: 250px;
   --navbar-h:  57px;
 }
@@ -245,10 +257,10 @@
 .faq-answer strong { color: var(--color-text-primary); }
 
 /* Landing Builder preview — outline of the section being edited. */
-.lb-editing { position: relative; outline: 2px dashed var(--green-600); outline-offset: -6px; }
+.lb-editing { position: relative; outline: 2px dashed var(--green-700); outline-offset: -6px; }
 .lb-editing-label {
   position: absolute; top: 8px; left: 12px; z-index: 30;
-  background: var(--green-600); color: var(--white);
+  background: var(--green-700); color: var(--white);
   font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
   padding: 3px 8px; border-radius: var(--radius-sm);
 }
@@ -264,19 +276,19 @@
   background: var(--color-nav-glass);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
-  border: 1px solid rgba(231, 220, 199, 0.9);
-  box-shadow: 0 10px 30px rgba(36, 30, 25, 0.14);
+  border: 1px solid rgba(227, 230, 225, 0.9);
+  box-shadow: var(--shadow-nav);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .gz-nav-pill { background: rgba(255, 255, 255, 0.94); }
 }
 .gz-camera {
-  background: var(--color-bg-brand);
-  box-shadow: 0 8px 20px rgba(36, 30, 25, 0.18);
+  background: var(--color-bg-accent);
+  box-shadow: var(--shadow-nav);
   transition: transform 120ms ease-out, background-color 150ms ease;
 }
-.gz-camera:hover { background: var(--color-bg-brand-hover); }
-.gz-camera:focus-visible, .gz-press:focus-visible { outline: 3px solid rgba(79, 145, 66, .55); outline-offset: 3px; }
+.gz-camera:hover { background: var(--lemon-300); }
+.gz-camera:focus-visible, .gz-press:focus-visible { outline: 3px solid var(--color-border-focus); outline-offset: 3px; }
 .gz-press { transition: transform 120ms ease-out; }
 .gz-press:active { transform: scale(0.96); }
 

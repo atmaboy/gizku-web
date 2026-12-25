@@ -3,8 +3,8 @@ import { cn } from '@/lib/utils'
 
 const OUTLINE = {
   brand:   'border-t-[3px] border-t-brand',
-  warning: 'border-t-[3px] border-t-honey-500',
-  danger:  'border-t-[3px] border-t-rose-500',
+  warning: 'border-t-[3px] border-t-warning',
+  danger:  'border-t-[3px] border-t-danger',
 } as const
 
 export function Card({
@@ -62,7 +62,7 @@ export function CardTool({ icon: Icon, label, onClick, className, disabled }: {
       disabled={disabled}
       className={cn(
         'inline-flex items-center justify-center w-[30px] h-[30px] max-lg:w-10 max-lg:h-10 rounded-sm text-secondary hover:bg-muted hover:text-primary transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50 disabled:cursor-not-allowed',
         className,
       )}
     >

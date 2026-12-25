@@ -24,9 +24,9 @@ export default function CtaForm() {
         value={x.bg}
         onChange={bg => set({ bg })}
         options={[
-          { value: 'green', label: 'Hijau', swatch: 'bg-green-600' },
-          { value: 'dark', label: 'Gelap', swatch: 'bg-bark-900' },
-          { value: 'sand', label: 'Sand', swatch: 'bg-sand-100' },
+          { value: 'green', label: 'Hijau', swatch: 'bg-green-700' },
+          { value: 'dark', label: 'Gelap', swatch: 'bg-ink-900' },
+          { value: 'sand', label: 'Sand', swatch: 'bg-grey-100' },
         ]}
       />
       <Group title="Badge download">
@@ -43,13 +43,13 @@ export default function CtaForm() {
                     <label className="flex items-center gap-2.5 text-base text-primary cursor-pointer">
                       <input
                         type="checkbox"
-                        className="w-4 h-4 accent-[var(--green-600)]"
+                        className="w-4 h-4 accent-[var(--green-700)]"
                         checked={x.badges.includes(k)}
                         onChange={e => set({ badges: e.target.checked ? STORE_KEYS.filter(s => s === k || x.badges.includes(s)) : x.badges.filter(b => b !== k) })}
                       />
                       {STORE_LABEL[k]}
                     </label>
-                    <span className={ok ? 'text-sm font-semibold text-green-700' : 'text-sm text-secondary'}>
+                    <span className={ok ? 'text-sm font-semibold text-success' : 'text-sm text-secondary'}>
                       {ok ? 'Tautan terisi' : st.url.trim() ? 'Nonaktif di Pengaturan global' : 'Tautan kosong'}
                     </span>
                   </li>

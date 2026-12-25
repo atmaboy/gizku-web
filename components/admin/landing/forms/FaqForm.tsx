@@ -65,7 +65,7 @@ export default function FaqForm() {
                   aside={<CharCounter n={len} max={LIMITS.answer} />}
                 />
                 <label className="flex items-center gap-2.5 text-base text-primary cursor-pointer min-h-11">
-                  <input type="checkbox" className="w-4 h-4 accent-[var(--green-600)]" checked={it.openDefault} onChange={e => setItem(it.id, { openDefault: e.target.checked })} />
+                  <input type="checkbox" className="w-4 h-4 accent-[var(--green-700)]" checked={it.openDefault} onChange={e => setItem(it.id, { openDefault: e.target.checked })} />
                   Terbuka saat halaman dimuat
                 </label>
                 <div className="flex items-center justify-between gap-3">

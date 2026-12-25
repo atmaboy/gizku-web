@@ -12,9 +12,9 @@ import ImageUploader from '../ImageUploader'
 const SITE_HOST = (process.env.NEXT_PUBLIC_APP_URL || 'https://gizku.com').replace(/^https?:\/\//, '').replace(/\/$/, '')
 
 const STORES: { key: StoreKey; label: string; placeholder: string; tile: string }[] = [
-  { key: 'appStore', label: 'App Store', placeholder: 'https://apps.apple.com/app/[id-aplikasi]', tile: 'bg-bark-900 text-white' },
-  { key: 'googlePlay', label: 'Google Play', placeholder: 'https://play.google.com/store/apps/details?id=[package]', tile: 'bg-bark-900 text-white' },
-  { key: 'telegram', label: 'Telegram bot', placeholder: 'https://t.me/[username_bot]', tile: 'bg-green-50 text-green-700' },
+  { key: 'appStore', label: 'App Store', placeholder: 'https://apps.apple.com/app/[id-aplikasi]', tile: 'bg-ink-900 text-white' },
+  { key: 'googlePlay', label: 'Google Play', placeholder: 'https://play.google.com/store/apps/details?id=[package]', tile: 'bg-ink-900 text-white' },
+  { key: 'telegram', label: 'Telegram bot', placeholder: 'https://t.me/[username_bot]', tile: 'bg-green-100 text-green-700' },
 ]
 
 export default function SettingsForm() {
@@ -28,7 +28,7 @@ export default function SettingsForm() {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
       <div className="flex flex-col gap-5">
-        <div className="rounded-md border border-green-200 bg-green-50 px-4 py-3.5 flex flex-wrap items-center gap-3">
+        <div className="rounded-md border border-grey-200 bg-green-100 px-4 py-3.5 flex flex-wrap items-center gap-3">
           <p className="flex-1 min-w-[220px] text-base text-green-800 leading-normal m-0">
             Halaman ini hanya untuk setelan yang dipakai lintas section. Menu navigasi & tombol header diatur di section <strong>Header & Navigasi</strong>.
           </p>
@@ -86,7 +86,7 @@ export default function SettingsForm() {
             <div aria-label="Pratinjau hasil Google" className="rounded-md border border-border px-4 py-3">
               <p className="text-xs text-secondary m-0">{SITE_HOST}</p>
               <p className="text-[18px] leading-snug text-tgc-700 m-0 truncate">{s.seo.title || 'Judul halaman'}</p>
-              <p className={cn('text-sm leading-normal m-0 line-clamp-2', descOver ? 'text-bark-800' : 'text-secondary')}>
+              <p className={cn('text-sm leading-normal m-0 line-clamp-2', descOver ? 'text-ink-900' : 'text-secondary')}>
                 {s.seo.description.length > LIMITS.seoDescription ? `${s.seo.description.slice(0, LIMITS.seoDescription - 3)}...` : s.seo.description}
               </p>
             </div>

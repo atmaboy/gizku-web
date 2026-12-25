@@ -409,7 +409,7 @@ export default function TelegramAdminPage() {
                 <div key={label} className="text-center">
                   <div className={cn('font-bold text-md tabular-nums', cls)}>{value}</div>
                   <div className="text-xs text-secondary">{unit}</div>
-                  <div className="text-sm text-bark-700 mt-0.5">{label}</div>
+                  <div className="text-sm text-ink-900 mt-0.5">{label}</div>
                 </div>
               ))}
             </div>

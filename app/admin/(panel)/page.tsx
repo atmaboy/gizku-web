@@ -124,7 +124,7 @@ export default async function AdminDashboard() {
               striped
               columns={[
                 { key: 'u', header: 'Username', render: u => (
-                  <TrackedLink href={`/admin/users/${u.id}`} className="flex items-center gap-2.5 font-semibold text-link hover:text-green-800">
+                  <TrackedLink href={`/admin/users/${u.id}`} className="flex items-center gap-2.5 font-semibold text-link hover:text-blue-700">
                     <Avatar name={u.username} size={30} />{u.username}
                   </TrackedLink>
                 ) },
@@ -167,7 +167,7 @@ export default async function AdminDashboard() {
                   <span title={menuLabel(m.dishNames)} className={cn('block truncate', m.dishNames?.length ? 'font-semibold' : 'italic text-secondary')}>{menuLabel(m.dishNames)}</span>
                 ) },
                 { key: 'u', header: 'Username', render: m => m.userId
-                  ? <TrackedLink href={`/admin/riwayat/${m.userId}`} className="flex items-center gap-2.5 font-semibold text-link hover:text-green-800 whitespace-nowrap"><Avatar name={m.username} size={30} />{m.username}</TrackedLink>
+                  ? <TrackedLink href={`/admin/riwayat/${m.userId}`} className="flex items-center gap-2.5 font-semibold text-link hover:text-blue-700 whitespace-nowrap"><Avatar name={m.username} size={30} />{m.username}</TrackedLink>
                   : <span className="text-secondary">—</span> },
                 { key: 't', header: 'Tanggal Log', className: 'text-secondary whitespace-nowrap', render: m => fmtDateTime(m.loggedAt) },
                 { key: 'k', header: 'Total Kalori', align: 'right', className: 'font-semibold whitespace-nowrap', render: m => `${fmtNum(m.totalCalories)} kcal` },
@@ -194,8 +194,8 @@ export default async function AdminDashboard() {
             <ul className="list-none m-0 p-0">
               {QUICK_LINKS.map(l => (
                 <li key={l.href} className="border-t border-border first:border-t-0">
-                  <TrackedLink href={l.href} className="flex items-center gap-3 px-4 py-3 min-h-11 hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500">
-                    <span aria-hidden className="w-9 h-9 rounded-sm bg-green-50 text-brand flex items-center justify-center shrink-0"><l.icon size={18} /></span>
+                  <TrackedLink href={l.href} className="flex items-center gap-3 px-4 py-3 min-h-11 hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600">
+                    <span aria-hidden className="w-9 h-9 rounded-sm bg-green-100 text-brand flex items-center justify-center shrink-0"><l.icon size={18} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-base font-semibold text-primary">{l.title}</span>
                       <span className="block text-xs text-secondary truncate">{l.sub}</span>

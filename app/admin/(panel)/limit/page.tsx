@@ -283,8 +283,8 @@ export default function AdminLimitPage() {
             onClick={() => changeStatusFilter(s.value)}
             className={cn(
               'inline-flex items-center gap-1.5 shrink-0 min-h-8 max-lg:min-h-10 px-3 rounded-pill border text-sm font-medium whitespace-nowrap transition-colors',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-              active ? 'bg-brand text-white border-brand' : 'bg-surface text-bark-800 border-border-strong hover:bg-muted',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+              active ? 'bg-brand text-white border-brand' : 'bg-surface text-ink-900 border-border-strong hover:bg-muted',
             )}
           >
             <s.icon size={14} aria-hidden />
@@ -333,7 +333,7 @@ export default function AdminLimitPage() {
           />
 
           {detail.note && (
-            <p className="text-base text-bark-700 italic bg-sunken rounded-sm p-3">“{detail.note}”</p>
+            <p className="text-base text-ink-900 italic bg-sunken rounded-sm p-3">“{detail.note}”</p>
           )}
 
           {detail.status === 'rejected' && (
@@ -362,7 +362,7 @@ export default function AdminLimitPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Buka bukti transfer ukuran penuh"
-                className="block rounded-sm overflow-hidden border border-border bg-muted hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+                className="block rounded-sm overflow-hidden border border-border bg-muted hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={detail.proofImageUrl} alt="Bukti transfer (klik untuk perbesar)" className="w-full h-[150px] object-cover" />
@@ -447,14 +447,14 @@ export default function AdminLimitPage() {
                       rowKey={r => r.id}
                       loading={listLoading}
                       emptyState={<EmptyState icon={Inbox} title="Belum ada request." />}
-                      rowClassName={r => selectedId === r.id ? 'bg-green-50 hover:bg-green-50' : undefined}
+                      rowClassName={r => selectedId === r.id ? 'bg-green-100 hover:bg-grey-50' : undefined}
                       columns={[
                         { key: 'u', header: 'User', render: r => (
                           <button
                             type="button"
                             onClick={() => selectRequest(r.id)}
                             aria-pressed={selectedId === r.id}
-                            className={cn('flex items-center gap-2 text-left hover:text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded-xs', r.status === 'pending' ? 'font-bold' : 'font-medium')}
+                            className={cn('flex items-center gap-2 text-left hover:text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xs', r.status === 'pending' ? 'font-bold' : 'font-medium')}
                           >
                             <Avatar name={r.userName} size={28} />{r.userName}
                           </button>
@@ -473,7 +473,7 @@ export default function AdminLimitPage() {
                       <ListRow
                         key={r.id}
                         onClick={() => selectRequest(r.id)}
-                        className={selectedId === r.id ? 'bg-green-50' : undefined}
+                        className={selectedId === r.id ? 'bg-green-100' : undefined}
                         leading={<Avatar name={r.userName} size={36} />}
                         title={r.userName}
                         meta={`${r.tierLabel} · ${fmtDateTime(r.submittedAt)}`}
@@ -529,8 +529,8 @@ export default function AdminLimitPage() {
                             aria-pressed={active}
                             onClick={() => { setLedgerUserName(u.name); loadUserLedger(u.userId, 1) }}
                             className={cn(
-                              'w-full text-left px-3 py-2.5 rounded-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-                              active ? 'border-2 border-brand bg-green-50' : 'border-border hover:bg-muted',
+                              'w-full text-left px-3 py-2.5 rounded-sm border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+                              active ? 'border-2 border-brand bg-green-100' : 'border-border hover:bg-muted',
                             )}
                           >
                             <p className="text-base font-semibold text-primary">{u.name}</p>
@@ -575,7 +575,7 @@ export default function AdminLimitPage() {
                       ) },
                       { key: 'b', header: 'Sebelum', align: 'right', className: 'text-secondary', render: r => r.before },
                       { key: 'c', header: 'Perubahan', align: 'right', render: r => (
-                        <span className={cn('font-semibold', r.delta >= 0 ? 'text-green-700' : 'text-bark-800')}>{r.delta >= 0 ? `+${r.delta}` : `−${Math.abs(r.delta)}`}</span>
+                        <span className={cn('font-semibold', r.delta >= 0 ? 'text-success' : 'text-ink-900')}>{r.delta >= 0 ? `+${r.delta}` : `−${Math.abs(r.delta)}`}</span>
                       ) },
                       { key: 'a', header: 'Sesudah', align: 'right', className: 'font-semibold', render: r => r.after },
                     ]}
@@ -634,7 +634,7 @@ export default function AdminLimitPage() {
                             <td className="px-3 py-2 border-t border-border text-secondary tabular-nums pt-4">{i + 1}</td>
                             <td className="px-3 py-2 border-t border-border">
                               <Input aria-label={`Nama tier ${i + 1}`} value={t.label} onChange={e => updateTierField(i, 'label', e.target.value)} />
-                              {i === tierOrderErrorIdx && <p className="text-sm text-rose-600 mt-1.5">{tierOrderError}</p>}
+                              {i === tierOrderErrorIdx && <p className="text-sm text-danger-text mt-1.5">{tierOrderError}</p>}
                             </td>
                             <td className="px-3 py-2 border-t border-border">
                               <Input aria-label={`Tambahan per hari tier ${i + 1}`} type="number" min={1} value={t.addPerDay} invalid={i === tierOrderErrorIdx} onChange={e => updateTierField(i, 'addPerDay', Number(e.target.value))} />
@@ -668,7 +668,7 @@ export default function AdminLimitPage() {
                             <Input id={`tier-m-price-${i}`} type="number" inputMode="numeric" min={0} step={1000} value={t.price} onChange={e => updateTierField(i, 'price', Number(e.target.value))} />
                           </FormField>
                         </div>
-                        {i === tierOrderErrorIdx && <p className="text-sm text-rose-600 mt-1.5">{tierOrderError}</p>}
+                        {i === tierOrderErrorIdx && <p className="text-sm text-danger-text mt-1.5">{tierOrderError}</p>}
                       </div>
                     ))}
                   </div>
@@ -714,7 +714,7 @@ export default function AdminLimitPage() {
           </>
         }
       >
-        <p className="text-base text-bark-700 leading-normal">
+        <p className="text-base text-ink-900 leading-normal">
           Perubahan rekening tujuan, tier paket, atau status fitur akan langsung berlaku bagi semua user. Pastikan data sudah benar sebelum menyimpan.
         </p>
       </Modal>

@@ -52,7 +52,7 @@ export default function HeroForm() {
         <ul className="m-0 p-0 list-none flex flex-wrap gap-2">
           {x.benefits.map((b, i) => (
             <li key={`${b}-${i}`} className="inline-flex items-center gap-1 pl-3 pr-1 min-h-9 rounded-sm bg-sunken border border-border text-base text-primary">
-              <span className={b.length > LIMITS.benefit ? 'text-rose-600' : undefined}>{b}</span>
+              <span className={b.length > LIMITS.benefit ? 'text-danger-text' : undefined}>{b}</span>
               <button type="button" aria-label={`Hapus poin ${b}`} onClick={() => set({ benefits: x.benefits.filter((_, j) => j !== i) })} className="w-8 h-8 inline-flex items-center justify-center rounded-sm text-secondary hover:bg-muted hover:text-primary">
                 <X size={14} aria-hidden />
               </button>

@@ -8,9 +8,9 @@ export function Spinner({ size = 16, color = 'currentColor', className = '' }: {
 }
 
 const SLICES = [
-  { d: 'M12 12L12.00 7.40A4.6 4.6 0 0 1 15.98 14.30z', color: 'var(--accent-tomato)', delay: '0ms' },
-  { d: 'M12 12L15.98 14.30A4.6 4.6 0 0 1 8.02 14.30z', color: 'var(--accent-honey)', delay: '200ms' },
-  { d: 'M12 12L8.02 14.30A4.6 4.6 0 0 1 12.00 7.40z', color: 'var(--accent-sage)', delay: '400ms' },
+  { d: 'M12 12L12.00 7.40A4.6 4.6 0 0 1 15.98 14.30z', color: 'var(--logo-protein)', delay: '0ms' },
+  { d: 'M12 12L15.98 14.30A4.6 4.6 0 0 1 8.02 14.30z', color: 'var(--logo-carbs)', delay: '200ms' },
+  { d: 'M12 12L8.02 14.30A4.6 4.6 0 0 1 12.00 7.40z', color: 'var(--logo-fat)', delay: '400ms' },
 ]
 
 /** Loader halaman penuh: cincin berputar + tiga potong makro menyala bergantian. */

@@ -415,7 +415,7 @@ function BetaOptinSection({
     <Card icon={Smartphone} title="Closed Beta Tester Android">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="flex flex-col gap-3">
-          <p className="text-base text-bark-700 leading-normal">Tampilkan opsi opt-in program closed tester Android pada halaman registrasi user.</p>
+          <p className="text-base text-ink-900 leading-normal">Tampilkan opsi opt-in program closed tester Android pada halaman registrasi user.</p>
           <Switch checked={content.enabled} onChange={toggleEnabled} label="Aktifkan opsi opt-in" />
           <Alert variant={content.enabled ? 'info' : 'light'}>
             {content.enabled ? 'Aktif — opsi ini muncul di halaman registrasi.' : 'Nonaktif — opsi ini disembunyikan sepenuhnya dari halaman registrasi.'}
@@ -430,7 +430,7 @@ function BetaOptinSection({
                 {(['id', 'en'] as const).map((l, i) => (
                   <button
                     key={l} type="button" aria-pressed={previewLang === l} onClick={() => setPreviewLang(l)}
-                    className={`min-h-8 max-lg:min-h-10 px-2.5 text-xs font-semibold border ${i === 0 ? 'rounded-l-sm' : '-ml-px rounded-r-sm'} ${previewLang === l ? 'bg-brand text-white border-brand' : 'bg-surface text-bark-800 border-border-strong hover:bg-muted'}`}
+                    className={`min-h-8 max-lg:min-h-10 px-2.5 text-xs font-semibold border ${i === 0 ? 'rounded-l-sm' : '-ml-px rounded-r-sm'} ${previewLang === l ? 'bg-brand text-white border-brand' : 'bg-surface text-ink-900 border-border-strong hover:bg-muted'}`}
                   >
                     {l.toUpperCase()}
                   </button>
@@ -442,14 +442,14 @@ function BetaOptinSection({
           <div className="bg-surface rounded-md border border-border p-3.5">
             <p className="text-base font-bold text-primary mb-1.5">{preview.title || <span className="italic text-secondary font-normal">Belum diisi</span>}</p>
             {preview.points.length > 0 ? (
-              <ol className="list-decimal pl-5 text-sm text-bark-700 leading-normal space-y-0.5">
+              <ol className="list-decimal pl-5 text-sm text-ink-900 leading-normal space-y-0.5">
                 {preview.points.map((p, i) => <li key={i}>{p}</li>)}
               </ol>
             ) : (
               <p className="text-sm italic text-secondary">Belum ada poin syarat &amp; ketentuan</p>
             )}
             {preview.callout && (
-              <p className="mt-2.5 px-3 py-2 rounded-sm bg-green-50 border border-green-200 text-sm text-green-800">{preview.callout}</p>
+              <p className="mt-2.5 px-3 py-2 rounded-sm bg-green-100 border border-grey-200 text-sm text-success">{preview.callout}</p>
             )}
           </div>
           <p className="text-xs text-secondary mt-2.5">Terakhir diubah: {updatedAtLabel}</p>

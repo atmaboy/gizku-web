@@ -23,7 +23,7 @@ export default function Pagination({ page, totalPages, onPage, hrefPattern, labe
 }) {
   const hrefFor = hrefPattern ? (p: number) => hrefPattern.replace('__PAGE__', String(p)) : undefined
   const total = Math.max(1, totalPages)
-  const item = 'inline-flex items-center justify-center min-w-8 h-8 px-2.5 border border-border-strong -ml-px text-sm bg-surface text-link transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:z-10 relative'
+  const item = 'inline-flex items-center justify-center min-w-8 h-8 px-2.5 border border-border-strong -ml-px text-sm bg-surface text-link transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:z-10 relative'
   const disabledCls = 'text-tertiary cursor-not-allowed pointer-events-none'
 
   function Ctl({ p, disabled, children, className: c, ariaLabel, current }: { p: number; disabled?: boolean; children: React.ReactNode; className?: string; ariaLabel?: string; current?: boolean }) {
@@ -38,7 +38,7 @@ export default function Pagination({ page, totalPages, onPage, hrefPattern, labe
     )
   }
 
-  const mobileBtn = 'inline-flex items-center justify-center gap-1 min-h-11 px-3 rounded-sm border border-border-strong bg-surface text-base font-medium text-bark-800'
+  const mobileBtn = 'inline-flex items-center justify-center gap-1 min-h-11 px-3 rounded-sm border border-border-strong bg-surface text-base font-medium text-ink-900'
 
   function MobileCtl({ p, disabled, children, ariaLabel }: { p: number; disabled: boolean; children: React.ReactNode; ariaLabel: string }) {
     if (hrefFor && !disabled) return <Link prefetch={false} href={hrefFor(p)} className={mobileBtn} aria-label={ariaLabel}>{children}</Link>

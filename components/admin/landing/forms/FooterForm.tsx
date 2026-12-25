@@ -35,7 +35,7 @@ export default function FooterForm() {
           renderItem={(s, handle) => (
             <div className="flex items-center gap-2">
               <DragHandle label={`Urutkan ${SOCIAL_LABELS[s.platform]}`} {...handle} />
-              <span aria-hidden className="w-10 h-10 rounded-full bg-bark-900 text-sand-200 inline-flex items-center justify-center shrink-0">
+              <span aria-hidden className="w-10 h-10 rounded-full bg-ink-900 text-grey-200 inline-flex items-center justify-center shrink-0">
                 <SocialIcon platform={s.platform} size={18} />
               </span>
               <Select aria-label="Platform" className="!w-40 shrink-0" value={s.platform} onChange={e => setSocial(s.id, { platform: e.target.value as Social['platform'] })}>
@@ -77,7 +77,7 @@ export default function FooterForm() {
               >
                 <TextField label="Nama grup" value={g.name} onChange={v => setGroup(g.id, { name: v })} max={30} />
                 <label className="flex items-center gap-2.5 text-base text-primary cursor-pointer">
-                  <input type="checkbox" className="w-4 h-4 accent-[var(--green-600)]" checked={g.kind === 'legal'} onChange={e => setGroup(g.id, { kind: e.target.checked ? 'legal' : 'custom' })} />
+                  <input type="checkbox" className="w-4 h-4 accent-[var(--green-700)]" checked={g.kind === 'legal'} onChange={e => setGroup(g.id, { kind: e.target.checked ? 'legal' : 'custom' })} />
                   Grup Legal (bisa sinkron dari Dokumen Legal)
                 </label>
                 {g.kind === 'legal' && (

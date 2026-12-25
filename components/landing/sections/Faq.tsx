@@ -26,14 +26,14 @@ function Item({ question, answerHtml, defaultOpen }: { question: string; answerH
           onClick={() => setOpen(o => !o)}
           className={cn(
             'w-full min-h-11 p-[18px] lg:px-6 lg:py-[22px] flex items-center justify-between gap-3 lg:gap-4 bg-transparent border-0 text-left cursor-pointer rounded-[14px] lg:rounded-2xl',
-            'text-[15px] lg:text-[17px] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
+            'text-[15px] lg:text-[17px] text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
             open ? 'font-bold' : 'font-semibold',
           )}
         >
           {question}
           <span className={cn(
             'w-7 h-7 lg:w-8 lg:h-8 rounded-full flex items-center justify-center shrink-0 transition-transform',
-            open ? 'bg-green-600 text-white rotate-180' : 'bg-green-50 text-green-700',
+            open ? 'bg-green-700 text-white rotate-180' : 'bg-green-100 text-green-700',
           )}>
             <ChevronDown size={18} strokeWidth={2.2} aria-hidden />
           </span>
@@ -44,7 +44,7 @@ function Item({ question, answerHtml, defaultOpen }: { question: string; answerH
         role="region"
         aria-labelledby={`${id}-q`}
         hidden={!open}
-        className="faq-answer px-[18px] pb-[18px] lg:px-6 lg:pb-6 text-[15px] lg:text-[16px] leading-[1.6] text-clay-600"
+        className="faq-answer px-[18px] pb-[18px] lg:px-6 lg:pb-6 text-[15px] lg:text-[16px] leading-[1.6] text-ink-600"
         dangerouslySetInnerHTML={{ __html: sanitizeFaqHtml(answerHtml) }}
       />
     </div>
@@ -65,7 +65,7 @@ export default function Faq({ data, settings }: { data: FaqData; settings: Pick<
             <CmsLink
               link={data.contact}
               settings={settings}
-              className="hidden lg:inline-flex mt-6 h-12 px-[22px] items-center gap-2 rounded-pill border-[1.5px] border-green-600 text-green-700 text-[15px] font-semibold no-underline hover:bg-green-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+              className="hidden lg:inline-flex mt-6 h-12 px-[22px] items-center gap-2 rounded-pill border-[1.5px] border-green-700 text-green-700 text-[15px] font-semibold no-underline hover:bg-green-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
               {data.contact.label}
               <ArrowRight size={16} />
@@ -76,9 +76,9 @@ export default function Faq({ data, settings }: { data: FaqData; settings: Pick<
           {items.map(it => <Item key={it.id} question={it.question} answerHtml={it.answerHtml} defaultOpen={it.openDefault} />)}
         </div>
         {(hasContact || data.subtitle.trim()) && (
-          <p className="lg:hidden m-0 text-[15px] text-clay-600">
+          <p className="lg:hidden m-0 text-[15px] text-ink-600">
             {data.subtitle}{' '}
-            {hasContact && <CmsLink link={data.contact} settings={settings} className="font-semibold text-green-700 underline-offset-2 hover:underline" />}
+            {hasContact && <CmsLink link={data.contact} settings={settings} className="font-semibold text-link underline-offset-2 hover:underline" />}
           </p>
         )}
       </div>

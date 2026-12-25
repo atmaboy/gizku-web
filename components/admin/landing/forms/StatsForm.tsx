@@ -25,9 +25,9 @@ export default function StatsForm() {
         value={x.band}
         onChange={band => set({ band })}
         options={[
-          { value: 'green', label: 'Hijau tua', swatch: 'bg-green-700' },
-          { value: 'sand', label: 'Sand', swatch: 'bg-sand-100' },
-          { value: 'dark', label: 'Gelap', swatch: 'bg-bark-900' },
+          { value: 'green', label: 'Hijau tua', swatch: 'bg-green-800' },
+          { value: 'sand', label: 'Sand', swatch: 'bg-grey-100' },
+          { value: 'dark', label: 'Gelap', swatch: 'bg-ink-900' },
         ]}
       />
 
@@ -96,8 +96,8 @@ export default function StatsForm() {
                 {it.source === 'auto'
                   ? <p className="text-sm text-secondary">Nilai dihitung ulang setiap kali halaman diterbitkan, jadi angka tidak basi.{preview && <> Saat ini: <strong className="text-primary">{preview}</strong>.</>}</p>
                   : (
-                    <p className="flex gap-2 text-sm text-bark-800 bg-honey-50 border border-honey-300 rounded-md px-3 py-2">
-                      <AlertTriangle size={16} className="text-honey-500 shrink-0 mt-0.5" aria-hidden />
+                    <p className="flex gap-2 text-sm text-ink-900 bg-warning-tint border border-warning-border rounded-md px-3 py-2">
+                      <AlertTriangle size={16} className="text-warning-text shrink-0 mt-0.5" aria-hidden />
                       Angka manual tampil apa adanya. Pastikan ada dasar pengukurannya sebelum terbit.
                     </p>
                   )}

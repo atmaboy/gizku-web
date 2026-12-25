@@ -48,7 +48,7 @@ export default function HowItWorksForm() {
                 open={isOpen}
                 onToggle={() => toggle(s.id)}
                 handle={<DragHandle label={`Urutkan langkah ${n}`} {...handle} />}
-                title={isOpen ? `Langkah ${n}` : <span className="inline-flex items-center gap-2"><span className="w-7 h-7 rounded-sm bg-green-50 text-green-700 inline-flex items-center justify-center"><LandingIcon name={s.icon} size={16} /></span>{n} · {s.title || 'Tanpa judul'}</span>}
+                title={isOpen ? `Langkah ${n}` : <span className="inline-flex items-center gap-2"><span className="w-7 h-7 rounded-sm bg-green-100 text-green-700 inline-flex items-center justify-center"><LandingIcon name={s.icon} size={16} /></span>{n} · {s.title || 'Tanpa judul'}</span>}
                 subtitle={isOpen ? undefined : s.description}
               >
                 <IconPicker value={s.icon} onChange={icon => setItem(s.id, { icon })} />

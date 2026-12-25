@@ -11,7 +11,7 @@ export default function Card({
     <div
       onClick={onClick}
       role={onClick ? 'button' : undefined}
-      className={`bg-surface rounded-lg shadow-hairline ${onClick ? 'cursor-pointer' : ''} ${className}`}
+      className={`bg-surface rounded-xl shadow-hairline ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
       {children}
     </div>

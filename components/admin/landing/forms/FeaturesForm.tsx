@@ -82,7 +82,7 @@ export default function FeaturesForm() {
                     open={isOpen}
                     onToggle={() => toggle(f.id)}
                     handle={<DragHandle label={`Urutkan fitur ${f.title}`} {...handle} />}
-                    title={<span className="inline-flex items-center gap-2"><span className="w-7 h-7 rounded-sm bg-green-50 text-green-700 inline-flex items-center justify-center shrink-0"><LandingIcon name={f.icon} size={16} /></span><span className="truncate">{f.title || 'Tanpa judul'}</span></span>}
+                    title={<span className="inline-flex items-center gap-2"><span className="w-7 h-7 rounded-sm bg-green-100 text-green-700 inline-flex items-center justify-center shrink-0"><LandingIcon name={f.icon} size={16} /></span><span className="truncate">{f.title || 'Tanpa judul'}</span></span>}
                   >
                     <IconPicker value={f.icon} onChange={icon => setItem(r, f.id, { icon })} />
                     <TextField label="Judul" required value={f.title} onChange={v => setItem(r, f.id, { title: v })} max={LIMITS.featureTitle} />

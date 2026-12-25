@@ -27,7 +27,7 @@ export default function GizkuLogo({
       className={className}
     >
       {/* Rounded square — brand green Gizku Design System (--green-600) */}
-      <rect x="20" y="20" width="160" height="160" rx="36" fill="#3d7833" />
+      <rect x="20" y="20" width="160" height="160" rx="36" fill="#147a3d" />
 
       {/* Progress ring */}
       <path

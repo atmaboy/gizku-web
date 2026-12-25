@@ -14,7 +14,7 @@ export default function Chip({
       type="button"
       onClick={onClick}
       className={`h-[34px] px-3.5 rounded-pill text-sm cursor-pointer transition-colors ${
-        selected ? 'bg-brand-tint text-link font-semibold shadow-[inset_0_0_0_1px_var(--color-border-brand)]' : 'bg-sunken text-secondary font-medium shadow-hairline'
+        selected ? 'bg-brand text-onbrand font-semibold' : 'bg-sunken text-secondary font-medium shadow-hairline'
       }`}
     >
       {label}
