@@ -659,6 +659,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       note: 'Gizku 2.0. Butuh backend web ≥ 2.0.0 (jalankan sql/032 dan sql/033 sebelum deploy web).',
       changes: [
         { type: 'feat', text: 'Tampilan baru di seluruh app, termasuk ikon dan layar pembuka.' },
+        { type: 'fix', text: 'Detail Draft tidak lagi macet di layar memuat.' },
         { type: 'feat', text: 'Riwayat: kartu ring persen target, strip Senin sampai Minggu, dan 10 hari terakhir per tanggal.' },
         { type: 'feat', text: 'Layar menganalisa menampilkan persen, kalimat bergantian, dan tombol Batal; ada perayaan 7 hari berturut-turut.' },
         { type: 'feat', text: 'Foto yang ditandai bisa Foto ulang dan menimpa hasil lama (butuh backend web ≥ 2.0.0).' },
