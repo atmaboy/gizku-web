@@ -4,8 +4,8 @@ import type { Lang } from './text'
 export const OG_SIZE = { width: 1200, height: 630 }
 
 const COPY = {
-  id: { words: 'Teman makan', sub: 'AI nutrition companion yang nemenin kamu kenal isi piringmu' },
-  en: { words: 'Meal mate', sub: 'The AI nutrition companion that helps you get to know your plate' },
+  id: { words: 'Kenali isi piringmu', sub: 'AI nutrition companion yang nemenin kamu makan tiap hari' },
+  en: { words: 'Know your plate', sub: 'The AI nutrition companion that joins you at every meal' },
 }
 
 /** Gambar pratinjau tautan bawaan (dipakai kalau admin tidak mengunggah gambar OG). */

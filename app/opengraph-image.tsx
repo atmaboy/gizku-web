@@ -1,6 +1,6 @@
 import { ogImage, OG_SIZE } from '@/lib/landing/ogImage'
 
-export const alt = 'Gizku, teman makan'
+export const alt = 'Gizku, kenali isi piringmu'
 export const size = OG_SIZE
 export const contentType = 'image/png'
 

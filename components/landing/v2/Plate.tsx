@@ -15,8 +15,8 @@ type Hero = ViewContent['hero']
 type Food = Hero['foods'][number]
 type Last = { kind: 'removed'; name: string } | null
 
-/* Posisi awal stiker di desktop: x = porsi lebar dari tengah, y = px, r = derajat. */
-const HOME = [[-.415, 96, -9], [.268, 104, 8], [.425, 132, 10], [.285, 716, 10], [.425, 640, -7], [-.42, 690, 8], [-.27, 716, -12], [-.27, 128, 12], [.172, 728, 9], [-.17, 728, -8]]
+/* Kemiringan stiker (derajat) selama belum di piring. */
+const TILT = [-9, 8, 10, 10, -7, 8, -12, 12, 9, -8]
 const RING = 2 * Math.PI * 232
 const isPhone = () => window.matchMedia('(max-width: 899px)').matches
 
@@ -209,7 +209,9 @@ export function PlateStage({ children }: { children: React.ReactNode }) {
         {s.hero.foods.map((f, i) => {
           const n = s.on.indexOf(f.id)
           const angle = (n * 360 / Math.max(1, s.on.length) - 90) * Math.PI / 180
-          const home = HOME[i % HOME.length]
+          // Di desktop, yang belum di piring berjajar satu baris dengan jarak sama rata.
+          const off = s.hero.foods.filter(x => !s.on.includes(x.id))
+          const k = off.findIndex(x => x.id === f.id) - (off.length - 1) / 2
           const pulled = drag?.id === f.id
           return (
             <button
@@ -225,7 +227,7 @@ export function PlateStage({ children }: { children: React.ReactNode }) {
               onPointerCancel={onUp}
               onClick={() => onClick(f.id)}
               style={{
-                '--hx': home[0], '--hy': `${home[1]}px`, '--hr': `${home[2]}deg`,
+                '--k': k, '--n': Math.max(1, off.length), '--hr': `${TILT[i % TILT.length]}deg`,
                 '--col': i % 5 + .5, '--my': i < 5 ? '710px' : '796px',
                 '--ux': (Math.cos(angle) * .295).toFixed(4), '--uy': (Math.sin(angle) * .295).toFixed(4),
                 '--pr': `${(i * 37) % 24 - 12}deg`,

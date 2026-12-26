@@ -35,10 +35,10 @@ export const DEFAULT_CONTENT: LandingContent = {
       telegram: { status: 'live', url: 'https://t.me/gizku_bot' },
     },
     seo: {
-      title: tx('Gizku, teman makan dan AI nutrition companion', 'Gizku, your meal mate and AI nutrition companion'),
+      title: tx('Gizku, AI nutrition companion. Kenali isi piringmu', 'Gizku, the AI nutrition companion. Know your plate'),
       description: tx(
-        'Teman makan yang nemenin kamu kenal isi piringmu. Foto makananmu, Gizku hitung kalori, protein, karbo, dan lemaknya.',
-        'The meal mate that helps you get to know your plate. Snap your food and Gizku counts the calories, protein, carbs and fat.',
+        'Kenali isi piringmu dari satu foto. Gizku menghitung perkiraan kalori, protein, karbo, dan lemaknya.',
+        'Know your plate from one photo. Gizku estimates the calories, protein, carbs and fat.',
       ),
       ogImageUrl: null,
     },
@@ -58,11 +58,11 @@ export const DEFAULT_CONTENT: LandingContent = {
     showLanguageSwitch: true,
   },
   hero: {
-    wordLeft: tx('Teman', 'Meal'),
-    wordRight: tx('makan', 'mate'),
+    wordLeft: tx('Kenali isi', 'Know your'),
+    wordRight: tx('piringmu', 'plate'),
     tagline: tx(
-      'Gizku, AI nutrition companion yang nemenin kamu kenal isi piringmu.',
-      'Gizku, the AI nutrition companion that helps you get to know your plate.',
+      'Gizku, AI nutrition companion yang nemenin kamu makan tiap hari.',
+      'Gizku, the AI nutrition companion that joins you at every meal.',
     ),
     dailyTarget: 2000,
     maxItems: 6,
