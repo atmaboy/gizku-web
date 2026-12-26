@@ -21,7 +21,6 @@ export default function AdminLogin() {
       })
       const d = await r.json()
       if (r.ok) {
-        document.cookie = `nl_admin_token=${d.token}; path=/; max-age=14400; samesite=strict`
         window.location.href = '/admin'
       } else {
         setMsg(d.error || 'Login gagal')

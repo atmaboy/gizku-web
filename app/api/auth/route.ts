@@ -14,6 +14,9 @@ import { requestPasswordReset, resetPasswordWithToken } from '@/lib/passwordRese
 import { requestLang } from '@/lib/emailLang.server'
 import { revokeAccountAccess } from '@/lib/accountAccess.server'
 import { createKeyedLimit } from '@/lib/rateLimiter'
+import { clientIp } from '@/lib/requestIp'
+import { checkOwnPassword } from '@/lib/passwordGate'
+import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from '@/lib/passwordPolicy'
 import { and, eq } from 'drizzle-orm'
 
 function isValidEmail(email: string) {
@@ -24,11 +27,9 @@ const HOUR = 60 * 60 * 1000
 const resetByIp = createKeyedLimit({ max: 10, windowMs: HOUR })
 const resetByIdentifier = createKeyedLimit({ max: 3, windowMs: HOUR })
 const confirmByIp = createKeyedLimit({ max: 10, windowMs: HOUR / 4 })
-
-/** Di belakang proxy Coolify: X-Real-Ip, atau hop terakhir X-Forwarded-For (yang ditambahkan proxy). */
-function clientIp(req: NextRequest) {
-  return req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() ?? 'unknown'
-}
+const loginFailuresByName = createKeyedLimit({ max: 10, windowMs: HOUR / 4 })
+const loginFailuresByIp = createKeyedLimit({ max: 30, windowMs: HOUR / 4 })
+const registerByIp = createKeyedLimit({ max: 5, windowMs: HOUR })
 
 const TOO_MANY = 'Terlalu banyak percobaan. Coba lagi nanti.'
 
@@ -50,7 +51,7 @@ export async function POST(req: NextRequest) {
     const { username, password, email, betaOptin } = await req.json()
     if (!username || !password) return err('Username dan password diperlukan')
     if (username.length < 3) return err('Username minimal 3 karakter')
-    if (password.length < 6) return err('Password minimal 6 karakter')
+    if (password.length < MIN_PASSWORD_LENGTH) return err(PASSWORD_TOO_SHORT)
     if (!email) return err('Email diperlukan')
     const trimmedEmail = email.trim().toLowerCase()
     if (!isValidEmail(trimmedEmail)) return err('Format email tidak valid')
@@ -66,6 +67,9 @@ export async function POST(req: NextRequest) {
     const betaOptinConfig = await getBetaOptinConfig()
     const optInBeta = betaOptinConfig.enabled && betaOptin === true
 
+    // Hanya akun yang benar-benar jadi yang dihitung.
+    const ip = clientIp(req)
+    if (!registerByIp(ip)) return err(TOO_MANY, 429, 'too_many_requests')
     const hash = await hashPassword(password)
     try {
       const [user] = await db.insert(users)
@@ -84,6 +88,7 @@ export async function POST(req: NextRequest) {
 
       return ok({ token, user: { id: user.id, username: user.username } })
     } catch {
+      registerByIp.release(ip)
       return err('Username sudah digunakan', 409)
     }
   }
@@ -92,11 +97,17 @@ export async function POST(req: NextRequest) {
   if (action === 'login') {
     const { username, password } = await req.json()
     if (!username || !password) return err('Username dan password diperlukan')
+    const name = username.toLowerCase().trim()
+    const ip = clientIp(req)
+    if (!loginFailuresByIp(ip)) return err(TOO_MANY, 429, 'too_many_requests')
+    if (!loginFailuresByName(name)) { loginFailuresByIp.release(ip); return err(TOO_MANY, 429, 'too_many_requests') }
     const [user] = await db.select().from(users)
-      .where(eq(users.username, username.toLowerCase().trim())).limit(1)
+      .where(eq(users.username, name)).limit(1)
     if (!user) return err('Username atau password salah', 401)
     if (!user.isActive) return err('Akun tidak aktif', 403)
     if (!(await verifyPassword(password, user.passwordHash))) return err('Username atau password salah', 401)
+    loginFailuresByIp.release(ip)
+    loginFailuresByName.release(name)
 
     if (isLegacyHash(user.passwordHash)) {
       // Syarat hash lama di WHERE: jangan menimpa password yang baru saja diganti dari perangkat lain.
@@ -177,9 +188,9 @@ export async function POST(req: NextRequest) {
       return err('Token tidak valid atau kadaluarsa', 401)
     }
 
-    const { username, newPassword } = await req.json()
+    const { username, newPassword, currentPassword } = await req.json()
     if (!username || !newPassword) return err('Username dan password baru diperlukan')
-    if (newPassword.length < 6) return err('Password minimal 6 karakter')
+    if (newPassword.length < MIN_PASSWORD_LENGTH) return err(PASSWORD_TOO_SHORT)
 
     const [user] = await db.select().from(users)
       .where(eq(users.id, payload.userId!)).limit(1)
@@ -189,6 +200,16 @@ export async function POST(req: NextRequest) {
     // Konfirmasi identitas: username harus cocok dengan yang login
     if (user.username !== username.toLowerCase().trim())
       return err('Konfirmasi username tidak cocok', 403)
+
+    // Token saja tidak cukup untuk mengganti password, kecuali sedang dipaksa ganti setelah reset admin.
+    // Pakai 400/403, bukan 401: app menganggap 401 sebagai sesi habis.
+    if (!user.mustChangePassword) {
+      if (typeof currentPassword !== 'string' || !currentPassword)
+        return err('Perbarui aplikasi Gizku ke versi terbaru, atau ganti password lewat gizku.com.', 400, 'current_password_required')
+      const check = await checkOwnPassword(user.id, currentPassword, user.passwordHash)
+      if (check === 'too_many') return err(TOO_MANY, 429, 'too_many_requests')
+      if (check === 'wrong') return err('Password lama salah', 403, 'wrong_password')
+    }
 
     const hash = await hashPassword(newPassword)
     await db.update(users).set({
@@ -227,7 +248,7 @@ export async function POST(req: NextRequest) {
   if (action === 'confirm_password_reset') {
     const { token, newPassword } = await req.json()
     if (typeof token !== 'string' || !token || typeof newPassword !== 'string') return err('Tautan dan password baru diperlukan')
-    if (newPassword.length < 6) return err('Password minimal 6 karakter')
+    if (newPassword.length < MIN_PASSWORD_LENGTH) return err(PASSWORD_TOO_SHORT)
     if (!confirmByIp(clientIp(req))) return err(TOO_MANY, 429, 'too_many_requests')
     if (!(await resetPasswordWithToken(token, newPassword))) return err('Tautan tidak berlaku atau sudah kedaluwarsa', 400, 'invalid_reset_token')
     return ok({ message: 'Password berhasil direset. Silakan masuk dengan password baru.' })

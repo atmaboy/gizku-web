@@ -57,7 +57,7 @@ const json = (body: unknown, status: number) => { const h = new Headers(); setCo
 const UUID_RE = /^[0-9a-f-]{36}$/i
 
 async function loadUser(userId: string) {
-  const [u] = await db.select({ email: users.email, premiumUntil: users.premiumUntil, username: users.username }).from(users).where(eq(users.id, userId)).limit(1)
+  const [u] = await db.select({ email: users.email, emailVerifiedAt: users.emailVerifiedAt, premiumUntil: users.premiumUntil, username: users.username }).from(users).where(eq(users.id, userId)).limit(1)
   return u ?? null
 }
 
@@ -71,7 +71,7 @@ export async function GET(req: NextRequest) {
   const sale = saleForApp(cfg.premiumSale, appVersion(req))
 
   if (action === 'plans') {
-    const allowed = canBuy(sale, { email: u.email, platform: platformOf(req) })
+    const allowed = canBuy(sale, { email: u.emailVerifiedAt ? u.email : null, platform: platformOf(req) })
     if (!allowed) return err('Pembelian Premium belum tersedia', 403, 'not_available')
     // Kartu Trial disembunyikan untuk user yang sedang Premium dari paket berbayar.
     const paidActive = await hasActivePaidPlan(user.userId)
@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
 
   if (action === 'request') {
     const platform = platformOf(req, body?.platform)
-    if (!canBuy(sale, { email: u.email, platform })) return err('Paket Premium belum tersedia', 403, 'not_available')
+    if (!canBuy(sale, { email: u.emailVerifiedAt ? u.email : null, platform })) return err('Paket Premium belum tersedia', 403, 'not_available')
     const plan = sale.plans.find(p => p.key === body?.planKey && p.active)
     if (!plan || plan.kind !== 'approval') return err('Paket tidak valid', 400, 'invalid_plan')
     const source = typeof body?.source === 'string' && /^[a-z_]{1,32}$/.test(body.source) ? body.source : null
@@ -194,7 +194,7 @@ export async function POST(req: NextRequest) {
   if (action === 'checkout') {
     // P3: urutan wajib. Pesanan baru boleh dibuat HANYA setelah semua pengaman lolos.
     const platform = platformOf(req, body?.platform)
-    if (!canBuy(sale, { email: u.email, platform })) return err('Pembelian Premium belum tersedia', 403, 'not_available')
+    if (!canBuy(sale, { email: u.emailVerifiedAt ? u.email : null, platform })) return err('Pembelian Premium belum tersedia', 403, 'not_available')
     const ready = serverReadiness(cfg)
     if (!ready.ready) {
       const h = new Headers(); setCors(h)

@@ -123,13 +123,13 @@ export default function AccountSettings({ userId, username, isActive, dailyLimit
         title={`Reset password @${username}`}
         footer={<>
           <Button variant="outline" onClick={closeReset}>Batal</Button>
-          <Button variant="danger" onClick={resetPassword} disabled={password.length < 6 || password !== repeat}>Lanjut</Button>
+          <Button variant="danger" onClick={resetPassword} disabled={password.length < 8 || password !== repeat}>Lanjut</Button>
         </>}
       >
         <div className="flex flex-col gap-4">
           <FormField label="Password baru" htmlFor="reset-new">
             <InputGroup append={eye}>
-              <Input id="reset-new" type={shown ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 6 karakter" autoComplete="new-password" />
+              <Input id="reset-new" type={shown ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="Min. 8 karakter" autoComplete="new-password" />
             </InputGroup>
           </FormField>
           <FormField label="Ulangi password baru" htmlFor="reset-confirm" error={mismatch ? 'Password tidak cocok' : undefined}>

@@ -4,7 +4,7 @@ import { isDeletedAccount } from '@/lib/accountDeletion.server'
 import { db } from '@/lib/db'
 import { users, meals, reports, reportMessages, reportAttachments, dailyUsage, maintenanceConfig, pushTokens } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
-import { verifyAdminPwd, setAdminPwd, getCfg, setCfg, getGlobalLimit, getMaintenance, requireAdmin, assertAdminPassword } from '@/lib/admin'
+import { checkAdminPassword, setAdminPwd, getCfg, setCfg, getGlobalLimit, getMaintenance, requireAdmin, assertAdminPassword } from '@/lib/admin'
 import { signAdminToken } from '@/lib/auth'
 import { ok, err, setCors, todayISO, wibDayStart, wibDayEnd } from '@/lib/utils'
 import { invalidateMaintenanceCache } from '@/lib/maintenance'
@@ -12,9 +12,16 @@ import { sendVerificationEmailInBackground, clampExpiryHours, getVerificationExp
 import { sendReportReplyEmail } from '@/lib/reportReplyEmail'
 import { buildReplySubject } from '@/lib/reportTicket'
 import { eq, desc, count, and, gte, lte, inArray, sql } from 'drizzle-orm'
+import { decodeJwt } from 'jose'
+import { notifyAdminLogin } from '@/lib/adminLoginNotify'
+import { clientIp } from '@/lib/requestIp'
+import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from '@/lib/passwordPolicy'
 import { getAdminNavCounts } from '@/lib/adminCounts'
 import { getExpoAndroidEnabled, setExpoAndroidEnabled } from '@/lib/pushConfig'
 import { isFcmConfigured } from '@/lib/fcm'
+
+// localhost tanpa HTTPS tidak menyimpan cookie Secure.
+const SECURE = process.env.NODE_ENV === 'production' ? '; Secure' : ''
 
 const REPORT_STATUSES = ['open', 'replied', 'waiting', 'done'] as const
 
@@ -43,22 +50,23 @@ export async function POST(req: NextRequest) {
       try { body = await req.json() } catch { return jsonErr('Invalid JSON body', 400) }
       const { password } = body
       if (!password) return err('Password diperlukan')
-      const valid = await verifyAdminPwd(password)
-      if (!valid) return err('Password salah', 401)
+      const denied = await checkAdminPassword(String(password), req)
+      if (denied) return denied
+      notifyAdminLogin(clientIp(req))
       const token = await signAdminToken()
       const h = new Headers()
       setCors(h)
       h.set('Content-Type', 'application/json')
       h.set('Set-Cookie',
-        `nl_admin_token=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=14400`)
-      return new Response(JSON.stringify({ token, message: 'Login berhasil' }), { status: 200, headers: h })
+        `nl_admin_token=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=14400${SECURE}`)
+      return new Response(JSON.stringify({ message: 'Login berhasil' }), { status: 200, headers: h })
     }
 
     if (action === 'logout') {
       const h = new Headers()
       setCors(h)
       h.set('Content-Type', 'application/json')
-      h.set('Set-Cookie', 'nl_admin_token=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
+      h.set('Set-Cookie', `nl_admin_token=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${SECURE}`)
       return new Response(JSON.stringify({ message: 'Logout berhasil' }), { status: 200, headers: h })
     }
 
@@ -66,7 +74,7 @@ export async function POST(req: NextRequest) {
       const authError = await requireAdmin(req)
       if (authError) return authError
       const { currentPassword, newPassword } = await req.json()
-      const pwdError = await assertAdminPassword(currentPassword)
+      const pwdError = await assertAdminPassword(currentPassword, req)
       if (pwdError) return pwdError
       if (!newPassword || newPassword.length < 8) return err('Password minimal 8 karakter')
       await setAdminPwd(newPassword)
@@ -77,7 +85,7 @@ export async function POST(req: NextRequest) {
       const authError = await requireAdmin(req)
       if (authError) return authError
       const body = await req.json()
-      const pwdError = await assertAdminPassword(body.adminPassword)
+      const pwdError = await assertAdminPassword(body.adminPassword, req)
       if (pwdError) return pwdError
       if (body.dailyLimit !== undefined)      await setCfg('default_daily_limit', String(body.dailyLimit))
       if (body.anthropicApiKey !== undefined) await setCfg('anthropic_api_key', body.anthropicApiKey)
@@ -94,7 +102,7 @@ export async function POST(req: NextRequest) {
       const authError = await requireAdmin(req)
       if (authError) return authError
       const body = await req.json()
-      const pwdError = await assertAdminPassword(body.adminPassword)
+      const pwdError = await assertAdminPassword(body.adminPassword, req)
       if (pwdError) return pwdError
       const { enabled, title, description } = body
       const existing = await db.select({ id: maintenanceConfig.id })
@@ -125,7 +133,7 @@ export async function POST(req: NextRequest) {
       if (authError) return authError
       const { username, password, dailyLimit, email } = await req.json()
       if (!username || !password) return err('Username dan password diperlukan')
-      if (password.length < 6) return err('Password minimal 6 karakter')
+      if (password.length < MIN_PASSWORD_LENGTH) return err(PASSWORD_TOO_SHORT)
       let resolvedEmail: string | null = null
       if (email && typeof email === 'string' && email.trim() !== '') {
         const trimmedEmail = email.trim().toLowerCase()
@@ -154,7 +162,8 @@ export async function POST(req: NextRequest) {
       const { userId, isActive, dailyLimit, email, adminPassword } = await req.json()
       if (!userId) return err('userId diperlukan')
       if (!adminPassword) return err('Password admin diperlukan')
-      if (!(await verifyAdminPwd(adminPassword))) return err('Password admin salah', 401)
+      const denied = await checkAdminPassword(adminPassword, req)
+      if (denied) return denied
       if (await isDeletedAccount(userId)) return err('User sudah menghapus akunnya', 409)
       const updateData: Record<string, unknown> = { updatedAt: new Date() }
       if (isActive !== undefined) updateData.isActive = isActive
@@ -217,9 +226,10 @@ export async function POST(req: NextRequest) {
       const { userId, newPassword, adminPassword } = await req.json()
       if (!userId) return err('userId diperlukan')
       if (!newPassword) return err('Password baru diperlukan')
-      if (newPassword.length < 6) return err('Password minimal 6 karakter')
+      if (newPassword.length < MIN_PASSWORD_LENGTH) return err(PASSWORD_TOO_SHORT)
       if (!adminPassword) return err('Password admin diperlukan')
-      if (!(await verifyAdminPwd(adminPassword))) return err('Password admin salah', 401)
+      const denied = await checkAdminPassword(adminPassword, req)
+      if (denied) return denied
 
       if (await isDeletedAccount(userId)) return err('User sudah menghapus akunnya', 409)
 
@@ -228,11 +238,7 @@ export async function POST(req: NextRequest) {
       let adminUsername = 'admin'
       if (adminCookieToken) {
         try {
-          const { jwtVerify } = await import('jose')
-          const secret = new TextEncoder().encode(
-            process.env.JWT_SECRET || 'fallback-change-in-production-32ch'
-          )
-          const { payload } = await jwtVerify(adminCookieToken, secret)
+          const payload = decodeJwt(adminCookieToken) // sudah diverifikasi requireAdmin di atas
           if (payload.username && typeof payload.username === 'string') {
             adminUsername = payload.username
           }
@@ -261,7 +267,8 @@ export async function POST(req: NextRequest) {
       const { userId, adminPassword } = await req.json()
       if (!userId) return err('userId diperlukan')
       if (!adminPassword) return err('Password admin diperlukan')
-      if (!(await verifyAdminPwd(adminPassword))) return err('Password admin salah', 401)
+      const denied = await checkAdminPassword(adminPassword, req)
+      if (denied) return denied
       await db.delete(users).where(eq(users.id, userId))
       return ok({ message: 'User dihapus' })
     }

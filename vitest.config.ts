@@ -3,5 +3,5 @@ import path from 'node:path'
 
 export default defineConfig({
   resolve: { alias: { '@': path.resolve(__dirname) } },
-  test: { include: ['lib/**/*.test.ts'], environment: 'node' },
+  test: { include: ['lib/**/*.test.ts'], environment: 'node', env: { JWT_SECRET: 'kunci-khusus-test-bukan-untuk-dipakai-di-mana-pun' } },
 })

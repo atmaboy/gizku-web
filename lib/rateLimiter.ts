@@ -48,7 +48,7 @@ export function createKeyedLimit(opts: { max: number; windowMs: number; now?: ()
   const now = opts.now ?? Date.now
   const hits = new Map<string, number[]>()
 
-  return function tryAcquire(key: string): boolean {
+  function tryAcquire(key: string): boolean {
     const since = now() - windowMs
     if (hits.size > 10_000) {
       hits.forEach((stamps, k) => { if (stamps[stamps.length - 1] <= since) hits.delete(k) })
@@ -59,4 +59,7 @@ export function createKeyedLimit(opts: { max: number; windowMs: number; now?: ()
     hits.set(key, recent)
     return allowed
   }
+
+  /** Kembalikan satu jatah, mis. saat login ternyata berhasil. */
+  return Object.assign(tryAcquire, { release: (key: string) => { hits.get(key)?.pop() } })
 }

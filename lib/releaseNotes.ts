@@ -59,7 +59,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Foto ulang', description: 'Foto yang ditandai bisa diulang; hasil baru menimpa yang lama dan kuota tetap terpotong.' },
         { name: 'Progres & target harian (API)', description: 'API progres harian (6 hari), mingguan (4 minggu Senin–Minggu), dan bulanan (12 bulan tahun berjalan) dengan batas hari WIB dan meal terhapus diabaikan, target kalori & makro per user, rata-rata kalori terbakar dari gender + umur (AKG Kemenkes 2019), dan profil gender/tanggal lahir. Hari sebelumnya, mingguan, bulanan, dan target makro bisa dikunci untuk Premium; user gratis mendapat 403 premium_required.' },
-        { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian hanya terpotong jika analisa berhasil. AI juga mencatat sumber gambar (foto langsung, screenshot, foto dari layar, atau gambar cetak) untuk pemantauan admin; belum ada yang diblokir.' },
+        { name: 'Analisa foto makanan', description: 'Upload/kamera, AI (Anthropic Claude) mendeteksi makanan beserta kalori, protein, karbo, dan lemak. Kuota harian terpotong jika analisa berhasil; foto bukan makanan gratis maksimal 5 kali sehari. AI juga mencatat sumber gambar (foto langsung, screenshot, foto dari layar, atau gambar cetak) untuk pemantauan admin; belum ada yang diblokir.' },
         { name: 'Tab Progres (info)', description: 'Tab Progres di nav web membuka /main/progres: isi Progres (Gratis/Premium) dan cara membukanya di aplikasi. Premium tidak dijual di web.' },
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
@@ -168,6 +168,17 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '2.1.0',
+      date: '2026-12-26',
+      note: 'Sebelum deploy, pastikan env JWT_SECRET, CRON_SECRET, dan TELEGRAM_WEBHOOK_SECRET terisi (kalau kosong, fiturnya sekarang ditolak). Admin harus login ulang bila password admin diganti. Opsional: ADMIN_TELEGRAM_CHAT_ID, APP_GA_MEASUREMENT_ID, APP_GA_API_SECRET.',
+      changes: [
+        { type: 'improve', text: 'Pengamanan akun, backoffice, dan server diperketat.' },
+        { type: 'improve', text: 'Ganti password dan email sekarang meminta password akun. App mobile lama diarahkan untuk update atau memakai gizku.com.' },
+        { type: 'improve', text: 'Password baru minimal 8 karakter, foto maksimal 5 MB, dan percobaan login yang berulang dibatasi.' },
+        { type: 'fix', text: 'Kuota analisa dihitung saat analisa dimulai dan dikembalikan bila AI gagal. Foto bukan makanan tidak memotong kuota maksimal 5 kali sehari.' },
+      ],
+    },
     {
       version: '2.0.0',
       date: '2026-12-25',
@@ -652,6 +663,16 @@ export const RELEASES: Record<Platform, Release[]> = {
     },
   ],
   mobile: [
+    {
+      version: '2.1.0',
+      date: '2026-12-26',
+      status: 'unreleased',
+      changes: [
+        { type: 'improve', text: 'Ganti password meminta password saat ini, dan ganti email meminta password akun. Butuh backend web ≥ 2.1.0.' },
+        { type: 'fix', text: 'Draft foto sekarang terpisah per akun di HP yang sama.' },
+        { type: 'improve', text: 'Password baru minimal 8 karakter. Data penggunaan dikirim lewat server Gizku.' },
+      ],
+    },
     {
       version: '2.0.0',
       date: '2026-12-25',

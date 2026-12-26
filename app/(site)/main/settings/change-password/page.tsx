@@ -27,7 +27,7 @@ export default function ChangePasswordPage() {
     e.preventDefault()
     const nextErrors: typeof errors = {}
     if (!current) nextErrors.current = t('changePassword.errors.currentRequired')
-    if (next.length < 6) nextErrors.next = t('changePassword.errors.passwordMin')
+    if (next.length < 8) nextErrors.next = t('changePassword.errors.passwordMin')
     if (confirm !== next) nextErrors.confirm = t('changePassword.errors.confirmMismatch')
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return

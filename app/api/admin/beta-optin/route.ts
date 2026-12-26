@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
 
   if (action === 'update_enabled') {
     const { enabled, adminPassword } = await req.json()
-    const pwdError = await assertAdminPassword(adminPassword)
+    const pwdError = await assertAdminPassword(adminPassword, req)
     if (pwdError) return pwdError
     const existing = await db.select({ id: betaOptinConfig.id }).from(betaOptinConfig).limit(1)
     if (existing.length > 0) {
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
   if (action === 'update_content') {
     const body = await req.json()
-    const pwdError = await assertAdminPassword(body?.adminPassword)
+    const pwdError = await assertAdminPassword(body?.adminPassword, req)
     if (pwdError) return pwdError
     const langs = ['id', 'en'] as const
     for (const lang of langs) {

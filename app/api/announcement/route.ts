@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server'
-import { getCfg, setCfg } from '@/lib/admin'
+import { getCfg, setCfg, requireAdmin } from '@/lib/admin'
 import { ok, err, setCors } from '@/lib/utils'
 
 export async function OPTIONS() {
@@ -27,12 +27,11 @@ export async function GET() {
 
 // Admin POST — simpan config
 export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(req)
+  if (denied) return denied
+
   try {
     const { enabled, title, body, icon, resetDismiss } = await req.json()
-
-    // Auth check via Authorization header
-    const auth = req.headers.get('authorization') ?? ''
-    if (!auth.startsWith('Bearer ')) return err('Unauthorized', 401)
 
     if (enabled   !== undefined) await setCfg('announcement_enabled', enabled ? '1' : '0')
     if (title     !== undefined) await setCfg('announcement_title',   title)

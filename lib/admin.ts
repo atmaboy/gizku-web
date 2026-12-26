@@ -1,14 +1,18 @@
 import { db } from '@/lib/db'
 import { adminConfig, maintenanceConfig } from '@/drizzle/schema'
-import { createHash } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
+import { hashPassword, verifyPassword } from '@/lib/password.mjs'
+import { createKeyedLimit } from '@/lib/rateLimiter'
+import { clientIp } from '@/lib/requestIp'
+import { verifyToken, ADMIN_SESSION_SINCE_KEY } from '@/lib/auth'
 import { eq } from 'drizzle-orm'
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { err } from '@/lib/utils'
 
-const SALT = 'nutrilog_admin_2024'
-
-const hashAdminPwd = (pwd: string) => createHash('sha256').update(SALT + pwd).digest('hex')
+// Format hash lama: SHA-256 dengan salt tetap. Hanya untuk dibaca, lalu diganti scrypt saat login berhasil.
+const legacyHash = (pwd: string) => createHash('sha256').update('nutrilog_admin_2024' + pwd).digest('hex')
+const sameText = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b))
 
 export async function getCfg(key: string): Promise<string | null> {
   const r = await db.select().from(adminConfig).where(eq(adminConfig.key, key)).limit(1)
@@ -21,28 +25,48 @@ export async function setCfg(key: string, value: string) {
 }
 
 export async function verifyAdminPwd(pwd: string): Promise<boolean> {
-  const stored  = await getCfg('admin_password_hash')
-  const hash    = hashAdminPwd(pwd)
-  if (!stored || stored === '') {
-    const defHash = hashAdminPwd(process.env.ADMIN_DEFAULT_PASSWORD || 'Admin1234!')
-    return hash === defHash
+  const stored = await getCfg('admin_password_hash')
+  if (!stored) {
+    // Tanpa password bawaan: kalau env juga kosong, login admin ditolak.
+    const fallback = process.env.ADMIN_DEFAULT_PASSWORD
+    return !!fallback && sameText(legacyHash(pwd), legacyHash(fallback))
   }
-  return hash === stored
+  if (!/^[0-9a-f]{64}$/.test(stored)) return verifyPassword(pwd, stored)
+  if (!sameText(legacyHash(pwd), stored)) return false
+  try { await setCfg('admin_password_hash', await hashPassword(pwd)) }
+  catch (e) { console.error('[admin] gagal memperbarui hash password', e) }
+  return true
+}
+
+const QUARTER_HOUR = 15 * 60 * 1000
+const failuresByIp = createKeyedLimit({ max: 5, windowMs: QUARTER_HOUR })
+const failuresTotal = createKeyedLimit({ max: 20, windowMs: 60 * 60 * 1000 })
+
+/** Semua cek password admin lewat sini supaya percobaan salah dibatasi. Null = benar. */
+export async function checkAdminPassword(pwd: string, req: NextRequest): Promise<Response | null> {
+  const ip = clientIp(req)
+  const tooMany = () => err('Terlalu banyak percobaan password admin. Coba lagi nanti.', 429)
+  if (!failuresByIp(ip)) return tooMany()
+  if (!failuresTotal('all')) { failuresByIp.release(ip); return tooMany() }
+  if (!(await verifyAdminPwd(pwd))) return err('Password admin salah', 401)
+  failuresByIp.release(ip)
+  failuresTotal.release('all')
+  return null
 }
 
 /**
  * Re-authentication gate for sensitive admin actions (Pengaturan). Returns an
- * error Response when the password is missing (400) or wrong (401), or null
- * when it checks out. Call it before writing anything.
+ * error Response when the password is missing (400), wrong (401), or tried too
+ * often (429), or null when it checks out. Call it before writing anything.
  */
-export async function assertAdminPassword(pwd: unknown): Promise<Response | null> {
+export async function assertAdminPassword(pwd: unknown, req: NextRequest): Promise<Response | null> {
   if (typeof pwd !== 'string' || !pwd) return err('Password admin diperlukan')
-  if (!(await verifyAdminPwd(pwd))) return err('Password admin salah', 401)
-  return null
+  return checkAdminPassword(pwd, req)
 }
 
 export async function setAdminPwd(pwd: string) {
-  await setCfg('admin_password_hash', hashAdminPwd(pwd))
+  await setCfg('admin_password_hash', await hashPassword(pwd))
+  await setCfg(ADMIN_SESSION_SINCE_KEY, String(Date.now()))
 }
 
 export async function getGlobalLimit(): Promise<number> {
@@ -92,21 +116,19 @@ export async function requireAdmin(
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // Verifikasi token menggunakan JWT
-  try {
-    const { jwtVerify } = await import('jose')
-    const secret = new TextEncoder().encode(
-      process.env.JWT_SECRET || 'fallback-change-in-production-32ch'
-    )
-    const { payload } = await jwtVerify(token, secret)
-    if (payload.role !== 'admin') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-  } catch {
+  if (!(await isAdminToken(token))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
   return null
+}
+
+async function isAdminToken(token: string) {
+  try {
+    return (await verifyToken(token)).role === 'admin'
+  } catch {
+    return false
+  }
 }
 
 /**
@@ -117,11 +139,7 @@ export async function requireAdmin(
 export async function hasAdminCookie(): Promise<boolean> {
   try {
     const token = (await cookies()).get('nl_admin_token')?.value
-    if (!token) return false
-    const { jwtVerify } = await import('jose')
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET || 'fallback-change-in-production-32ch')
-    const { payload } = await jwtVerify(token, secret)
-    return payload.role === 'admin'
+    return !!token && await isAdminToken(token)
   } catch {
     return false
   }

@@ -48,7 +48,7 @@ export default function ForceChangePasswordPage() {
 
     if (!trimUser) { setError(t('forceChangePassword.errors.usernameRequired')); return }
     if (trimUser !== storedUsername.toLowerCase()) { setError(t('forceChangePassword.errors.usernameMismatch')); return }
-    if (trimPass.length < 6) { setError(t('forceChangePassword.errors.passwordMin')); return }
+    if (trimPass.length < 8) { setError(t('forceChangePassword.errors.passwordMin')); return }
     if (trimPass !== trimConf) { setError(t('forceChangePassword.errors.confirmMismatch')); return }
 
     setLoading(true)

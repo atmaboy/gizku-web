@@ -65,17 +65,17 @@ export default function BrandAnnouncement() {
           color: '#fff',
           marginBottom: 2,
           lineHeight: 1.4,
-        }}
-          dangerouslySetInnerHTML={{ __html: data.title }}
-        />
+        }}>
+          {data.title}
+        </div>
         {data.body && (
           <div style={{
             fontSize: 12,
             color: 'rgba(255,255,255,0.85)',
             lineHeight: 1.5,
-          }}
-            dangerouslySetInnerHTML={{ __html: data.body }}
-          />
+          }}>
+            {data.body}
+          </div>
         )}
       </div>
 

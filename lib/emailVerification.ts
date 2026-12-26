@@ -154,6 +154,9 @@ export async function consumeToken(rawToken: string): Promise<ConsumeResult> {
     // Tautan untuk alamat yang sudah dibatalkan atau diganti lagi tidak boleh mengaku berhasil.
     if (user.emailVerifiedAt) return row.email === user.email ? 'already_verified' : 'expired'
 
+    // Tautan untuk alamat lama tidak boleh mengesahkan alamat yang sekarang.
+    if (row.email !== user.email) return 'expired'
+
     // Token ini sendiri sudah pernah dipakai tapi akun belum ke-flag verified
     // (kasus langka — mis. di-reset manual) — treat seperti expired, minta
     // request link baru daripada mengklaim sukses.
