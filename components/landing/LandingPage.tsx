@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { redirect } from 'next/navigation'
 import SectionRenderer from '@/components/landing/sections/SectionRenderer'
+import { landingFonts } from '@/components/landing/v2/fonts'
+import LanguageBanner from '@/components/landing/v2/LanguageBanner'
 import { hasAdminCookie } from '@/lib/admin'
 import { buildRenderModel, type RenderModel } from '@/lib/landing/render'
 import { getDraftLanding, getPublishedLanding, type PublishedLanding } from '@/lib/landing/repo'
@@ -119,6 +121,9 @@ export default async function LandingPage({ lang }: { lang: Lang }) {
         </div>
       )}
       <SectionRenderer model={model} />
+      {lang === 'id' && !preview && data.content.settings.enPublished && (
+        <div className={landingFonts}><LanguageBanner /></div>
+      )}
     </>
   )
 }

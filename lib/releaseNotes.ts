@@ -179,6 +179,7 @@ export const RELEASES: Record<Platform, Release[]> = {
         { type: 'feat', text: 'Kuota habis dibedakan dari AI sibuk; layar menganalisa menampilkan persen dan tombol Batal.' },
         { type: 'feat', text: 'API: ringkasan per hari, Riwayat 10 hari, penggantian meal (replacesId), dan kode KUOTA_HABIS / AI_SIBUK. App lama tetap jalan.' },
         { type: 'feat', text: 'Landing dua bahasa (Indonesia dan English di /en) dengan piring interaktif; builder bisa mengisi kedua bahasa.' },
+        { type: 'feat', text: 'Landing menawarkan versi Inggris lewat banner kalau bahasa browser pengunjung bukan Indonesia.' },
         { type: 'feat', text: 'Backoffice: cari user berdasarkan username atau email.' },
         { type: 'improve', text: 'Backoffice: detail user dalam satu halaman, Buat blast per langkah, Pengaturan dikelompokkan, dashboard tetap tampil bila sebagian data gagal dimuat, tabel tidak terpotong.' },
       ],
