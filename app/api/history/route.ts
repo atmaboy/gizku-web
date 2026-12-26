@@ -9,6 +9,8 @@ import { computeEffectiveLimit } from '@/lib/limitLedger'
 import { checkLoggedAtChange } from '@/lib/mealDate'
 import { ok, err, setCors, todayISO, wibDateISO, wibDayStart, wibDayEnd, addDaysISO, isDateISO, isUuid } from '@/lib/utils'
 import { eq, and, desc, count, gte, lte } from 'drizzle-orm'
+import { checkImageDataUrl } from '@/lib/imageUpload'
+import { createKeyedLimit } from '@/lib/rateLimiter'
 import { liveMeal } from '@/lib/mealQuery'
 import { carryImageSource } from '@/lib/analysisPrompt'
 import { resolveGoal } from '@/lib/goals.server'
@@ -16,6 +18,9 @@ import { weekStart } from '@/lib/statsCalc'
 import { dayWindow, groupByWibDay, sumMeals, DAYS_PER_PAGE, isRetakeable } from '@/lib/historyDays'
 
 type MealDish = { name: string }
+
+// Penyimpanan manual tidak memakai kuota AI, jadi dibatasi sendiri supaya database tidak bisa dipenuhi.
+const savesByUser = createKeyedLimit({ max: 100, windowMs: 24 * 60 * 60 * 1000 })
 
 export async function OPTIONS() {
   const h = new Headers(); setCors(h)
@@ -39,8 +44,8 @@ export async function GET(req: NextRequest) {
   const action = req.nextUrl.searchParams.get('action') || 'list'
 
   if (action === 'list') {
-    const page    = parseInt(req.nextUrl.searchParams.get('page') || '1')
-    const perPage = parseInt(req.nextUrl.searchParams.get('per_page') || '10')
+    const page    = Math.max(1, parseInt(req.nextUrl.searchParams.get('page') || '1') || 1)
+    const perPage = Math.min(50, Math.max(1, parseInt(req.nextUrl.searchParams.get('per_page') || '10') || 10))
     const offset  = (page - 1) * perPage
     const dateParam = req.nextUrl.searchParams.get('date')
     const daysParam = req.nextUrl.searchParams.get('days')
@@ -215,6 +220,11 @@ export async function POST(req: NextRequest) {
   // instead of narrowing the protection right when retries make it matter most.
   const explicitLoggedAt = typeof loggedAt === 'string' && !isNaN(new Date(loggedAt).getTime())
 
+  if (imageDataUrl) {
+    const badImage = checkImageDataUrl(imageDataUrl)
+    if (badImage) return err(badImage)
+  }
+
   const replacing = replacesId !== undefined && replacesId !== null && replacesId !== ''
 
   if (imageHash) {
@@ -258,6 +268,8 @@ export async function POST(req: NextRequest) {
       values.scannedAt = parsed
     }
   }
+
+  if (!savesByUser(user.userId)) return err('Terlalu banyak simpanan hari ini. Coba lagi besok.', 429)
 
   if (!replacing) {
     const [meal] = await db.insert(meals).values(values).returning()

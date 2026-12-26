@@ -32,6 +32,8 @@ vi.mock('@/lib/admin', () => ({ getGlobalLimit: async () => 5, getCfg: async () 
 vi.mock('@/lib/limitLedger', () => ({ computeEffectiveLimit: async () => 5 }))
 vi.mock('@/lib/maintenance', () => ({ checkMaintenance: async () => ({ enabled: false }), maintenanceResponse: () => new Response() }))
 vi.mock('@/lib/email', () => ({ sendEmail: async (m: { to: string }) => { state.sent.push({ email: m.to }) } }))
+vi.mock('@/lib/password.mjs', () => ({ hashPassword: async () => 'h', verifyPassword: async (p: string) => p === 'rahasia1' }))
+vi.mock('@/lib/emailChangeNotice', () => ({ sendEmailChangeNotice: () => {} }))
 vi.mock('@/lib/emailDomain.server', () => ({ isFakeEmail: () => false }))
 vi.mock('@anthropic-ai/sdk', () => ({
   default: class { messages = { create: async () => { throw state.ai } } },
@@ -134,8 +136,20 @@ describe('C3 retake (replacesId)', () => {
 })
 
 describe('C4 safe email change', () => {
-  const post = () => userPost(req('/api/user?action=update_email', 'POST', { email: 'baru@contoh.id' }))
+  const post = () => userPost(req('/api/user?action=update_email', 'POST', { email: 'baru@contoh.id', password: 'rahasia1' }))
 
+  it.each([[undefined, 400, 'password_required'], ['salah', 403, 'wrong_password']])('refuses password %s and changes nothing', async (password, status, code) => {
+    state.results.push([], [{ passwordHash: 'h' }])
+    const res = await userPost(req('/api/user?action=update_email', 'POST', { email: 'baru@contoh.id', password }))
+    expect(res.status).toBe(status)
+    expect((await res.json()).code).toBe(code)
+    expect(ops('update')).toHaveLength(0)
+  })
+  it('a link for a previous address never verifies the current one', async () => {
+    state.results.push([{ id: 't', userId: 'user-1', email: 'lama@contoh.id', consumedAt: null, expiresAt: new Date(Date.now() + 3600_000) }], [{ email: 'lain@contoh.id', emailVerifiedAt: null, pendingEmail: null }])
+    expect(await consumeToken('raw')).toBe('expired')
+    expect(ops('update')).toHaveLength(0)
+  })
   it('keeps a verified email and parks the new one', async () => {
     state.results.push([], [{ emailVerifiedAt: new Date() }])
     const d = await (await post()).json()
@@ -192,9 +206,10 @@ describe('C5 analyze: quota and AI busy are different answers', () => {
   })
   it('an Anthropic rate limit is 503 ai_busy', async () => {
     state.ai = Object.assign(new Error('rate'), { status: 429 })
-    state.results.push([{ dailyLimit: 5, premiumUntil: null }], [], [])
+    state.results.push([{ dailyLimit: 5, premiumUntil: null }], [], [], [{ count: 1 }])
     const res = await analyze()
     expect(res.status).toBe(503)
     expect((await res.json()).code).toBe('ai_busy')
+    expect(ops('update')).toHaveLength(1) // jatah yang dipesan dikembalikan
   })
 })

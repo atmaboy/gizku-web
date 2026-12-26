@@ -7,7 +7,7 @@ import ScreenHeader from '@/components/ui/ScreenHeader'
 import TextField from '@/components/ui/TextField'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
-import { IconMail, IconCheck, IconClock, IconAlertCircle } from '@/components/ui/icons'
+import { IconMail, IconLock, IconCheck, IconClock, IconAlertCircle } from '@/components/ui/icons'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
 import { EMAIL_NOT_ALLOWED_CODE, isPlaceholderEmail } from '@/lib/emailDomain'
 
@@ -21,6 +21,8 @@ export default function ChangeEmailPage() {
   const [currentEmail, setCurrentEmail] = useState('')
   const [emailVerified, setEmailVerified] = useState<boolean | null>(null)
   const [next, setNext] = useState('')
+  const [password, setPassword] = useState('')
+  const [passwordError, setPasswordError] = useState('')
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [resending, setResending] = useState(false)
@@ -101,16 +103,18 @@ export default function ChangeEmailPage() {
     if (!trimmed) { setError(t('changeEmail.errors.emailRequired')); return }
     if (!emailRegex.test(trimmed)) { setError(t('changeEmail.errors.emailInvalid')); return }
     if (isPlaceholderEmail(trimmed)) { setError(t('changeEmail.errors.emailNotAllowed')); return }
+    if (!password) { setPasswordError(t('changeEmail.errors.passwordRequired')); return }
 
     setLoading(true)
     try {
       const res = await fetch('/api/user?action=update_email', {
         method: 'POST',
         headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmed }),
+        body: JSON.stringify({ email: trimmed, password }),
       })
       const data = await res.json()
       if (res.status === 401) { router.replace('/login'); return }
+      if (data.code === 'wrong_password') { setPasswordError(t('changeEmail.errors.wrongPassword')); return }
       if (!res.ok) { setError(data.code === EMAIL_NOT_ALLOWED_CODE ? t('changeEmail.errors.emailNotAllowed') : data.error || t('changeEmail.errors.updateFailed')); return }
 
       if (data.pendingEmail) {
@@ -123,6 +127,7 @@ export default function ChangeEmailPage() {
         await loadProfile()
       }
       setNext('')
+      setPassword('')
     } catch {
       setError(t('common.connectFailed'))
     } finally {
@@ -189,6 +194,16 @@ export default function ChangeEmailPage() {
                 onChange={e => { setNext(e.target.value); setError('') }}
                 placeholder={t('changeEmail.emailPlaceholder')}
                 errorText={error}
+              />
+              <TextField
+                label={t('changeEmail.passwordLabel')}
+                isPassword
+                leadingIcon={<IconLock size={16} color="var(--color-text-tertiary)" />}
+                value={password}
+                onChange={e => { setPassword(e.target.value); setPasswordError('') }}
+                placeholder={t('changeEmail.passwordPlaceholder')}
+                autoComplete="current-password"
+                errorText={passwordError}
               />
               <Button type="submit" loading={loading}>{t('changeEmail.saveChanges')}</Button>
             </form>

@@ -10,7 +10,9 @@ import { getCfg, getGlobalLimit } from '@/lib/admin'
 import { computeEffectiveLimit } from '@/lib/limitLedger'
 import { ok, err, setCors, todayISO } from '@/lib/utils'
 import { checkMaintenance, maintenanceResponse } from '@/lib/maintenance'
-import { eq, and, sql, gte, desc } from 'drizzle-orm'
+import { eq, and, gte, desc } from 'drizzle-orm'
+import { reserveDailyQuota, refundDailyQuota, isNonFoodRefundable } from '@/lib/quota'
+import { checkBase64Image } from '@/lib/imageUpload'
 import Anthropic from '@anthropic-ai/sdk'
 import { ANALYSIS_TOOLS, buildAnalysisPrompt, normalizeImageSource, sanitizeAiText } from '@/lib/analysisPrompt'
 
@@ -141,6 +143,9 @@ export async function POST(req: NextRequest) {
 
   if (!imageBase64) return err('Gambar diperlukan')
 
+  const badImage = checkBase64Image(imageBase64, mimeType)
+  if (badImage) return err(badImage)
+
   const imageHash = createHash('sha256').update(imageBase64).digest('hex')
 
   // Corrections always need a fresh Claude call — never replay a cached
@@ -173,6 +178,13 @@ export async function POST(req: NextRequest) {
   console.info(`[analyze] Using model "${modelId}"`)
 
   const correctionPrompt = buildAnalysisPrompt(correction)
+
+  const used = await reserveDailyQuota(payload.userId, today, userLimit)
+  if (used === null) return err(`Batas analisa harian (${userLimit}x) sudah tercapai`, 429, 'quota_exceeded')
+  // Respons tanpa makanan tetap membayar AI, jadi pengembalian jatahnya dibatasi.
+  const refundIfFree = async () => {
+    if (isNonFoodRefundable(payload.userId, today)) await refundDailyQuota(payload.userId, today)
+  }
 
   type AnalysisResult = {
     dishes?: { name: string }[]
@@ -217,10 +229,14 @@ export async function POST(req: NextRequest) {
     })
 
     const toolUse = response.content.find((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use')
-    if (!toolUse) return err('Gagal memparse respons AI')
+    if (!toolUse) {
+      await refundIfFree()
+      return err('Gagal memparse respons AI')
+    }
 
     if (toolUse.name === 'report_non_food_image') {
       const input = toolUse.input as { message?: string }
+      await refundIfFree()
       return err(input.message || 'Gambar tidak mengandung makanan. Silakan foto makananmu.', 422)
     }
 
@@ -235,6 +251,8 @@ export async function POST(req: NextRequest) {
     }
 
   } catch (e) {
+    // Panggilan AI gagal: user tidak menerima apa-apa, jatahnya dikembalikan.
+    await refundDailyQuota(payload.userId, today)
     const error = e as AnthropicError
     const body = error?.error ?? null
 
@@ -256,19 +274,10 @@ export async function POST(req: NextRequest) {
     return err('Analisa gagal. Coba lagi beberapa saat.', 500)
   }
 
-  await db.insert(dailyUsage)
-    .values({ userId: payload.userId, date: today, count: 1 })
-    .onConflictDoUpdate({
-      target: [dailyUsage.userId, dailyUsage.date],
-      set: { count: sql`${dailyUsage.count} + 1` },
-    })
-
-  const usedAfter = (usage?.count ?? 0) + 1
-
   return ok({
     analysis,
     imageDataUrl: `data:${mimeType};base64,${imageBase64}`,
-    usage: { used: usedAfter, limit: userLimit, remaining: Math.max(0, userLimit - usedAfter) },
+    usage: { used, limit: userLimit, remaining: Math.max(0, userLimit - used) },
     imageHash,
   })
 }

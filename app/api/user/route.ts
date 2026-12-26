@@ -6,8 +6,11 @@ import { users, meals, dailyUsage, telegramUsers, userGoals, premiumInterestEven
 import { liveMeal } from '@/lib/mealQuery'
 import { verifyToken, extractToken } from '@/lib/auth'
 import { revokeAccountAccess } from '@/lib/accountAccess.server'
+import { checkOwnPassword } from '@/lib/passwordGate'
+import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from '@/lib/passwordPolicy'
+import { sendEmailChangeNotice } from '@/lib/emailChangeNotice'
 import { deleteAccount } from '@/lib/accountDeletion.server'
-import { hashPassword, verifyPassword } from '@/lib/password.mjs'
+import { hashPassword } from '@/lib/password.mjs'
 import { getGlobalLimit } from '@/lib/admin'
 import { isFakeEmail } from '@/lib/emailDomain.server'
 import { EMAIL_NOT_ALLOWED_CODE, EMAIL_NOT_ALLOWED_MESSAGE } from '@/lib/emailDomain'
@@ -118,13 +121,15 @@ export async function POST(req: NextRequest) {
   if (action === 'change_password') {
     const { oldPassword, newPassword } = await req.json()
     if (!oldPassword || !newPassword) return err('Password lama dan baru diperlukan')
-    if (newPassword.length < 6) return err('Password baru minimal 6 karakter')
+    if (newPassword.length < MIN_PASSWORD_LENGTH) return err(PASSWORD_TOO_SHORT)
 
     const [userData] = await db.select({ passwordHash: users.passwordHash })
       .from(users).where(eq(users.id, user.userId)).limit(1)
     if (!userData) return err('User tidak ditemukan', 404)
 
-    if (!(await verifyPassword(oldPassword, userData.passwordHash))) return err('Password lama salah', 401)
+    const check = await checkOwnPassword(user.userId, oldPassword, userData.passwordHash)
+    if (check === 'too_many') return err('Terlalu banyak percobaan. Coba lagi nanti.', 429)
+    if (check === 'wrong') return err('Password lama salah', 403, 'wrong_password')
 
     const newHash = await hashPassword(newPassword)
     await db.update(users).set({
@@ -147,14 +152,16 @@ export async function POST(req: NextRequest) {
       .from(users).where(eq(users.id, user.userId)).limit(1)
     if (!userData) return err('User tidak ditemukan', 404)
     // 403, bukan 401: app menganggap 401 sebagai sesi habis lalu logout.
-    if (!(await verifyPassword(password, userData.passwordHash))) return err('Password salah', 403, 'wrong_password')
+    const check = await checkOwnPassword(user.userId, password, userData.passwordHash)
+    if (check === 'too_many') return err('Terlalu banyak percobaan. Coba lagi nanti.', 429)
+    if (check === 'wrong') return err('Password salah', 403, 'wrong_password')
 
     await deleteAccount(user.userId)
     return ok({ message: 'Akun dihapus' })
   }
 
   if (action === 'update_email') {
-    const { email } = await req.json()
+    const { email, password } = await req.json()
     if (!email) return err('Email diperlukan')
     const trimmedEmail = email.trim().toLowerCase()
     if (!isValidEmail(trimmedEmail)) return err('Format email tidak valid')
@@ -171,9 +178,17 @@ export async function POST(req: NextRequest) {
       return ok({ message: 'Email berhasil disimpan' })
     }
 
-    const [current] = await db.select({ emailVerifiedAt: users.emailVerifiedAt })
+    const [current] = await db.select({ email: users.email, emailVerifiedAt: users.emailVerifiedAt, passwordHash: users.passwordHash })
       .from(users).where(eq(users.id, user.userId)).limit(1)
-    if (current?.emailVerifiedAt) {
+    if (!current) return err('User tidak ditemukan', 404)
+    // Email dipakai untuk lupa password, jadi menggantinya butuh bukti lebih dari token.
+    if (typeof password !== 'string' || !password)
+      return err('Perbarui aplikasi Gizku ke versi terbaru, atau ganti email lewat gizku.com.', 400, 'password_required')
+    const check = await checkOwnPassword(user.userId, password, current.passwordHash)
+    if (check === 'too_many') return err('Terlalu banyak percobaan. Coba lagi nanti.', 429)
+    if (check === 'wrong') return err('Password salah', 403, 'wrong_password')
+    if (current.email) sendEmailChangeNotice({ userId: user.userId, to: current.email, newEmail: trimmedEmail, username: user.username, lang: requestLang(req) })
+    if (current.emailVerifiedAt) {
       // Email terverifikasi tetap aktif (termasuk untuk lupa password) sampai alamat baru dibuktikan.
       await db.update(users).set({ pendingEmail: trimmedEmail, pendingEmailAt: new Date(), updatedAt: new Date() })
         .where(eq(users.id, user.userId))

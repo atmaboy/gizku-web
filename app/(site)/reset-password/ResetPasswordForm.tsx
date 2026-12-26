@@ -25,7 +25,7 @@ export default function ResetPasswordForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    if (newPassword.length < 6) { setError(t('login.errors.passwordMin')); return }
+    if (newPassword.length < 8) { setError(t('login.errors.passwordMin')); return }
     if (newPassword !== confirmPassword) { setError(t('login.errors.confirmMismatch')); return }
     setLoading(true)
     try {

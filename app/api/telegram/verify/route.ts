@@ -12,14 +12,12 @@ import { db } from '@/lib/db'
 import { telegramLinkTokens, telegramUsers } from '@/drizzle/schema'
 import { eq, and, gt } from 'drizzle-orm'
 import { todayISO } from '@/lib/utils'
+import { checkSharedSecret } from '@/lib/sharedSecret'
 
 export async function GET(req: NextRequest) {
   // Validate internal secret so only the bot server can call this
-  const secret   = process.env.TELEGRAM_WEBHOOK_SECRET
-  const incoming = req.headers.get('x-gizku-internal-secret')
-  if (secret && incoming !== secret) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  }
+  const denied = checkSharedSecret(process.env.TELEGRAM_WEBHOOK_SECRET, req.headers.get('x-gizku-internal-secret'))
+  if (denied) return NextResponse.json({ error: 'Forbidden' }, { status: denied })
 
   const { searchParams } = req.nextUrl
   const token     = (searchParams.get('token') ?? '').toUpperCase().trim()
