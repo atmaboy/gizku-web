@@ -10,7 +10,12 @@ export default function LanguageBanner() {
   const [show, setShow] = useState(false)
 
   useEffect(() => {
-    setShow(shouldOfferEnglish(navigator.languages?.[0] ?? navigator.language, readLangChoice()))
+    if (readLangChoice()) return
+    fetch('/api/geo', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      // Dibaca ulang: pengunjung bisa sudah memilih selagi menunggu jawaban.
+      .then(d => setShow(shouldOfferEnglish(d?.country, readLangChoice())))
+      .catch(() => {})
   }, [])
 
   if (!show) return null

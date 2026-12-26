@@ -9,9 +9,7 @@ export function saveLangChoice(lang: 'id' | 'en') {
   try { window.localStorage.setItem(KEY, lang) } catch { /* mode privat: banner muncul lagi, tidak apa-apa */ }
 }
 
-/** Banner hanya untuk yang bahasa utama browsernya bukan Indonesia dan belum pernah memilih. */
-export function shouldOfferEnglish(browserLang: string | undefined, choice: string | null): boolean {
-  if (choice || !browserLang) return false
-  // "in" = kode lama Android untuk Indonesia.
-  return !/^(id|in)\b/i.test(browserLang)
+/** Banner hanya untuk pengunjung dari luar Indonesia yang belum pernah memilih bahasa. */
+export function shouldOfferEnglish(country: string | null | undefined, choice: string | null): boolean {
+  return !choice && !!country && country !== 'ID'
 }
