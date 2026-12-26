@@ -2,12 +2,14 @@
 import { SECTION_ANCHORS } from '@/lib/landing/schema'
 import type { Lang } from '@/lib/landing/text'
 import { UI } from '@/lib/landing/ui'
+import { saveLangChoice } from './langChoice'
 
 /** Pindah antara `/` dan `/en` sambil tetap di section yang sedang dibaca. */
 export default function LanguageSwitch({ lang }: { lang: Lang }) {
   const to = lang === 'id' ? '/en' : '/'
   function go(e: React.MouseEvent<HTMLAnchorElement>) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return
+    saveLangChoice(lang === 'id' ? 'en' : 'id')
     const current = Object.values(SECTION_ANCHORS)
       .map(id => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el && el.getBoundingClientRect().top <= 120)

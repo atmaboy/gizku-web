@@ -253,3 +253,12 @@
 }
 .lp .lp-end-link,.lp .lp-kaki a{text-decoration:underline;text-underline-offset:3px}
 @media (min-width:900px) and (max-width:1199px){.lp-note{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}.lp .lp-note h2{font-size:42px}}
+
+/* tawaran bahasa Inggris */
+.lp-offer{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;box-sizing:border-box;max-width:600px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px;padding:14px 18px;border-radius:20px;background:#fff;color:#1b1f1b;box-shadow:0 12px 32px rgba(0,30,10,.3);font-family:var(--lp-body),system-ui,sans-serif;font-size:15px;font-weight:700}
+.lp-offer p{margin:0;text-align:center}
+.lp-offer > div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lp-offer-go,.lp-offer-stay{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.lp-offer-go{background:#147a3d;color:#fff;text-decoration:none}
+.lp-offer-stay{background:#eef0ec;color:#1b1f1b;border:0}
+.lp-offer-go:focus-visible,.lp-offer-stay:focus-visible{outline:3px solid #2474d6;outline-offset:3px}
