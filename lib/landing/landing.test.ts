@@ -110,7 +110,7 @@ describe('legacy', () => {
     expect(Object.keys(map)).toEqual(['hero', 'how_it_works', 'features', 'stats', 'cta', 'footer'])
     const keys = ['id', 'section', 'slug', 'title', 'subtitle', 'body', 'meta', 'isActive', 'sortOrder', 'createdAt', 'updatedAt']
     for (const rows of Object.values(map)) for (const r of rows) expect(Object.keys(r).sort()).toEqual([...keys].sort())
-    expect(map.hero[0].title).toBe('Teman makan')
+    expect(map.hero[0].title).toBe('Kenali isi piringmu')
     expect(map.hero[0].meta).toMatchObject({ cta_url_guest: '/daftar', cta_url_auth: '/main', benefit_list: [] })
     expect(map.how_it_works).toHaveLength(4)
     expect(map.stats.map(r => [r.title, r.subtitle])).toEqual([['12.000+', 'Pengguna Aktif']])
@@ -150,8 +150,8 @@ describe('render model', () => {
     const id = buildRenderModel(DEFAULT_CONTENT)
     const en = buildRenderModel(DEFAULT_CONTENT, { lang: 'en' })
     expect(id.sections).toEqual(['hero', 'dailyLog', 'howItWorks', 'stats', 'faq', 'cta'])
-    expect(id.content.hero.wordLeft).toBe('Teman')
-    expect(en.content.hero.wordLeft).toBe('Meal')
+    expect(id.content.hero.wordLeft).toBe('Kenali isi')
+    expect(en.content.hero.wordLeft).toBe('Know your')
     expect(id.content.stats.items.map(s => s.id)).toEqual(['stat_users', 'stat_meals'])
   })
   it('testimonials need live + consent', () => {

@@ -26,8 +26,8 @@ export default function HeroForm() {
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <BiField label="Kata kiri" required value={x.wordLeft} onChange={wordLeft => set({ wordLeft })} max={LIMITS.word} />
-        <BiField label="Kata kanan" required value={x.wordRight} onChange={wordRight => set({ wordRight })} max={LIMITS.word} />
+        <BiField label="Judul, baris 1" required value={x.wordLeft} onChange={wordLeft => set({ wordLeft })} max={LIMITS.word} />
+        <BiField label="Judul, baris 2" required value={x.wordRight} onChange={wordRight => set({ wordRight })} max={LIMITS.word} />
       </div>
       <BiField label="Kalimat pengantar" multiline rows={2} value={x.tagline} onChange={tagline => set({ tagline })} max={LIMITS.tagline} />
 

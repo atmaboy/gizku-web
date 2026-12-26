@@ -15,7 +15,7 @@ function Brand({ name, logoUrl }: { name: string; logoUrl: string | null }) {
     <a href="#top" className="lp-brand">
       {logoUrl
         // eslint-disable-next-line @next/next/no-img-element
-        ? <img src={logoUrl} alt="" width={36} height={36} />
+        ? <img src={logoUrl} alt="" width={44} height={44} />
         : <GizkuMark />}
       <span className="lp-u">{name}</span>
     </a>

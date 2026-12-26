@@ -14,7 +14,7 @@ import { countMissingEn, type Text } from './text'
 export const LIMITS = {
   linkLabel: 40,
   eyebrow: 40,
-  word: 14,
+  word: 12,
   tagline: 160,
   foodName: 24,
   bubble: 140,
@@ -142,8 +142,8 @@ export function validateForPublish(c: LandingContent): PublishCheck {
   // ── Hero & piring ──
   if (vis.hero) {
     const x = c.hero
-    text('hero', 'Kata kiri', x.wordLeft, LIMITS.word, { required: true })
-    text('hero', 'Kata kanan', x.wordRight, LIMITS.word, { required: true })
+    text('hero', 'Judul, baris 1', x.wordLeft, LIMITS.word, { required: true })
+    text('hero', 'Judul, baris 2', x.wordRight, LIMITS.word, { required: true })
     text('hero', 'Kalimat pengantar', x.tagline, LIMITS.tagline)
     x.foods.forEach((f, i) => text('hero', `Nama makanan #${i + 1}`, f.name, LIMITS.foodName, { required: true, itemId: f.id }))
     BUBBLE_KEYS.forEach(k => text('hero', 'Balon chat', x.bubbles[k], LIMITS.bubble, { required: true }))
