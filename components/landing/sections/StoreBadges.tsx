@@ -25,11 +25,12 @@ export default function StoreBadges({ stores, lang, tone }: { stores: ViewStore[
     <ul className={`lp-store lp-store-${tone}`} aria-label={t.badges}>
       {stores.map(s => {
         const line = s.status === 'soon' ? t.soonOn : s.key === 'telegram' ? t.sendVia : t.downloadOn
+        const short = s.status === 'soon' ? t.soonShort : s.key === 'telegram' ? t.sendShort : t.downloadShort
         const inner = (
           <>
             {s.key === 'googlePlay' ? <GooglePlayGlyph />
               : <BrandIcon name={s.key === 'appStore' ? 'apple' : 'telegram'} size={22} className={s.key === 'telegram' ? 'lp-tg' : undefined} />}
-            <span><small>{line}</small>{NAME[s.key]}</span>
+            <span><small><span className="lp-sl">{line}</span><span className="lp-ss">{short}</span></small>{NAME[s.key]}</span>
           </>
         )
         return (

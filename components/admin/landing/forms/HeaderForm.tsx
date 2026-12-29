@@ -69,7 +69,8 @@ export default function HeaderForm() {
       </div>
 
       <div className="flex flex-col gap-3 pt-5 border-t border-border">
-        <h3 className="text-md font-semibold text-primary">Tombol kanan header</h3>
+        <h3 className="text-md font-semibold text-primary">Tombol ajakan</h3>
+        <p className="-mt-1.5 text-sm text-secondary">Dipakai di header, piring, dan penutup.</p>
         <LinkField label="Label" value={h.button} onChange={button => set({ button })} sectionHidden={k => !c.visibility[k]} />
         <p className="text-sm text-secondary">User yang sudah login melihat avatar + nama sebagai ganti tombol ini.</p>
       </div>

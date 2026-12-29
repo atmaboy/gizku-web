@@ -29,7 +29,11 @@ export default function HeroForm() {
         <BiField label="Judul, baris 1" required value={x.wordLeft} onChange={wordLeft => set({ wordLeft })} max={LIMITS.word} />
         <BiField label="Judul, baris 2" required value={x.wordRight} onChange={wordRight => set({ wordRight })} max={LIMITS.word} />
       </div>
+      <p className="-mt-3 text-sm text-secondary">Di HP kedua baris jadi satu: maksimal {LIMITS.headline} huruf digabung, termasuk spasi.</p>
       <BiField label="Kalimat pengantar" multiline rows={2} value={x.tagline} onChange={tagline => set({ tagline })} max={LIMITS.tagline} />
+
+      <BiField label="Ajakan setelah mencoba" required value={x.afterTry} onChange={afterTry => set({ afterTry })} max={LIMITS.afterTry}
+        help="Muncul di samping tombol ajakan setelah pengunjung mengubah isi piring." />
 
       <div className="grid grid-cols-2 gap-4">
         <label className="text-base font-semibold text-primary">Target harian (kkal)

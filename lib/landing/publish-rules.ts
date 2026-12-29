@@ -15,6 +15,9 @@ export const LIMITS = {
   linkLabel: 40,
   eyebrow: 40,
   word: 12,
+  /** Kedua baris judul + spasi: di HP keduanya jadi satu baris. */
+  headline: 20,
+  afterTry: 60,
   tagline: 160,
   foodName: 24,
   bubble: 140,
@@ -78,7 +81,7 @@ export function missingEnglish(c: LandingContent): Partial<Record<IssueSection, 
   if (vis.howItWorks) add('howItWorks', c.howItWorks)
   if (vis.stats) add('stats', [c.stats.title, c.stats.items.filter(i => i.status === 'live')])
   if (vis.faq) add('faq', [c.faq.title, c.faq.help, c.faq.items.filter(i => i.status === 'live')])
-  if (vis.cta) add('cta', c.cta)
+  if (vis.cta) add('cta', c.cta.title)
   if (vis.features) add('features', c.features)
   if (vis.testimonials) add('testimonials', [c.testimonials.title, c.testimonials.subtitle, c.testimonials.items.filter(i => i.status === 'live')])
   const f = c.footer
@@ -144,7 +147,12 @@ export function validateForPublish(c: LandingContent): PublishCheck {
     const x = c.hero
     text('hero', 'Judul, baris 1', x.wordLeft, LIMITS.word, { required: true })
     text('hero', 'Judul, baris 2', x.wordRight, LIMITS.word, { required: true })
+    for (const lang of ['id', 'en'] as const) {
+      const line = [x.wordLeft[lang], x.wordRight[lang]].map(w => w.trim()).filter(Boolean).join(' ')
+      if (line.length > LIMITS.headline) err('hero', `Judul baris 1 dan 2${lang === 'en' ? ' (English)' : ''} digabung maksimal ${LIMITS.headline} huruf (sekarang ${line.length})`)
+    }
     text('hero', 'Kalimat pengantar', x.tagline, LIMITS.tagline)
+    text('hero', 'Ajakan setelah mencoba', x.afterTry, LIMITS.afterTry, { required: true })
     x.foods.forEach((f, i) => text('hero', `Nama makanan #${i + 1}`, f.name, LIMITS.foodName, { required: true, itemId: f.id }))
     BUBBLE_KEYS.forEach(k => text('hero', 'Balon chat', x.bubbles[k], LIMITS.bubble, { required: true }))
     Object.values(x.labels).forEach(t => text('hero', 'Teks tombol', t, LIMITS.buttonText, { required: true }))
@@ -248,7 +256,6 @@ export function validateForPublish(c: LandingContent): PublishCheck {
   // ── CTA ──
   if (vis.cta) {
     text('cta', 'Judul', c.cta.title, LIMITS.ctaTitle, { required: true })
-    link('cta', 'tautan', c.cta.link)
   }
 
   // ── Footer ──
