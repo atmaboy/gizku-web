@@ -132,7 +132,9 @@ const loadPublishedCached = unstable_cache(loadPublishedUncached, ['landing-publ
 /** For visitors. Never throws — DB failure → static defaults + error log. */
 export async function getPublishedLanding(): Promise<PublishedLanding> {
   try {
-    return await loadPublishedCached()
+    const cached = await loadPublishedCached()
+    // Cache bisa bertahan melewati deploy: parse ulang supaya field baru dapat nilai bawaan.
+    return { ...cached, content: parseStoredContent(cached.content) }
   } catch (e) {
     console.error('[landing] gagal memuat konten tayang — memakai fallback statis', e)
     return { content: DEFAULT_CONTENT, legalDocs: [], publishedAt: null, source: 'fallback' }
