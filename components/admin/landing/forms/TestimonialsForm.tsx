@@ -8,8 +8,9 @@ import { LIMITS } from '@/lib/landing/publish-rules'
 import { newId, type Testimonial, type Testimonials } from '@/lib/landing/schema'
 import { cn } from '@/lib/utils'
 import { useBuilder, useDraft } from '../BuilderContext'
-import { ListHeader, StatusPill, TextField, ToggleCard } from '../fields'
+import { BiField, ListHeader, StatusPill, TextField, ToggleCard, useBi } from '../fields'
 import ImageUploader from '../ImageUploader'
+import { tx } from '@/lib/landing/text'
 import SortableList, { DragHandle } from '../SortableList'
 
 function RatingInput({ value, onChange }: { value: number; onChange: (n: number) => void }) {
@@ -23,9 +24,9 @@ function RatingInput({ value, onChange }: { value: number; onChange: (n: number)
           aria-checked={value === n}
           aria-label={`${n} bintang`}
           onClick={() => onChange(n)}
-          className="w-11 h-11 inline-flex items-center justify-center rounded-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+          className="w-11 h-11 inline-flex items-center justify-center rounded-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
-          <Star size={26} aria-hidden className={n <= value ? 'fill-honey-500 text-honey-500' : 'text-sand-300'} />
+          <Star size={26} aria-hidden className={n <= value ? 'fill-carbs text-carbs' : 'text-grey-300'} />
         </button>
       ))}
     </div>
@@ -40,6 +41,7 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
   onClose: () => void
 }) {
   const [t, setT] = useState(item)
+  const bi = useBi()
   const [tried, setTried] = useState(false)
   const panel = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -48,7 +50,7 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
 
   const errors = {
     name: !t.name.trim() ? 'Nama wajib diisi' : t.name.length > LIMITS.testimonialName ? `Maksimal ${LIMITS.testimonialName} karakter` : null,
-    quote: !t.quote.trim() ? 'Kutipan wajib diisi' : t.quote.length > LIMITS.quote ? `Maksimal ${LIMITS.quote} karakter` : null,
+    quote: !t.quote.id.trim() ? 'Kutipan Indonesia wajib diisi' : bi.v(t.quote).length > LIMITS.quote ? `Maksimal ${LIMITS.quote} karakter` : null,
     consent: t.status === 'live' && !t.consentAt ? 'Centang izin pengguna untuk status Tayang.' : null,
   }
   const invalid = Object.values(errors).some(Boolean)
@@ -56,12 +58,12 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
   function save() {
     setTried(true)
     if (invalid) return
-    onSave({ ...t, name: t.name.trim(), city: t.city.trim(), quote: t.quote.trim() })
+    onSave({ ...t, name: t.name.trim(), city: t.city.trim(), quote: { id: t.quote.id.trim(), en: t.quote.en.trim() } })
   }
 
   return createPortal(
     <div className="fixed inset-0 z-[100]">
-      <div className="absolute inset-0 bg-bark-900/45 animate-[fadeIn_150ms_ease-out]" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-scrim animate-[fadeIn_150ms_ease-out]" onClick={onClose} aria-hidden />
       <div
         ref={panel}
         role="dialog"
@@ -77,7 +79,7 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
         <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-5">
           <div className="flex items-center gap-4">
             {t.avatarUrl ? null : (
-              <span aria-hidden className="w-16 h-16 rounded-full bg-green-50 border border-green-200 text-green-800 text-2xl font-bold inline-flex items-center justify-center shrink-0">{initialOf(t.name || 'A')}</span>
+              <span aria-hidden className="w-16 h-16 rounded-full bg-green-100 border border-grey-200 text-success text-2xl font-bold inline-flex items-center justify-center shrink-0">{initialOf(t.name || 'A')}</span>
             )}
             <div className="flex-1 min-w-0">
               <ImageUploader
@@ -97,16 +99,16 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
             <p className="text-base font-semibold text-primary mb-1">Rating</p>
             <RatingInput value={t.rating} onChange={rating => setT({ ...t, rating })} />
           </div>
-          <TextField
+          <BiField
             label="Kutipan" required multiline rows={4}
             value={t.quote} onChange={v => setT({ ...t, quote: v })} max={LIMITS.quote}
             placeholder="Tempel kutipan persis seperti yang ditulis pengguna"
             error={tried ? errors.quote ?? undefined : undefined}
           />
-          <label className={cn('flex gap-3 items-start rounded-md p-3.5 cursor-pointer', errors.consent && tried ? 'bg-rose-50 border border-rose-300' : 'bg-sunken')}>
+          <label className={cn('flex gap-3 items-start rounded-md p-3.5 cursor-pointer', errors.consent && tried ? 'bg-danger-tint border border-danger-border' : 'bg-sunken')}>
             <input
               type="checkbox"
-              className="mt-1 w-4 h-4 accent-[var(--green-600)] shrink-0"
+              className="mt-1 w-4 h-4 accent-[var(--green-700)] shrink-0"
               checked={!!t.consentAt}
               onChange={e => setT({ ...t, consentAt: e.target.checked ? (item.consentAt ?? new Date().toISOString()) : null })}
             />
@@ -123,7 +125,7 @@ function TestimonialDrawer({ item, isNew, onSave, onDelete, onClose }: {
               options={[{ value: 'live', label: 'Tayang' }, { value: 'draft', label: 'Draf' }]}
               mobileGrid={false}
             />
-            {errors.consent && (tried || t.status === 'live') && <p className="mt-1.5 text-sm text-rose-600" role="alert">{errors.consent}</p>}
+            {errors.consent && (tried || t.status === 'live') && <p className="mt-1.5 text-sm text-danger-text" role="alert">{errors.consent}</p>}
           </div>
         </div>
         <div className="px-5 py-3.5 border-t border-border flex items-center gap-2">
@@ -157,10 +159,10 @@ export default function TestimonialsForm() {
         <Alert variant="warning">Belum ada testimoni Tayang — section ini otomatis tidak ditampilkan saat terbit.</Alert>
       )}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <TextField label="Label kecil" value={x.eyebrow} onChange={v => set({ eyebrow: v })} max={LIMITS.eyebrow} />
-        <TextField label="Judul" required value={x.title} onChange={v => set({ title: v })} max={LIMITS.sectionTitle} />
+        <BiField label="Label kecil" value={x.eyebrow} onChange={v => set({ eyebrow: v })} max={LIMITS.eyebrow} />
+        <BiField label="Judul" required value={x.title} onChange={v => set({ title: v })} max={LIMITS.sectionTitle} />
       </div>
-      <TextField label="Deskripsi" optional value={x.subtitle} onChange={v => set({ subtitle: v })} max={LIMITS.sectionSubtitle} />
+      <BiField label="Deskripsi" optional value={x.subtitle} onChange={v => set({ subtitle: v })} max={LIMITS.sectionSubtitle} />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <ToggleCard checked={x.autoplay} onChange={v => set({ autoplay: v })} label="Geser otomatis (6 dtk)" />
         <ToggleCard checked={x.showRating} onChange={v => set({ showRating: v })} label="Tampilkan rating" />
@@ -169,7 +171,7 @@ export default function TestimonialsForm() {
       <div className="flex flex-col gap-3">
         <ListHeader
           title="Daftar testimoni" count={x.items.length}
-          action={<Button onClick={() => setEditing({ isNew: true, item: { id: newId('testi'), name: '', city: '', rating: 5, quote: '', avatarUrl: null, consentAt: null, status: 'draft' } })}>+ Tambah testimoni</Button>}
+          action={<Button onClick={() => setEditing({ isNew: true, item: { id: newId('testi'), name: '', city: '', rating: 5, quote: tx(''), avatarUrl: null, consentAt: null, status: 'draft' } })}>+ Tambah testimoni</Button>}
         />
         {x.items.length === 0 ? (
           <p className="rounded-md border border-dashed border-border-strong p-6 text-center text-sm text-secondary">Belum ada testimoni. Tambahkan testimoni asli dari pengguna (dengan izin mereka).</p>
@@ -180,18 +182,18 @@ export default function TestimonialsForm() {
             onReorder={items => set({ items })}
             className="rounded-md border border-border divide-y divide-border overflow-hidden"
             renderItem={(t, handle) => (
-              <div className={cn('flex items-center gap-3 pl-1.5 pr-3 py-2.5 bg-surface', editing?.item.id === t.id && 'bg-green-50 shadow-[inset_3px_0_0_var(--green-600)]')}>
+              <div className={cn('flex items-center gap-3 pl-1.5 pr-3 py-2.5 bg-surface', editing?.item.id === t.id && 'bg-green-100 shadow-[inset_3px_0_0_var(--green-700)]')}>
                 <DragHandle label={`Urutkan testimoni ${t.name}`} {...handle} />
                 {t.avatarUrl
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={t.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
-                  : <span aria-hidden className="w-10 h-10 rounded-full bg-green-100 text-green-800 font-bold inline-flex items-center justify-center shrink-0">{initialOf(t.name)}</span>}
+                  : <span aria-hidden className="w-10 h-10 rounded-full bg-green-100 text-success font-bold inline-flex items-center justify-center shrink-0">{initialOf(t.name)}</span>}
                 <div className="flex-1 min-w-0">
                   <p className="text-base font-semibold text-primary truncate">{t.name || 'Tanpa nama'}</p>
                   <p className="text-sm text-secondary truncate">{t.status === 'live' || t.consentAt ? `${t.city || '—'} · ★ ${t.rating}` : 'Menunggu izin pengguna'}</p>
                 </div>
                 <StatusPill status={t.status === 'live' && t.consentAt ? 'live' : 'draft'} />
-                <button type="button" onClick={() => setEditing({ item: t, isNew: false })} aria-label={`Edit testimoni ${t.name}`} className="w-10 h-10 inline-flex items-center justify-center rounded-sm border border-border-strong text-bark-800 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+                <button type="button" onClick={() => setEditing({ item: t, isNew: false })} aria-label={`Edit testimoni ${t.name}`} className="w-10 h-10 inline-flex items-center justify-center rounded-sm border border-border-strong text-ink-900 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
                   <Pencil size={15} aria-hidden />
                 </button>
               </div>

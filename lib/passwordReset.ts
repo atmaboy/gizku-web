@@ -8,7 +8,9 @@ import { and, eq, gte, isNull } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { users, passwordResetTokens } from '@/drizzle/schema'
 import { sendEmail } from '@/lib/email'
-import { buildPasswordResetEmailHtml } from '@/lib/emailTemplates/passwordReset'
+import { passwordResetEmail } from '@/lib/emailTemplates/passwordReset'
+import type { EmailLang } from '@/lib/emailTemplates/layout'
+import { resolveEmailLang } from '@/lib/emailLang.server'
 import { revokeAccountAccess } from '@/lib/accountAccess.server'
 import { maskEmail } from '@/lib/maskEmail'
 import { hashPassword } from '@/lib/password.mjs'
@@ -27,7 +29,7 @@ export type ResetRequestResult =
  * pemanggil harus menjawab sama apa pun hasilnya. `no_email` juga dipakai untuk akun nonaktif:
  * keduanya harus menghubungi support.
  */
-export async function requestPasswordReset(identifier: string): Promise<ResetRequestResult> {
+export async function requestPasswordReset(identifier: string, lang?: EmailLang): Promise<ResetRequestResult> {
   const value = identifier.trim().toLowerCase()
   const [user] = await db.select({
     id: users.id, username: users.username, email: users.email,
@@ -55,12 +57,14 @@ export async function requestPasswordReset(identifier: string): Promise<ResetReq
   })
 
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? 'https://gizku.com').replace(/\/$/, '')
-  await sendEmail({
-    to: user.email,
-    subject: 'Reset Password Gizku',
+  const { subject, html } = passwordResetEmail({
+    username: user.username,
     // Token di fragment (#): tidak ikut terkirim ke server, log akses, atau header Referer.
-    html: buildPasswordResetEmailHtml({ username: user.username, resetUrl: `${appUrl}/reset-password#token=${raw}`, ttlMinutes: RESET_TTL_MINUTES }),
+    resetUrl: `${appUrl}/reset-password#token=${raw}`,
+    ttlMinutes: RESET_TTL_MINUTES,
+    lang: await resolveEmailLang(user.id, lang),
   })
+  await sendEmail({ to: user.email, subject, html })
   return { status: 'sent', maskedEmail }
 }
 

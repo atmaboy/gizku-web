@@ -15,7 +15,7 @@ export default function MaskedId({ value, label = 'ID perangkat' }: { value: str
         onClick={() => setShown(v => !v)}
         aria-pressed={shown}
         aria-label={shown ? `Sembunyikan ${label}` : `Tampilkan ${label}`}
-        className="inline-flex items-center justify-center size-6 rounded-sm text-secondary hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+        className="inline-flex items-center justify-center size-6 rounded-sm text-secondary hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
       >
         {shown ? <EyeOff size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
       </button>

@@ -9,13 +9,8 @@ const nextConfig: NextConfig = {
   compress: true,
 
   images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: '**.supabase.co' },
-      { protocol: 'https', hostname: '*.nos.wjv-1.neo.id' },
-    ],
-    formats: ['image/avif', 'image/webp'],
-    deviceSizes: [390, 480, 750, 1080],
-    imageSizes: [64, 128, 256, 384],
+    // next/image tidak dipakai; optimizer dimatikan supaya /_next/image tidak bisa dipanggil.
+    unoptimized: true,
   },
 
   async redirects() {
@@ -76,6 +71,12 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options',        value: 'SAMEORIGIN' },
           { key: 'Referrer-Policy',        value: 'strict-origin-when-cross-origin' },
           { key: 'X-DNS-Prefetch-Control', value: 'on' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+          // Masih mode laporan: pelanggaran muncul di console browser, belum ada yang diblokir.
+          {
+            key: 'Content-Security-Policy-Report-Only',
+            value: "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+          },
         ],
       },
     ]

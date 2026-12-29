@@ -24,9 +24,9 @@ export default function Switch({ checked, onChange, label, description, disabled
         onClick={() => onChange(!checked)}
         className={cn(
           'relative inline-flex shrink-0 w-10 h-6 rounded-pill transition-colors duration-150 mt-px',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
           'disabled:opacity-50 disabled:cursor-not-allowed',
-          checked ? 'bg-brand' : 'bg-sand-300',
+          checked ? 'bg-brand' : 'bg-grey-300',
         )}
       >
         <span

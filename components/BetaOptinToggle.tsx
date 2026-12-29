@@ -110,7 +110,7 @@ export default function BetaOptinToggle({
         {c.callout ? (
           <div
             className="rounded-xl p-3 text-[12.5px] leading-normal mb-1"
-            style={{ background: 'var(--color-bg-brand-tint)', border: '1px solid var(--green-200)', color: 'var(--color-text-brand)' }}
+            style={{ background: 'var(--color-bg-brand-tint)', border: '1px solid var(--grey-200)', color: 'var(--color-text-brand)' }}
           >
             {c.callout}
           </div>

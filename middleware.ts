@@ -1,10 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
+import { getJwtSecret } from '@/lib/jwtSecret'
 import { isMaintenanceExempt, readMaintenanceState, maintenanceBody } from '@/lib/maintenanceGate'
-
-const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'fallback-change-in-production-32ch'
-)
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -27,7 +24,7 @@ export async function middleware(req: NextRequest) {
     const token = req.cookies.get('nl_admin_token')?.value
     if (!token) return NextResponse.redirect(new URL('/admin/login', req.url))
     try {
-      const { payload } = await jwtVerify(token, secret)
+      const { payload } = await jwtVerify(token, getJwtSecret())
       if (payload.role !== 'admin') throw new Error()
     } catch {
       const res = NextResponse.redirect(new URL('/admin/login', req.url))

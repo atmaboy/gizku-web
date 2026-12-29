@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { Bot } from 'grammy'
+import { checkSharedSecret } from '@/lib/sharedSecret'
 import { createBot } from '@/lib/bot'
 
 export const runtime = 'nodejs'
@@ -27,15 +28,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Bot not configured' }, { status: 503 })
     }
 
-    // Validate secret token to reject forged requests.
-    // Only enforced when TELEGRAM_WEBHOOK_SECRET is set in env.
-    const secret = process.env.TELEGRAM_WEBHOOK_SECRET
-    if (secret) {
-      const incoming = req.headers.get('x-telegram-bot-api-secret-token')
-      if (incoming !== secret) {
-        console.warn('[webhook] Rejected request: invalid or missing secret token')
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-      }
+    const denied = checkSharedSecret(process.env.TELEGRAM_WEBHOOK_SECRET, req.headers.get('x-telegram-bot-api-secret-token'))
+    if (denied) {
+      console.warn('[webhook] Rejected request:', denied === 503 ? 'TELEGRAM_WEBHOOK_SECRET kosong' : 'invalid secret token')
+      return NextResponse.json({ error: denied === 503 ? 'Bot not configured' : 'Unauthorized' }, { status: denied })
     }
 
     const update = await req.json()
@@ -62,25 +58,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/**
- * GET /api/telegram/webhook
- * Health check — returns config status for easy debugging.
- */
+/** GET /api/telegram/webhook: health check tanpa rincian konfigurasi. */
 export async function GET() {
-  const token  = process.env.TELEGRAM_BOT_TOKEN
-  const secret = process.env.TELEGRAM_WEBHOOK_SECRET
-
-  return NextResponse.json({
-    ok: true,
-    service: 'gizku-telegram-bot',
-    config: {
-      token_set:    !!token,
-      secret_set:   !!secret,
-      botinfo_cached: !!cachedBotInfo,
-      bot_username: cachedBotInfo?.username ?? null,
-      note: secret
-        ? 'Secret is set. When testing with curl, add: -H "X-Telegram-Bot-Api-Secret-Token: <your-secret>"'
-        : 'No secret set — webhook accepts all POST requests (ok for dev)',
-    },
-  })
+  return NextResponse.json({ ok: true, service: 'gizku-telegram-bot' })
 }

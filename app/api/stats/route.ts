@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
   const cfg = await getGoalsConfig()
 
   const [u] = await db.select({
-    premiumUntil: users.premiumUntil, gender: users.gender, birthDate: users.birthDate, email: users.email,
+    premiumUntil: users.premiumUntil, gender: users.gender, birthDate: users.birthDate, email: users.email, emailVerifiedAt: users.emailVerifiedAt,
   }).from(users).where(eq(users.id, user.userId)).limit(1)
   if (!u) return err('User tidak ditemukan', 404)
   const isPremium = isPremiumNow(u.premiumUntil)
@@ -67,7 +67,7 @@ export async function GET(req: NextRequest) {
       premiumSale: (() => {
         // Paket persetujuan (Trial) hanya untuk app yang mengenalnya (≥ 1.4.0).
         const sale = saleForApp(cfg.premiumSale, req.headers.get('x-app-version'))
-        const allowed = canBuy(sale, { email: u.email, platform: req.headers.get('x-app-platform') ?? req.nextUrl.searchParams.get('platform') })
+        const allowed = canBuy(sale, { email: u.emailVerifiedAt ? u.email : null, platform: req.headers.get('x-app-platform') ?? req.nextUrl.searchParams.get('platform') })
         const catalog = catalogOf(sale, allowed)
         const trial = sale.plans.find(p => p.kind === 'approval' && p.active)
         return {

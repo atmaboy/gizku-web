@@ -28,8 +28,8 @@ export default function IconPicker({ value, onChange, label = 'Ikon' }: { value:
               onClick={() => onChange(k)}
               className={cn(
                 'w-12 h-11 rounded-md border flex items-center justify-center transition-colors',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-                on ? 'bg-green-600 border-green-600 text-white' : 'bg-surface border-border-strong text-bark-800 hover:bg-muted',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+                on ? 'bg-green-700 border-green-700 text-white' : 'bg-surface border-border-strong text-ink-900 hover:bg-muted',
               )}
             >
               <Icon size={20} strokeWidth={1.8} aria-hidden />
@@ -37,7 +37,7 @@ export default function IconPicker({ value, onChange, label = 'Ikon' }: { value:
           )
         })}
         {!all && (
-          <button type="button" onClick={() => setAll(true)} className="px-2 h-11 text-sm text-secondary hover:text-primary rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+          <button type="button" onClick={() => setAll(true)} className="px-2 h-11 text-sm text-secondary hover:text-primary rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
             +{ICON_KEYS.length - VISIBLE} ikon lain
           </button>
         )}

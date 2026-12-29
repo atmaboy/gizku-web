@@ -20,13 +20,14 @@
 import { Bot, Context } from 'grammy'
 import { db } from '@/lib/db'
 import { getCfg } from '@/lib/admin'
+import { isNonFoodRefundable } from '@/lib/quota'
 import { checkMaintenance } from '@/lib/maintenance'
 import { renderTelegramMaintenanceMessage } from '@/lib/telegramMaintenance'
 import { telegramUsers, meals, users } from '@/drizzle/schema'
 import { applyPremiumFloor } from '@/lib/premiumQuota'
 import { getGoalsConfig } from '@/lib/goalsConfig.server'
 import { liveMeal } from '@/lib/mealQuery'
-import { eq, and, gte, lte, sql } from 'drizzle-orm'
+import { eq, and, gte, lte, sql, lt } from 'drizzle-orm'
 import Anthropic from '@anthropic-ai/sdk'
 import { ANALYSIS_TOOLS, buildAnalysisPrompt, normalizeImageSource, sanitizeAiText } from '@/lib/analysisPrompt'
 import { wibDateISO, wibDayStart, wibDayEnd } from '@/lib/utils'
@@ -497,6 +498,24 @@ export function createBot(token: string): Bot {
       return
     }
 
+    // Jatah dipesan sebelum memanggil AI, supaya kiriman bersamaan tidak melewati batas.
+    const today  = todayISO()
+    const tgId   = BigInt(ctx.from!.id)
+    let newCount = 0
+    let reserved = false
+    const refund = async () => {
+      if (!reserved) return
+      reserved = false
+      try {
+        await db.update(telegramUsers)
+          .set({ dailyCount: sql`greatest(${telegramUsers.dailyCount} - 1, 0)` })
+          .where(and(eq(telegramUsers.telegramId, tgId), eq(telegramUsers.lastUsedDate, today)))
+      } catch (dbErr) {
+        console.error('[bot] gagal mengembalikan jatah:', dbErr)
+      }
+    }
+    const refundIfFree = async () => { if (isNonFoodRefundable(`tg:${tgId}`, today)) await refund() }
+
     try {
       const photos   = ctx.message.photo
       const photo    = photos[photos.length - 1]
@@ -526,6 +545,17 @@ export function createBot(token: string): Bot {
 
       const prompt = buildAnalysisPrompt()
 
+      const [slot] = await db.update(telegramUsers)
+        .set({ dailyCount: sql`${telegramUsers.dailyCount} + 1`, lastUsedDate: today, updatedAt: new Date() })
+        .where(and(eq(telegramUsers.telegramId, tgId), lt(telegramUsers.dailyCount, limit)))
+        .returning({ count: telegramUsers.dailyCount })
+      if (!slot) {
+        await ctx.reply(`⚠️ Batas analisa harianmu sudah tercapai (${limit}/${limit}).`)
+        return
+      }
+      newCount = slot.count
+      reserved = true
+
       const client   = new Anthropic({ apiKey })
       const response = await createAnalysisMessage(client, {
         model: modelId,
@@ -546,12 +576,14 @@ export function createBot(token: string): Bot {
 
       const toolUse = response.content.find((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use')
       if (!toolUse) {
+        await refundIfFree()
         await ctx.reply('⚠️ Gagal membaca respons AI. Coba kirim ulang foto.')
         return
       }
 
       if (toolUse.name === 'report_non_food_image') {
         const input = toolUse.input as { message?: string }
+        await refundIfFree()
         await ctx.reply(input.message ?? 'Gambar tidak mengandung makanan. Silakan foto makananmu. 📸')
         return
       }
@@ -566,17 +598,8 @@ export function createBot(token: string): Bot {
         console.info(`[bot] telegram ${ctx.from?.id} image source "${analysis.imageSource}" (shadow, not blocked): ${analysis.imageSourceReason ?? '-'}`)
       }
 
-      // Increment daily count
-      try {
-        await db
-          .update(telegramUsers)
-          .set({ dailyCount: sql`${telegramUsers.dailyCount} + 1`, lastUsedDate: todayISO(), updatedAt: new Date() })
-          .where(eq(telegramUsers.telegramId, BigInt(ctx.from!.id)))
-      } catch (dbErr) {
-        console.error('[bot] dailyCount update error:', dbErr)
-      }
-
-      const newCount = tgUser.dailyCount + 1
+      // Hasil sudah didapat: jatah tetap terpakai walau langkah berikutnya gagal.
+      reserved = false
 
       // Save meal to DB with source='telegram'
       if (tgUser.userId && analysis.total && analysis.dishes) {
@@ -612,6 +635,7 @@ export function createBot(token: string): Bot {
     } catch (e) {
       const error = e as AnthropicError
       console.error('[bot] photo handler error:', e)
+      await refund()
       if (error?.status === 529 || error?.error?.type === 'overloaded_error') {
         await ctx.reply('⚠️ Server AI sedang sibuk. Tunggu beberapa detik lalu kirim ulang foto.')
         return

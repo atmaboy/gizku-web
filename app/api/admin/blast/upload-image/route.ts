@@ -5,8 +5,12 @@
  * Menerima multipart/form-data dengan field:
  *   - file : File gambar (jpeg | jpg | png | webp | gif, max 5MB)
  *
+ * purpose=email | notification (editor blok): hanya JPEG/PNG, dan jenis serta ukuran
+ * pikselnya dibaca dari isi file, bukan dari data browser. Aturannya imageFileError().
+ * Tanpa purpose (Telegram, banner, ikon) aturan lama di atas.
+ *
  * Mengembalikan:
- *   { url: string } — public URL gambar yang baru diupload
+ *   { url } atau { url, width, height } untuk editor blok
  *
  * Tidak ada penghapusan gambar lama seperti /api/admin/upload-image — satu
  * body email blast bisa berisi beberapa gambar, dan gambar yang sudah pernah
@@ -20,6 +24,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin }              from '@/lib/admin'
 import { uploadHeroImage } from '@/lib/storage'
+import { imageFileError } from '@/lib/blastEmailBlocks'
+import { readImageInfo } from '@/lib/imageInfo'
 
 const MAX_SIZE      = 5 * 1024 * 1024  // 5MB
 const ALLOWED_TYPES  = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif']
@@ -40,6 +46,24 @@ export async function POST(req: NextRequest) {
   if (!file || typeof file === 'string') {
     return NextResponse.json({ error: 'Field "file" wajib diisi' }, { status: 400 })
   }
+  const purpose = formData.get('purpose')
+  if (purpose === 'email' || purpose === 'notification') {
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const info = readImageInfo(bytes)
+    const error = imageFileError({ type: info?.type ?? '', size: bytes.length, width: info?.width ?? 0, height: info?.height ?? 0 })
+    if (!info || error) {
+      return NextResponse.json({ error: error ?? 'File ini bukan JPEG atau PNG. Pilih file lain.' }, { status: 400 })
+    }
+    const name = `blast/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${info.type === 'image/png' ? 'png' : 'jpg'}`
+    try {
+      const { url } = await uploadHeroImage(new Blob([bytes], { type: info.type }) as File, name)
+      return NextResponse.json({ url, width: info.width, height: info.height })
+    } catch (err) {
+      console.error('[admin/blast/upload-image] Upload error:', err)
+      return NextResponse.json({ error: 'Gagal upload gambar, coba lagi' }, { status: 500 })
+    }
+  }
+
   if (!ALLOWED_TYPES.includes(file.type)) {
     return NextResponse.json(
       { error: `Tipe file tidak didukung: ${file.type}. Gunakan JPEG, PNG, WebP, atau GIF.` },

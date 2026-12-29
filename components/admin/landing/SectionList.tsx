@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ArrowDown, ArrowUp, ChevronRight, Lock, Settings2 } from 'lucide-react'
 import { Switch, TrackedLink } from '@/components/admin/ui'
+import { missingEnglish } from '@/lib/landing/publish-rules'
 import { sectionHasContent } from '@/lib/landing/render'
 import {
   SECTION_LABELS, SECTION_SLUGS, type BuilderSection, type LandingContent, type SectionKey,
@@ -14,12 +15,13 @@ import SortableList, { DragHandle } from './SortableList'
 export function sectionSummary(k: BuilderSection, c: LandingContent): string {
   switch (k) {
     case 'header': return `${c.header.nav.filter(n => n.active).length} menu · tombol kanan`
-    case 'hero': return c.hero.showStoreBadges ? 'Judul, tombol, badge' : 'Judul, tombol'
+    case 'hero': return `${c.hero.foods.length} makanan${c.hero.showStoreBadges ? ' · badge' : ''}`
+    case 'dailyLog': return 'Judul dan deskripsi'
     case 'stats': {
       const auto = c.stats.items.filter(i => i.source === 'auto').length
       return `${c.stats.items.length} angka${auto ? ` · ${auto} otomatis` : ''}`
     }
-    case 'howItWorks': return `${c.howItWorks.items.length} langkah`
+    case 'howItWorks': return `${c.howItWorks.cards.length} kartu`
     case 'features': {
       const n = c.features.rows.reduce((s, r) => s + r.items.length, 0)
       return `${n} fitur · ${c.features.rows.filter(r => r.items.length).length} baris`
@@ -29,7 +31,7 @@ export function sectionSummary(k: BuilderSection, c: LandingContent): string {
       return `${c.testimonials.items.length} testimoni · ${live} aktif`
     }
     case 'faq': return `${c.faq.items.length} pertanyaan · ${c.faq.items.filter(i => i.status === 'live').length} tayang`
-    case 'cta': return c.cta.showBadges ? 'Tombol + badge download' : 'Tombol'
+    case 'cta': return c.cta.showBadges ? 'Tautan + badge download' : 'Tautan'
     case 'footer': return `${c.footer.groups.length} grup link · sosial`
   }
 }
@@ -55,7 +57,9 @@ function Meta({ k, hidden }: { k: BuilderSection; hidden?: boolean }) {
     const empty = k !== 'header' && k !== 'footer' && !sectionHasContent(c, k as SectionKey)
     return <span className="text-sm text-secondary">Disembunyikan{empty ? ' · belum ada isi' : ''}</span>
   }
-  if (n > 0) return <span className="text-sm font-semibold text-honey-500">{n} perubahan</span>
+  const en = missingEnglish(c)[k] ?? 0
+  if (en > 0) return <span className="text-sm font-semibold text-danger-text">{en} teks Inggris kosong</span>
+  if (n > 0) return <span className="text-sm font-semibold text-warning-text">{n} perubahan</span>
   return <span className="text-sm text-secondary">{sectionSummary(k, c)}</span>
 }
 
@@ -67,17 +71,17 @@ function LockedRow({ k, active, mobile }: { k: 'header' | 'footer'; active: bool
       href={sectionHref(k)}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-2 rounded-md border pl-1 pr-3 min-h-[60px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-        active ? 'border-green-600 border-[1.5px] bg-green-50' : 'border-transparent hover:bg-muted',
+        'flex items-center gap-2 rounded-md border pl-1 pr-3 min-h-[60px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+        active ? 'border-green-700 border-[1.5px] bg-green-100' : 'border-transparent hover:bg-muted',
         mobile && 'bg-surface shadow-card border-transparent min-h-[64px] pl-3',
       )}
     >
-      <span className="w-7 h-9 max-lg:w-auto inline-flex items-center justify-center shrink-0" title="Terkunci — tidak bisa diurutkan atau disembunyikan">
+      <span className="w-7 h-9 max-lg:w-auto inline-flex items-center justify-center shrink-0" title="Terkunci, tidak bisa diurutkan atau disembunyikan">
         <Lock size={15} aria-hidden className="text-secondary" />
       </span>
       <span className="flex-1 min-w-0 py-2">
         <span className={cn('block text-md font-semibold truncate', active ? 'text-green-800' : 'text-primary')}>{SECTION_LABELS[k]}</span>
-        <span className={cn('block text-sm truncate', n > 0 ? 'font-semibold text-honey-500' : 'text-secondary')}>
+        <span className={cn('block text-sm truncate', n > 0 ? 'font-semibold text-warning-text' : 'text-secondary')}>
           {n > 0 ? `${n} perubahan` : k === 'header' ? 'Global · terkunci di atas' : 'Terkunci di bawah'}
         </span>
       </span>
@@ -99,14 +103,14 @@ function SectionRow({ k, active, handle, mobile, reorder }: {
   return (
     <div className={cn(
       'flex items-center gap-2 rounded-md border pl-1 pr-3 min-h-[60px] transition-colors',
-      active ? 'border-green-600 border-[1.5px] bg-green-50' : 'border-transparent hover:bg-muted',
+      active ? 'border-green-700 border-[1.5px] bg-green-100' : 'border-transparent hover:bg-muted',
       mobile && 'bg-surface shadow-card border-transparent min-h-[64px] pl-3',
     )}>
       {handle}
       <TrackedLink
         href={sectionHref(k)}
         aria-current={active ? 'page' : undefined}
-        className="flex-1 min-w-0 py-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+        className="flex-1 min-w-0 py-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
       >
         <span className={cn('block text-md font-semibold truncate', active ? 'text-green-800' : visible ? 'text-primary' : 'text-secondary')}>{SECTION_LABELS[k]}</span>
         <span className="block truncate"><Meta k={k} hidden={!visible} /></span>
@@ -133,8 +137,8 @@ export function GlobalSettingsCard({ active }: { active?: boolean }) {
       href="/admin/landing/settings"
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'flex items-center gap-3 rounded-md px-4 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-        active ? 'bg-green-50 border-[1.5px] border-green-600' : 'bg-sunken hover:bg-muted',
+        'flex items-center gap-3 rounded-md px-4 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+        active ? 'bg-green-100 border-[1.5px] border-green-700' : 'bg-sunken hover:bg-muted',
       )}
     >
       <Settings2 size={20} aria-hidden className="text-secondary shrink-0" />
@@ -188,7 +192,7 @@ export function SectionListMobile() {
           type="button"
           onClick={() => setSorting(s => !s)}
           aria-pressed={sorting}
-          className={cn('min-h-11 px-3 rounded-sm text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500', sorting ? 'bg-brand text-white' : 'text-green-700 hover:bg-green-50')}
+          className={cn('min-h-11 px-3 rounded-sm text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600', sorting ? 'bg-brand text-white' : 'text-green-700 hover:bg-green-100')}
         >
           {sorting ? 'Selesai' : 'Urutkan'}
         </button>

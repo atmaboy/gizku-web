@@ -3,26 +3,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { initialOf } from '@/lib/landing/format'
-import { SECTION_ANCHORS, type Testimonial, type Testimonials as TestimonialsData } from '@/lib/landing/schema'
+import type { ViewContent } from '@/lib/landing/render'
+import { SECTION_ANCHORS } from '@/lib/landing/schema'
 import { cn } from '@/lib/utils'
 import { StarIcon } from './icons'
 import { SectionHeading } from './shared'
 
+type TestimonialsData = ViewContent['testimonials']
+type Testimonial = TestimonialsData['items'][number]
+
 const AUTOPLAY_MS = 6000
-const AVATAR_TONES = ['bg-green-200 text-green-800', 'bg-green-50 text-green-800', 'bg-sand-100 text-bark-700']
+const AVATAR_TONES = ['bg-green-300 text-success', 'bg-green-100 text-success', 'bg-grey-100 text-ink-900']
 
 function Card({ t, i, active, showRating }: { t: Testimonial; i: number; active: boolean; showRating: boolean }) {
   return (
     <figure
       className={cn(
         'm-0 w-[310px] lg:w-[380px] shrink-0 snap-start box-border p-6 lg:p-8 rounded-[18px] lg:rounded-[20px] flex flex-col gap-4 lg:gap-5 transition-colors duration-300',
-        active ? 'bg-green-600 text-white' : 'bg-page shadow-hairline text-bark-800',
+        active ? 'bg-green-700 text-white' : 'bg-page shadow-hairline text-ink-900',
       )}
       aria-roledescription="slide"
       aria-label={`${i + 1}: ${t.name}`}
     >
       {showRating && (
-        <div className={cn('flex gap-[3px]', active ? 'text-sand-100' : 'text-honey-500')} role="img" aria-label={`Rating ${t.rating} dari 5`}>
+        <div className={cn('flex gap-[3px]', active ? 'text-green-50' : 'text-carbs')} role="img" aria-label={`Rating ${t.rating} dari 5`}>
           {[1, 2, 3, 4, 5].map(n => <StarIcon key={n} filled={n <= t.rating} />)}
         </div>
       )}
@@ -31,10 +35,10 @@ function Card({ t, i, active, showRating }: { t: Testimonial; i: number; active:
         {t.avatarUrl
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={t.avatarUrl} alt="" width={44} height={44} loading="lazy" className="w-10 h-10 lg:w-11 lg:h-11 rounded-full object-cover shrink-0" />
-          : <span aria-hidden className={cn('w-10 h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center font-bold shrink-0', active ? 'bg-green-50 text-green-800' : AVATAR_TONES[i % AVATAR_TONES.length])}>{initialOf(t.name)}</span>}
+          : <span aria-hidden className={cn('w-10 h-10 lg:w-11 lg:h-11 rounded-full flex items-center justify-center font-bold shrink-0', active ? 'bg-green-100 text-green-800' : AVATAR_TONES[i % AVATAR_TONES.length])}>{initialOf(t.name)}</span>}
         <span className="flex flex-col min-w-0">
           <span className={cn('text-sm lg:text-[15px] font-bold', active ? 'text-white' : 'text-primary')}>{t.name}</span>
-          {t.city.trim() && <span className={cn('text-xs lg:text-[13px]', active ? 'text-green-100' : 'text-clay-600')}>{t.city}</span>}
+          {t.city.trim() && <span className={cn('text-xs lg:text-[13px]', active ? 'text-green-100' : 'text-ink-600')}>{t.city}</span>}
         </span>
       </figcaption>
     </figure>
@@ -129,17 +133,17 @@ export default function Testimonials({ data }: { data: TestimonialsData }) {
                 onClick={() => goTo(i)}
                 aria-label={`Tampilkan testimoni ${i + 1}`}
                 aria-current={i === active}
-                className="h-11 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded-full"
+                className="h-11 flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-full"
               >
-                <span className={cn('block h-2 rounded-lg transition-all', i === active ? 'w-6 lg:w-7 bg-green-600' : 'w-2 bg-sand-300')} />
+                <span className={cn('block h-2 rounded-lg transition-all', i === active ? 'w-6 lg:w-7 bg-green-700' : 'w-2 bg-grey-300')} />
               </button>
             ))}
           </div>
           <div className="hidden lg:flex gap-2.5">
-            <button type="button" onClick={() => goTo(active - 1)} aria-label="Testimoni sebelumnya" className="w-12 h-12 rounded-full border-[1.5px] border-sand-300 bg-surface text-primary flex items-center justify-center hover:border-green-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+            <button type="button" onClick={() => goTo(active - 1)} aria-label="Testimoni sebelumnya" className="w-12 h-12 rounded-full border-[1.5px] border-grey-300 bg-surface text-primary flex items-center justify-center hover:border-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
               <ChevronLeft size={20} aria-hidden />
             </button>
-            <button type="button" onClick={() => goTo(active + 1)} aria-label="Testimoni berikutnya" className="w-12 h-12 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2">
+            <button type="button" onClick={() => goTo(active + 1)} aria-label="Testimoni berikutnya" className="w-12 h-12 rounded-full bg-green-700 text-white flex items-center justify-center hover:bg-green-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2">
               <ChevronRight size={20} aria-hidden />
             </button>
           </div>

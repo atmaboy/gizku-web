@@ -4,10 +4,10 @@ import { cn } from '@/lib/utils'
 
 export const inputClass = (invalid?: boolean, extra?: string) => cn(
   'w-full min-h-[38px] px-3 py-[7px] rounded-sm border border-border-strong bg-surface text-base text-primary',
-  'placeholder:text-tertiary focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent',
+  'placeholder:text-tertiary focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent',
   'disabled:bg-sunken disabled:text-secondary disabled:cursor-not-allowed transition-shadow',
   'max-lg:min-h-11 max-lg:text-md',
-  invalid && 'border-rose-500 focus:ring-rose-300',
+  invalid && 'border-danger focus:ring-danger-border',
   extra,
 )
 
@@ -50,14 +50,14 @@ export function FormField({ label, htmlFor, help, error, required, children, cla
       {label && (
         <div className="flex items-baseline justify-between gap-2 mb-1.5">
           <label htmlFor={htmlFor} className="block text-base font-semibold text-primary">
-            {label}{required && <span className="text-rose-600" aria-hidden> *</span>}
+            {label}{required && <span className="text-danger-text" aria-hidden> *</span>}
           </label>
           {labelAside}
         </div>
       )}
       {child}
       {help && !error && <p id={helpId} className="mt-1.5 text-sm text-secondary leading-normal">{help}</p>}
-      {error && <p id={errId} className="mt-1.5 text-sm text-rose-600">{error}</p>}
+      {error && <p id={errId} className="mt-1.5 text-sm text-danger-text">{error}</p>}
     </div>
   )
 }
@@ -72,7 +72,7 @@ export function InputGroup({ prepend, append, children, className, 'aria-describ
     ...(describedBy ? { 'aria-describedby': describedBy } : {}),
   })
   return (
-    <div className={cn('flex items-stretch w-full rounded-sm focus-within:ring-2 focus-within:ring-green-500', className)}>
+    <div className={cn('flex items-stretch w-full rounded-sm focus-within:ring-2 focus-within:ring-blue-600', className)}>
       {prepend && <div className={cn(addon, 'rounded-l-sm border-r-0')}>{prepend}</div>}
       {child}
       {append && <div className={cn(addon, 'rounded-r-sm border-l-0 px-0 [&>*]:h-full')}>{append}</div>}
@@ -88,7 +88,7 @@ export function AddonButton({ label, onClick, children }: { label: string; onCli
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="flex items-center justify-center px-3 min-w-[40px] text-secondary hover:text-primary hover:bg-muted rounded-r-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+      className="flex items-center justify-center px-3 min-w-[40px] text-secondary hover:text-primary hover:bg-muted rounded-r-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
     >
       {children}
     </button>

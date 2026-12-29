@@ -35,7 +35,7 @@ export const isPlanFeedback = (r: Pick<ReportRow, 'kind'>) => r.kind === 'plan_f
 export function RatingStars({ n, size = 12 }: { n: number; size?: number }) {
   return (
     <span className="inline-flex gap-px shrink-0" role="img" aria-label={`${n} dari 5 bintang`}>
-      {[1, 2, 3, 4, 5].map(i => <Star key={i} size={size} aria-hidden className={i <= n ? 'fill-[#d99b3f] text-[#d99b3f]' : 'fill-[#d5c5a8] text-[#d5c5a8]'} />)}
+      {[1, 2, 3, 4, 5].map(i => <Star key={i} size={size} aria-hidden className={i <= n ? 'fill-carbs text-carbs' : 'fill-grey-300 text-grey-300'} />)}
     </span>
   )
 }
@@ -45,7 +45,7 @@ export function FeedbackPill({ r, stars = true }: { r: Pick<ReportRow, 'kind' | 
   if (!isPlanFeedback(r)) return null
   return (
     <span className="inline-flex items-center gap-1.5 shrink-0">
-      <span className="inline-flex items-center gap-1 px-2 py-[2px] rounded-pill text-xs font-semibold bg-[#f2f7f0] border border-[#9fc494] text-[#305f29] whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 px-2 py-[2px] rounded-pill text-xs font-semibold bg-success-tint border border-green-300 text-success whitespace-nowrap">
         <Sparkles size={12} aria-hidden />Feedback · {r.meta?.planName ?? 'Paket'}
       </span>
       {stars && r.rating ? <RatingStars n={r.rating} /> : null}
@@ -101,12 +101,12 @@ export function SourcePill({ source }: { source: ReportSource }) {
 export function AttachmentThumb({ att, size, onRemove }: { att: Attachment; size: number; onRemove?: () => void }) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <a href={att.url} target="_blank" rel="noopener noreferrer" className="block w-full h-full rounded-sm overflow-hidden border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500" aria-label={att.kind === 'image' ? 'Buka gambar lampiran' : 'Buka video lampiran'}>
+      <a href={att.url} target="_blank" rel="noopener noreferrer" className="block w-full h-full rounded-sm overflow-hidden border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600" aria-label={att.kind === 'image' ? 'Buka gambar lampiran' : 'Buka video lampiran'}>
         {att.kind === 'image' ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={att.url} alt="Lampiran" className="w-full h-full object-cover" />
         ) : (
-          <div className="flex items-center justify-center w-full h-full bg-bark-800 text-white relative">
+          <div className="flex items-center justify-center w-full h-full bg-toast text-white relative">
             <Play size={size >= 80 ? 24 : 18} aria-hidden />
             {size >= 80 && <span className="absolute bottom-1 left-1.5 text-[11px] font-medium">Video</span>}
           </div>
@@ -118,7 +118,7 @@ export function AttachmentThumb({ att, size, onRemove }: { att: Attachment; size
           onClick={onRemove}
           aria-label="Hapus lampiran"
           title="Hapus lampiran"
-          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-bark-900 text-white flex items-center justify-center shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+          className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-ink-900 text-white flex items-center justify-center shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
           <X size={12} aria-hidden />
         </button>
@@ -140,12 +140,12 @@ export function FolderCard({ counts, active, onSelect, className, labelCount, la
           const isActive = active === f.key
           const cls = cn(
             'w-full flex items-center gap-2.5 px-3 min-h-10 rounded-sm text-base transition-colors text-left',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-            isActive ? 'bg-green-50 text-green-800 font-semibold' : 'text-bark-700 hover:bg-muted',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+            isActive ? 'bg-green-100 text-success font-semibold' : 'text-ink-900 hover:bg-muted',
           )
           const inner = (
             <>
-              <f.icon size={16} aria-hidden className={isActive ? 'text-brand' : 'text-clay-500'} />
+              <f.icon size={16} aria-hidden className={isActive ? 'text-brand' : 'text-ink-500'} />
               <span className="flex-1">{f.label}</span>
               {f.key === 'open'
                 ? counts.open > 0 && <Badge variant="warning" pill size="sm">{counts.open}</Badge>
@@ -169,10 +169,10 @@ export function FolderCard({ counts, active, onSelect, className, labelCount, la
               {(() => {
                 const cls = cn(
                   'w-full flex items-center gap-2.5 px-3 min-h-10 rounded-sm text-base transition-colors text-left',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
-                  labelActive ? 'bg-green-50 text-green-800 font-semibold' : 'text-bark-700 hover:bg-muted',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
+                  labelActive ? 'bg-green-100 text-success font-semibold' : 'text-ink-900 hover:bg-muted',
                 )
-                const inner = <><Tag size={16} aria-hidden className={labelActive ? 'text-brand' : 'text-clay-500'} /><span className="flex-1">Feedback Paket</span><span className="text-sm text-secondary tabular-nums">{labelCount}</span></>
+                const inner = <><Tag size={16} aria-hidden className={labelActive ? 'text-brand' : 'text-ink-500'} /><span className="flex-1">Feedback Paket</span><span className="text-sm text-secondary tabular-nums">{labelCount}</span></>
                 return onLabel
                   ? <button type="button" aria-pressed={!!labelActive} onClick={onLabel} className={cls}>{inner}</button>
                   : <TrackedLink href="/admin/reports?label=plan_feedback" aria-current={labelActive ? 'true' : undefined} className={cls}>{inner}</TrackedLink>

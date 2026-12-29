@@ -28,7 +28,7 @@ export async function checkMaintenance(): Promise<{
 
     return {
       enabled:     row?.enabled     ?? false,
-      title:       row?.title       ?? 'NutriLog sedang dalam perbaikan',
+      title:       row?.title       ?? 'Gizku sedang dirawat',
       description: row?.description ?? 'Kami sedang melakukan peningkatan sistem.',
     }
   } catch {
@@ -49,7 +49,7 @@ export function maintenanceResponse(title?: string, description?: string) {
       ok: false,
       error: title ?? 'Aplikasi sedang dalam mode maintenance. Coba lagi beberapa saat.',
       maintenance: {
-        title: title ?? 'NutriLog sedang dalam perbaikan',
+        title: title ?? 'Gizku sedang dirawat',
         description: description ?? 'Kami sedang melakukan peningkatan sistem.',
       },
     }),

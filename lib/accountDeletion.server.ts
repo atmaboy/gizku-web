@@ -77,6 +77,8 @@ export async function deleteAccount(userId: string): Promise<void> {
       username:           `deleted-${userId.replace(/-/g, '').slice(0, 12)}`,
       email:              null,
       emailVerifiedAt:    null,
+      pendingEmail:       null,
+      pendingEmailAt:     null,
       passwordHash:       DELETED_PASSWORD_HASH,
       isActive:           false,
       mustChangePassword: false,

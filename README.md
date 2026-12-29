@@ -129,7 +129,6 @@ gizku-web/
 │           ├── route.ts              # Login/logout admin; CRUD user, config, maintenance, laporan
 │           ├── upload-image/route.ts # POST upload hero image ke Supabase Storage
 │           ├── delete-image/route.ts # POST hapus hero image
-│           ├── migrate/route.ts      # POST migrasi data lama dari Supabase KV → PostgreSQL
 │           ├── landing-builder/      # Landing Builder: GET, draft (PATCH), publish, discard, preview, history, rollback, seed
 │           ├── legal/route.ts        # CRUD dokumen & tipe dokumen legal, about content
 │           ├── limit/route.ts        # Review pengajuan limit, konfigurasi tier & bank
@@ -199,7 +198,7 @@ cp .env.example .env.local
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role key Supabase (migrasi data & upload storage) |
 | `NEXT_PUBLIC_SUPABASE_URL` | URL publik Supabase — dipakai `StagingBanner` untuk menampilkan project ref yang aktif |
 | `JWT_SECRET` | Secret key untuk signing JWT (min. 32 karakter) |
-| `ADMIN_DEFAULT_PASSWORD` | Password default akun admin saat pertama kali login (default: `Admin1234!` jika tidak diset) |
+| `ADMIN_DEFAULT_PASSWORD` | Password admin saat pertama kali login. Tidak ada nilai bawaan: kalau kosong dan hash belum ada, login ditolak |
 | `ANTHROPIC_API_KEY` | API key Anthropic Claude untuk analisa gambar (bisa juga diset dari panel admin) |
 | `TELEGRAM_BOT_TOKEN` | Token bot Telegram (dari [@BotFather](https://t.me/BotFather)) |
 | `TELEGRAM_WEBHOOK_SECRET` | Secret untuk memvalidasi webhook Telegram masuk |
@@ -427,7 +426,6 @@ Semua endpoint admin memerlukan cookie/header `Authorization: Bearer <nl_admin_t
 | `/api/admin/users/[userId]/meals` | `GET` | Riwayat meal satu user (untuk modal riwayat di halaman Users) |
 | `/api/admin/upload-image` | `POST` | Upload gambar → Supabase Storage (multipart). Field `folder` opsional: `landing/hero` (PNG/WebP ≤2MB), `landing/og` (≤5MB), `landing/logo` (SVG/PNG/WebP ≤1MB), `landing/testimonials`, `landing/features` (≤2MB) |
 | `/api/admin/delete-image` | `POST` | Hapus hero image dari Supabase Storage |
-| `/api/admin/migrate` | `POST` | Migrasi data lama dari Supabase KV Store → PostgreSQL |
 | `/api/admin/landing-builder` | `GET` | Draf + versi tayang, `revision`, `changes` per section, metrik statistik, dokumen legal, hasil cek aturan terbit. Otomatis *seed* dari `landing_content` saat pertama dibuka |
 | `/api/admin/landing-builder/draft` | `PATCH` | Autosave `{ revision, path, value }` → `{ revision }`; `409` bila revision beda |
 | `/api/admin/landing-builder/publish` | `POST` | `{ revision }` → validasi penuh + aturan terbit (`422` per section), hitung statistik otomatis, salin draf → tayang + riwayat, purge cache |

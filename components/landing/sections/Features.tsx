@@ -1,19 +1,19 @@
-import type { RenderModel } from '@/lib/landing/render'
-import { SECTION_ANCHORS, type Feature } from '@/lib/landing/schema'
+import type { RenderModel, ViewContent } from '@/lib/landing/render'
+import { SECTION_ANCHORS } from '@/lib/landing/schema'
 import { cn } from '@/lib/utils'
 import { LandingIcon } from './icons'
 import { FeatureVisual } from './Mockups'
 import { CONTAINER, SectionHeading } from './shared'
 
-function FeatureCard({ f }: { f: Feature }) {
+function FeatureCard({ f }: { f: ViewContent['features']['rows'][number]['items'][number] }) {
   return (
     <article className="p-5 lg:p-7 rounded-2xl lg:rounded-[18px] bg-surface shadow-[0_8px_24px_rgba(36,30,25,0.07)] lg:shadow-[0_10px_30px_rgba(36,30,25,0.08)] flex gap-3.5 lg:gap-5 text-left">
-      <span className="w-11 h-11 lg:w-[52px] lg:h-[52px] shrink-0 rounded-xl lg:rounded-[14px] bg-green-50 text-green-600 flex items-center justify-center">
+      <span className="w-11 h-11 lg:w-[52px] lg:h-[52px] shrink-0 rounded-xl lg:rounded-[14px] bg-green-100 text-green-700 flex items-center justify-center">
         <LandingIcon name={f.icon} size={24} className="w-[22px] h-[22px] lg:w-6 lg:h-6" />
       </span>
       <div className="min-w-0">
         <h3 className="m-0 text-[16px] lg:text-[19px] font-bold text-primary">{f.title}</h3>
-        <p className="mt-1.5 lg:mt-2 text-sm lg:text-[15px] leading-[1.5] lg:leading-[1.55] text-clay-600">{f.description}</p>
+        <p className="mt-1.5 lg:mt-2 text-sm lg:text-[15px] leading-[1.5] lg:leading-[1.55] text-ink-600">{f.description}</p>
       </div>
     </article>
   )

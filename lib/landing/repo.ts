@@ -58,7 +58,7 @@ export async function buildFromLegacyTable(): Promise<LandingContent> {
 export async function getLegalDocLinks(): Promise<LegalDocLink[]> {
   try {
     const docs = await db
-      .select({ slug: legalDocuments.slug, title: legalDocuments.titleId })
+      .select({ slug: legalDocuments.slug, title: legalDocuments.titleId, titleEn: legalDocuments.titleEn })
       .from(legalDocuments)
       .orderBy(asc(legalDocuments.createdAt))
     return docs.filter(d => d.slug && d.title.trim())
@@ -124,7 +124,7 @@ async function loadPublishedUncached(): Promise<PublishedLanding> {
   return { content: await buildFromLegacyTable(), legalDocs, publishedAt: null, source: 'legacy' }
 }
 
-const loadPublishedCached = unstable_cache(loadPublishedUncached, ['landing-published-v1'], {
+const loadPublishedCached = unstable_cache(loadPublishedUncached, ['landing-published-v2'], {
   tags: [LANDING_CACHE_TAG],
   revalidate: false,
 })
@@ -132,7 +132,9 @@ const loadPublishedCached = unstable_cache(loadPublishedUncached, ['landing-publ
 /** For visitors. Never throws — DB failure → static defaults + error log. */
 export async function getPublishedLanding(): Promise<PublishedLanding> {
   try {
-    return await loadPublishedCached()
+    const cached = await loadPublishedCached()
+    // Cache bisa bertahan melewati deploy: parse ulang supaya field baru dapat nilai bawaan.
+    return { ...cached, content: parseStoredContent(cached.content) }
   } catch (e) {
     console.error('[landing] gagal memuat konten tayang — memakai fallback statis', e)
     return { content: DEFAULT_CONTENT, legalDocs: [], publishedAt: null, source: 'fallback' }

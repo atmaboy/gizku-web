@@ -3,43 +3,32 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import ScreenHeader from '@/components/ui/ScreenHeader'
+import Dialog from '@/components/ui/Dialog'
 import Button from '@/components/ui/Button'
-import {
-  IconCamera, IconGallery, IconSearch, IconEdit, IconTrash, IconCheck,
-  IconInfo, IconAlertCircle,
-} from '@/components/ui/icons'
+import { useModal } from '@/components/ui/useModal'
+import MealEditor from '@/components/meal/MealEditor'
 import { CAPTURE_MENU_ID, CaptureContext, MEAL_SAVED_EVENT } from './CaptureContext'
 import { useTranslation } from '@/lib/i18n/LanguageContext'
-import { pickLocalizedText } from '@/lib/i18n/localizedAnalysis'
-import { Spinner } from '@/components/ui/Spinner'
-
-type Dish = {
-  name: string
-  portion: string
-  calories: number
-  protein: number
-  carbs: number
-  fat: number
-}
-
-type AnalysisResult = {
-  dishes: Dish[]
-  total: { calories: number; protein: number; carbs: number; fat: number }
-  notes: string
-  notesEn?: string
-  healthScore?: number
-  assessment?: string
-  assessmentEn?: string
-}
+import AnalyzingView from './AnalyzingView'
+import CaptureMenu from './CaptureMenu'
+import CorrectionSheet from './CorrectionSheet'
+import ErrorView, { type ErrorKind } from './ErrorView'
+import ResultView from './ResultView'
+import { flaggedSource } from './FlaggedPhotoCard'
+import { compressImage, makeThumbnail } from './image'
+import type { AnalysisResult, Dish } from './types'
 
 type Step = 'idle' | 'analyzing' | 'error' | 'result'
 
-const inputClass = 'w-full box-border h-[38px] rounded-md bg-surface shadow-hairline border-none outline-none px-3 text-base text-primary mb-2'
+/** Jeda supaya 100% dan kalimat penutup sempat terbaca. */
+const CLOSING_MS = 600
+
+/** Hasil yang sudah ada saat "Foto ulang": dikembalikan kalau analisa penggantinya dibatalkan. */
+type Previous = { dataUrl: string; base64: string; mime: string; result: AnalysisResult; savedMealId: string; capturedAt: string }
 
 export default function CaptureProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
-  const { t, language } = useTranslation()
+  const { t } = useTranslation()
   const cameraRef = useRef<HTMLInputElement>(null)
   const galleryRef = useRef<HTMLInputElement>(null)
   // Synchronous re-entrancy lock against one capture firing handleFile more
@@ -49,25 +38,32 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
   // FileReader/compress work below, leaving a window for a near-simultaneous
   // second call to slip through.
   const busyRef = useRef(false)
+  /** Naik setiap kali analisa dimulai atau dibatalkan; jawaban dari putaran lama diabaikan. */
+  const runRef = useRef(0)
+  const previousRef = useRef<Previous | null>(null)
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [step, setStep] = useState<Step>('idle')
   const [imgBase64, setImgBase64] = useState('')
   const [imgMime, setImgMime] = useState('image/jpeg')
   const [imageDataUrl, setImageDataUrl] = useState('')
+  const [capturedAt, setCapturedAt] = useState('')
+  const [errorKind, setErrorKind] = useState<ErrorKind>('server')
   const [error, setError] = useState('')
   const [result, setResult] = useState<AnalysisResult | null>(null)
+  const [analysisDone, setAnalysisDone] = useState(false)
+  const [quotaLeft, setQuotaLeft] = useState<number | null>(null)
 
   const [savedMealId, setSavedMealId] = useState<string | null>(null)
   const [autoSaving, setAutoSaving] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
+  const imageHashRef = useRef<string | undefined>(undefined)
 
-  const [showKoreksi, setShowKoreksi] = useState(false)
-  const [koreksiText, setKoreksiText] = useState('')
+  const [correcting, setCorrecting] = useState(false)
   const [reanalyzing, setReanalyzing] = useState(false)
-
-  const [showFullEdit, setShowFullEdit] = useState(false)
-  const [editResult, setEditResult] = useState<AnalysisResult | null>(null)
+  const [editor, setEditor] = useState<{ index?: number } | null>(null)
   const [patchingManual, setPatchingManual] = useState(false)
+  const [retakeOpen, setRetakeOpen] = useState(false)
 
   function authHeaders(): Record<string, string> {
     return { Authorization: `Bearer ${localStorage.getItem('nl_token') ?? ''}` }
@@ -79,68 +75,55 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
     router.replace('/login')
   }
 
-  function compressImage(file: File): Promise<{ base64: string; mime: string }> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onerror = () => reject(new Error('file_read_failed'))
-      reader.onload = e => {
-        const img = new Image()
-        img.onerror = () => reject(new Error('image_decode_failed'))
-        img.onload = () => {
-          const maxW = 1280
-          const scale = img.width > maxW ? maxW / img.width : 1
-          const canvas = document.createElement('canvas')
-          canvas.width = img.width * scale
-          canvas.height = img.height * scale
-          const ctx = canvas.getContext('2d')
-          if (ctx) ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85)
-          resolve({ base64: dataUrl.split(',')[1], mime: 'image/jpeg' })
-        }
-        img.src = e.target?.result as string
-      }
-      reader.readAsDataURL(file)
-    })
-  }
-
-  function makeThumbnail(dataUrl: string): Promise<string> {
-    return new Promise(resolve => {
-      const img = new Image()
-      img.onload = () => {
-        const maxW = 300
-        const scale = img.width > maxW ? maxW / img.width : 1
-        const canvas = document.createElement('canvas')
-        canvas.width = Math.round(img.width * scale)
-        canvas.height = Math.round(img.height * scale)
-        const ctx = canvas.getContext('2d')
-        if (ctx) ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-        resolve(canvas.toDataURL('image/jpeg', 0.5))
-      }
-      img.src = dataUrl
-    })
-  }
-
   function resetState() {
+    runRef.current++
+    imageHashRef.current = undefined
     setStep('idle')
     setImgBase64('')
     setImgMime('image/jpeg')
     setImageDataUrl('')
+    setCapturedAt('')
     setResult(null)
     setError('')
+    setAnalysisDone(false)
     setSavedMealId(null)
     setAutoSaving(false)
-    setShowKoreksi(false)
-    setKoreksiText('')
+    setSaveFailed(false)
+    setCorrecting(false)
     setReanalyzing(false)
-    setShowFullEdit(false)
-    setEditResult(null)
+    setEditor(null)
     setPatchingManual(false)
+    setRetakeOpen(false)
   }
 
   function closeOverlay() {
-    if (savedMealId) window.dispatchEvent(new Event(MEAL_SAVED_EVENT))
+    if (savedMealId || previousRef.current) window.dispatchEvent(new Event(MEAL_SAVED_EVENT))
+    previousRef.current = null
     resetState()
     busyRef.current = false
+  }
+
+  /** Kembali ke hasil sebelum "Foto ulang". */
+  function restorePrevious() {
+    const prev = previousRef.current
+    if (!prev) return false
+    previousRef.current = null
+    resetState()
+    setImageDataUrl(prev.dataUrl)
+    setImgBase64(prev.base64)
+    setImgMime(prev.mime)
+    setCapturedAt(prev.capturedAt)
+    setResult(prev.result)
+    setSavedMealId(prev.savedMealId)
+    setStep('result')
+    busyRef.current = false
+    return true
+  }
+
+  /** Batal saat menganalisa atau di layar gagal: hasilnya dibuang, tidak masuk Riwayat. */
+  function cancelAnalysis() {
+    if (step === 'analyzing' && analysisDone) return
+    if (!restorePrevious()) closeOverlay()
   }
 
   function openCaptureMenu() {
@@ -175,29 +158,46 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
     galleryRef.current?.click()
   }
 
+  function retake(from: 'camera' | 'gallery') {
+    setRetakeOpen(false)
+    if (!result || !savedMealId) return
+    previousRef.current = { dataUrl: imageDataUrl, base64: imgBase64, mime: imgMime, result, savedMealId, capturedAt }
+    busyRef.current = false
+    if (from === 'camera') cameraRef.current?.click()
+    else galleryRef.current?.click()
+  }
+
+  function showError(kind: ErrorKind, message: string) {
+    setErrorKind(kind)
+    setError(message)
+    setStep('error')
+  }
+
   async function handleFile(file: File) {
     if (busyRef.current) return
     busyRef.current = true
     resetState()
-    const reader = new FileReader()
-    reader.onerror = () => {
+    setCapturedAt(new Date().toISOString())
+    const run = runRef.current
+    const fail = () => {
+      if (run !== runRef.current) return
       busyRef.current = false
-      setError(t('captureModal.errors.analysisFailedDefault'))
-      setStep('error')
+      showError('server', t('captureModal.errors.imageFailed'))
     }
+    const reader = new FileReader()
+    reader.onerror = fail
     reader.onload = async e => {
       try {
         const preview = e.target?.result as string
         setImageDataUrl(preview)
+        setStep('analyzing')
         const { base64, mime } = await compressImage(file)
+        if (run !== runRef.current) return
         setImgBase64(base64)
         setImgMime(mime)
-        setStep('analyzing')
         await doAnalyze(base64, mime, preview)
       } catch {
-        busyRef.current = false
-        setError(t('captureModal.errors.analysisFailedDefault'))
-        setStep('error')
+        fail()
       }
     }
     reader.readAsDataURL(file)
@@ -212,21 +212,26 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
     }
   }
 
-  async function autoSaveNew(analysis: AnalysisResult, imgDataUrl: string, imageHash?: string) {
+  async function autoSaveNew(analysis: AnalysisResult, imgDataUrl: string) {
     setAutoSaving(true)
+    setSaveFailed(false)
     try {
       const thumbnail = imgDataUrl ? await makeThumbnail(imgDataUrl) : null
+      // Foto ulang: simpanan lama diganti, bukan ditambah.
+      const replacesId = previousRef.current?.savedMealId
       const res = await fetch('/api/history', {
         method: 'POST',
         headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ analysis, imageDataUrl: thumbnail, imageHash }),
+        body: JSON.stringify({ analysis, imageDataUrl: thumbnail, imageHash: imageHashRef.current, replacesId }),
       })
       if (res.status === 401) { handle401(); return }
-      if (!res.ok) { toast.error(t('captureModal.errors.saveFailed')); return }
+      if (!res.ok) { setSaveFailed(true); toast.error(t('captureModal.errors.saveFailed')); return }
       const data = await res.json() as { meal?: { id: string } }
+      previousRef.current = null
       setSavedMealId(data.meal?.id ?? null)
-      toast.success(t('captureModal.success.autoSaved'))
+      window.dispatchEvent(new Event(MEAL_SAVED_EVENT))
     } catch {
+      setSaveFailed(true)
       toast.error(t('captureModal.errors.saveFailed'))
     } finally {
       setAutoSaving(false)
@@ -244,25 +249,24 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
     if (!res.ok) throw new Error('patch failed')
   }
 
-  async function analyzeWithCorrection() {
-    if (!imgBase64 || !koreksiText.trim()) return
+  async function analyzeWithCorrection(correction: string) {
+    if (!imgBase64 || !correction) return
     setReanalyzing(true)
     try {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: imgBase64, mimeType: imgMime, correction: koreksiText }),
+        body: JSON.stringify({ image: imgBase64, mimeType: imgMime, correction }),
       })
-      const data = await res.json() as { analysis?: AnalysisResult; error?: string }
+      const data = await res.json() as { analysis?: AnalysisResult; error?: string; usage?: { remaining?: number } }
       if (res.status === 401) { handle401(); return }
-      if (res.status === 429) { toast.error(data.error ?? t('captureModal.errors.limitReachedDefault')); return }
-      if (!res.ok) { toast.error(data.error ?? t('captureModal.errors.reanalyzeFailed')); return }
-      if (!data.analysis) { toast.error(t('captureModal.errors.reanalyzeFailed')); return }
+      if (res.status === 429) { toast.error(t('captureModal.quotaTitle')); return }
+      if (!res.ok || !data.analysis) { toast.error(t('captureModal.errors.reanalyzeFailed')); return }
 
       const analysis: AnalysisResult = data.analysis
+      setQuotaLeft(data.usage?.remaining ?? null)
       setResult(analysis)
-      setShowKoreksi(false)
-      setKoreksiText('')
+      setCorrecting(false)
       await patchMeal(analysis)
       toast.success(t('captureModal.success.correctionUpdated'))
     } catch {
@@ -272,16 +276,14 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
     }
   }
 
-  async function applyManualEdit() {
-    if (!editResult) return
+  async function applyManualEdit(dishes: Dish[]) {
+    if (!result) return
     setPatchingManual(true)
     try {
-      const total = recalc(editResult.dishes)
-      const updated: AnalysisResult = { ...editResult, total }
-      setResult(updated)
-      setShowFullEdit(false)
-      setEditResult(null)
+      const updated: AnalysisResult = { ...result, dishes, total: recalc(dishes) }
       await patchMeal(updated)
+      setResult(updated)
+      setEditor(null)
       toast.success(t('captureModal.success.menuUpdated'))
     } catch {
       toast.error(t('captureModal.errors.updateHistoryFailed'))
@@ -291,55 +293,63 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
   }
 
   async function doAnalyze(base64: string, mime: string, dataUrl: string) {
+    const run = ++runRef.current
     setError('')
+    setAnalysisDone(false)
     try {
       const res = await fetch('/api/analyze', {
         method: 'POST',
         headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ image: base64, mimeType: mime }),
       })
-      const data = await res.json() as { analysis?: AnalysisResult; imageHash?: string; error?: string }
+      const data = await res.json() as { analysis?: AnalysisResult; imageHash?: string; code?: string; usage?: { remaining?: number } }
+      if (run !== runRef.current) return
       if (res.status === 401) { handle401(); return }
-      if (res.status === 429) { setError(data.error ?? t('captureModal.errors.limitReachedDefault')); setStep('error'); return }
-      if (!res.ok || !data.analysis) { setError(data.error ?? t('captureModal.errors.analysisFailedDefault')); setStep('error'); return }
+      if (data.code === 'quota_exceeded' || (res.status === 429 && !data.code)) {
+        setQuotaLeft(0)
+        showError('quota', t('captureModal.quotaBody'))
+        return
+      }
+      if (!res.ok || !data.analysis) { showError('server', t('captureModal.errors.serverBusy')); return }
 
       const analysis: AnalysisResult = data.analysis
+      imageHashRef.current = data.imageHash
+      setQuotaLeft(data.usage?.remaining ?? null)
       setResult(analysis)
-      setStep('result')
-      await autoSaveNew(analysis, dataUrl, data.imageHash)
+      setAnalysisDone(true)
+      const saving = autoSaveNew(analysis, dataUrl)
+      await new Promise(resolve => setTimeout(resolve, CLOSING_MS))
+      if (run === runRef.current) setStep('result')
+      await saving
     } catch {
-      setError(t('common.connectFailed'))
-      setStep('error')
+      if (run === runRef.current) showError('connection', t('captureModal.errors.connectionFailed'))
     }
   }
 
   function retryAnalyze() {
-    if (!imgBase64) { closeOverlay(); return }
+    if (!imgBase64) { cancelAnalysis(); return }
     setStep('analyzing')
     doAnalyze(imgBase64, imgMime, imageDataUrl)
   }
 
-  function openFullEdit() {
-    if (!result) return
-    setEditResult(JSON.parse(JSON.stringify(result)) as AnalysisResult)
-    setShowFullEdit(true)
-    setShowKoreksi(false)
+  function requestQuota() {
+    closeOverlay()
+    router.push('/main/limit/new')
   }
 
-  function healthScoreInfo(score: number) {
-    const color = score >= 8 ? 'var(--color-success)' : score >= 6 ? 'var(--color-warning)' : 'var(--color-danger)'
-    const label = score >= 8 ? t('captureModal.healthGood') : score >= 6 ? t('captureModal.healthOk') : t('captureModal.healthPoor')
-    return { color, label }
-  }
+  const overlayOpen = step !== 'idle'
+  const overlayRef = useModal<HTMLDivElement>(overlayOpen, () => {
+    if (step === 'result') closeOverlay()
+    else cancelAnalysis()
+  })
 
-  const macroBadge = (label: string, value: string, color: string) => (
-    <div key={label} className="flex flex-col items-center gap-1 flex-1">
-      <span className="text-xl font-semibold" style={{ color }}>{value}</span>
-      <span className="text-2xs text-secondary uppercase tracking-[0.4px]">{label}</span>
-    </div>
-  )
+  const headerTitle = step === 'result'
+    ? t('captureModal.headerResult')
+    : step === 'analyzing'
+      ? t('captureModal.headerAnalyzing')
+      : t(errorKind === 'quota' ? 'captureModal.headerQuota' : 'captureModal.headerError')
 
-  const localizedAssessment = result ? pickLocalizedText(result.assessment, result.assessmentEn, language) : undefined
+  const canRetake = !!result && !!flaggedSource(result.imageSource) && !!savedMealId && !saveFailed && quotaLeft !== 0
 
   return (
     <CaptureContext.Provider value={{ openCaptureMenu, toggleCaptureMenu, menuOpen }}>
@@ -350,280 +360,68 @@ export default function CaptureProvider({ children }: { children: React.ReactNod
       <input ref={galleryRef} type="file" accept="image/*" className="hidden"
         onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) handleFile(f) }} />
 
-      {/* Menu tangkap: selalu ter-mount supaya bisa dianimasikan masuk/keluar (lihat .gz-capture di globals.css). */}
-      <div
-        className="gz-capture fixed inset-0 z-[250]"
-        data-open={menuOpen ? 'true' : 'false'}
-        aria-hidden={!menuOpen}
-        onClick={closeCaptureMenu}
-      >
-        <div className="gz-capture-scrim absolute inset-0" style={{ background: 'var(--color-bg-scrim)' }} />
-        <div className="relative h-full max-w-[480px] mx-auto">
-          <div
-            id={CAPTURE_MENU_ID}
-            role="menu"
-            aria-label={t('nav.captureAriaLabel')}
-            className="absolute flex flex-col items-end gap-3.5"
-            style={{ right: 20, bottom: 'calc(env(safe-area-inset-bottom, 0px) + 12px + 64px + 16px)' }}
-          >
-            <button
-              type="button"
-              role="menuitem"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={e => { e.stopPropagation(); pickCamera() }}
-              className="gz-capture-row flex items-center gap-2.5 cursor-pointer"
-              style={{ ['--gz-row-delay' as string]: '60ms' }}
-              data-capture-first
-            >
-              <span className="whitespace-nowrap text-sm font-medium text-primary bg-surface shadow-sm px-3 py-1.5 rounded-sm">
-                {t('nav.takePhoto')}
-              </span>
-              <span className="w-16 h-16 rounded-full bg-surface shadow-md flex items-center justify-center">
-                <IconCamera size={24} color="var(--color-text-primary)" />
-              </span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              tabIndex={menuOpen ? 0 : -1}
-              onClick={e => { e.stopPropagation(); pickGallery() }}
-              className="gz-capture-row flex items-center gap-2.5 cursor-pointer"
-              style={{ ['--gz-row-delay' as string]: '0ms' }}
-            >
-              <span className="whitespace-nowrap text-sm font-medium text-primary bg-surface shadow-sm px-3 py-1.5 rounded-sm">
-                {t('nav.pickGallery')}
-              </span>
-              <span className="w-16 h-16 rounded-full bg-surface shadow-md flex items-center justify-center">
-                <IconGallery size={24} color="var(--color-text-primary)" />
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
+      <CaptureMenu open={menuOpen} onClose={closeCaptureMenu} onCamera={pickCamera} onGallery={pickGallery} />
 
-      {step !== 'idle' && (
-        <div className="absolute inset-0 z-[260] bg-page flex flex-col">
-          {step !== 'analyzing' && (
-            <ScreenHeader
-              title={step === 'result' ? t('captureModal.headerResult') : t('captureModal.headerError')}
-              onBack={closeOverlay}
+      {overlayOpen && (
+        <div ref={overlayRef} role="dialog" aria-modal="true" aria-label={headerTitle} tabIndex={-1}
+          className="fixed inset-0 z-[260] max-w-[480px] mx-auto bg-page flex flex-col outline-none">
+          <div className="px-4 pb-3 border-b border-border bg-surface" style={{ paddingTop: 'calc(12px + env(safe-area-inset-top, 0px))' }}>
+            <h2 className="text-lg font-semibold text-primary">{headerTitle}</h2>
+            {step === 'result' && savedMealId && !saveFailed && (
+              <div className="text-xs text-secondary">{t('captureModal.savedAuto')}</div>
+            )}
+          </div>
+
+          {step === 'analyzing' && <AnalyzingView done={analysisDone} onCancel={cancelAnalysis} />}
+          {step === 'error' && (
+            <ErrorView
+              kind={errorKind}
+              message={error}
+              imageDataUrl={imageDataUrl}
+              onPrimary={errorKind === 'quota' ? requestQuota : retryAnalyze}
+              onClose={cancelAnalysis}
+            />
+          )}
+          {step === 'result' && result && (
+            <ResultView
+              result={result}
+              imageDataUrl={imageDataUrl}
+              capturedAt={capturedAt}
+              saving={autoSaving}
+              saveFailed={saveFailed}
+              canRetake={canRetake}
+              onRetrySave={() => autoSaveNew(result, imageDataUrl)}
+              onEdit={index => setEditor({ index })}
+              onCorrect={() => setCorrecting(true)}
+              onRetake={() => setRetakeOpen(true)}
+              onDone={closeOverlay}
             />
           )}
 
-          <div className="flex-1 overflow-auto px-4 pt-4 pb-10">
-            {step === 'analyzing' && (
-              <div className="flex flex-col items-center justify-center gap-3.5 text-center py-16 h-full">
-                <Spinner size={64} color="var(--color-bg-brand)" />
-                <div className="text-lg font-semibold text-primary mt-2">{t('captureModal.analyzingTitle')}</div>
-                <div className="text-sm text-secondary">{t('captureModal.analyzingSubtitle')}</div>
-              </div>
-            )}
-
-            {step === 'error' && (
-              <div className="flex flex-col items-center justify-center gap-3 text-center py-14 px-4">
-                <IconAlertCircle size={40} color="var(--color-danger)" />
-                <div className="text-lg font-semibold text-primary">{t('captureModal.headerError')}</div>
-                <div className="text-sm text-secondary leading-normal max-w-[280px]">{error}</div>
-                <div className="w-full max-w-[260px] mt-2 flex flex-col gap-2.5">
-                  <Button onClick={retryAnalyze}>{t('captureModal.errorRetry')}</Button>
-                  <Button variant="outline" onClick={closeOverlay}>{t('captureModal.errorClose')}</Button>
-                </div>
-              </div>
-            )}
-
-            {step === 'result' && result && (
-              <>
-                {imageDataUrl && (
-                  <div className="relative rounded-2xl overflow-hidden mb-[18px]" style={{ maxHeight: 220 }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imageDataUrl} alt="" className="w-full block object-cover" style={{ maxHeight: 220 }} />
-                    <div
-                      className="absolute bottom-2.5 right-2.5 rounded-md px-2.5 py-1 text-xs font-semibold"
-                      style={{
-                        background: autoSaving ? 'rgba(36,30,25,.6)' : 'var(--color-bg-brand-tint)',
-                        color: autoSaving ? '#fff' : 'var(--color-text-brand)',
-                      }}
-                    >
-                      {autoSaving ? t('captureModal.savingBadge') : t('captureModal.savedBadge')}
-                    </div>
-                  </div>
-                )}
-
-                {showFullEdit && editResult && (
-                  <div className="bg-surface shadow-hairline rounded-lg p-4 mb-4">
-                    <div className="flex justify-between items-start mb-3.5">
-                      <div>
-                        <div className="text-base font-semibold text-primary">{t('captureModal.editMenu')}</div>
-                        <div className="text-xs text-secondary mt-0.5">{t('captureModal.editMenuSubtitle')}</div>
-                      </div>
-                      <button
-                        onClick={() => { setShowFullEdit(false); setEditResult(null) }}
-                        className="text-xs font-medium text-secondary bg-muted px-3 py-1.5 rounded-sm cursor-pointer shrink-0"
-                      >
-                        {t('captureModal.cancelChip')}
-                      </button>
-                    </div>
-
-                    {editResult.dishes.map((dish, i) => (
-                      <div key={i} className="bg-sunken rounded-lg p-3 mb-2.5">
-                        <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-2">{t('captureModal.menuLabel', { n: i + 1 })}</div>
-                        <div className="text-2xs text-secondary mb-1">{t('captureModal.nameLabel')}</div>
-                        <input className={inputClass} value={dish.name}
-                          onChange={e => {
-                            const dishes = editResult.dishes.map((d, j) => j === i ? { ...d, name: e.target.value } : d)
-                            setEditResult({ ...editResult, dishes })
-                          }} />
-                        <div className="text-2xs text-secondary mb-1">{t('captureModal.portionLabel')}</div>
-                        <input className={inputClass} value={dish.portion}
-                          onChange={e => {
-                            const dishes = editResult.dishes.map((d, j) => j === i ? { ...d, portion: e.target.value } : d)
-                            setEditResult({ ...editResult, dishes })
-                          }} />
-                        <div className="flex flex-wrap gap-2">
-                          {(['calories', 'protein', 'carbs', 'fat'] as const).map(key => (
-                            <div key={key} style={{ width: 'calc(50% - 4px)' }}>
-                              <div className="text-2xs text-secondary mb-1">
-                                {key === 'calories' ? t('captureModal.caloriesLabel') : key === 'protein' ? t('captureModal.proteinLabel') : key === 'carbs' ? t('captureModal.carbsLabel') : t('captureModal.fatLabel')}
-                              </div>
-                              <input type="number" inputMode="decimal" className={inputClass} value={dish[key]}
-                                onChange={e => {
-                                  const dishes = editResult.dishes.map((d, j) => j === i ? { ...d, [key]: parseFloat(e.target.value) || 0 } : d)
-                                  setEditResult({ ...editResult, dishes })
-                                }} />
-                            </div>
-                          ))}
-                        </div>
-                        {editResult.dishes.length > 1 && (
-                          <button
-                            onClick={() => setEditResult({ ...editResult, dishes: editResult.dishes.filter((_, j) => j !== i) })}
-                            className="flex items-center gap-1.5 mt-2.5 cursor-pointer"
-                          >
-                            <IconTrash size={13} color="var(--color-danger)" />
-                            <span className="text-xs" style={{ color: 'var(--color-danger)' }}>{t('captureModal.removeDish')}</span>
-                          </button>
-                        )}
-                      </div>
-                    ))}
-
-                    <div className="mb-3">
-                      <Button
-                        variant="outline"
-                        size="md"
-                        onClick={() => setEditResult({ ...editResult, dishes: [...editResult.dishes, { name: '', portion: '', calories: 0, protein: 0, carbs: 0, fat: 0 }] })}
-                      >
-                        {t('captureModal.addDish')}
-                      </Button>
-                    </div>
-
-                    <Button onClick={applyManualEdit} loading={patchingManual} icon={<IconCheck size={16} color="#fff" />}>
-                      {t('captureModal.applySave')}
-                    </Button>
-                  </div>
-                )}
-
-                {!showFullEdit && (
-                  <>
-                    <div className="bg-surface shadow-hairline rounded-lg px-4 py-3.5 mb-4">
-                      <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-3.5">{t('captureModal.totalNutrition')}</div>
-                      <div className="flex justify-between gap-2 mb-3.5">
-                        {macroBadge(t('captureModal.kcal'), String(result.total.calories), 'var(--color-kcal)')}
-                        {macroBadge(t('captureModal.protein'), `${result.total.protein.toFixed(1)}g`, 'var(--color-protein)')}
-                        {macroBadge(t('captureModal.carbs'), `${result.total.carbs.toFixed(1)}g`, 'var(--color-carbs)')}
-                        {macroBadge(t('captureModal.fat'), `${result.total.fat.toFixed(1)}g`, 'var(--color-fat)')}
-                      </div>
-                      {!!result.healthScore && (
-                        <div className="flex items-center gap-2 bg-muted rounded-sm px-3 py-2 mb-2.5">
-                          <div className="w-2 h-2 rounded-full shrink-0" style={{ background: healthScoreInfo(result.healthScore).color }} />
-                          <span className="text-xs font-semibold" style={{ color: healthScoreInfo(result.healthScore).color }}>
-                            {t('captureModal.healthScore', { score: result.healthScore })}
-                          </span>
-                          <span className="text-xs text-secondary">· {healthScoreInfo(result.healthScore).label}</span>
-                        </div>
-                      )}
-                      {localizedAssessment && <div className="text-sm text-secondary leading-normal">{localizedAssessment}</div>}
-                    </div>
-
-                    <div className="text-2xs font-semibold text-secondary uppercase tracking-[0.5px] mb-2.5">
-                      {t('captureModal.detectedMenuCount', { count: result.dishes.length })}
-                    </div>
-                    {result.dishes.map((dish, i) => (
-                      <div key={i} className="bg-surface shadow-hairline rounded-lg px-3.5 py-3 mb-2">
-                        <div className="flex justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="text-base font-medium text-primary">{dish.name}</div>
-                            <div className="text-xs text-secondary mt-0.5">{dish.portion}</div>
-                          </div>
-                          <div className="text-base font-semibold whitespace-nowrap" style={{ color: 'var(--color-kcal)' }}>{dish.calories} {t('captureModal.kkalSuffix')}</div>
-                        </div>
-                        <div className="flex gap-3.5 mt-2">
-                          <span className="text-xs" style={{ color: 'var(--color-protein)' }}>{t('common.proteinAbbr')}: {dish.protein}g</span>
-                          <span className="text-xs" style={{ color: 'var(--color-carbs)' }}>{t('common.carbsAbbr')}: {dish.carbs}g</span>
-                          <span className="text-xs" style={{ color: 'var(--color-fat)' }}>{t('common.fatAbbr')}: {dish.fat}g</span>
-                        </div>
-                      </div>
-                    ))}
-                  </>
-                )}
-
-                <div className="flex gap-2.5 bg-muted rounded-md px-3.5 py-3 my-3.5 mb-5">
-                  <IconInfo size={16} color="var(--color-text-secondary)" className="shrink-0 mt-0.5" />
-                  <span className="text-xs text-secondary leading-normal">
-                    <b className="text-primary">{t('captureModal.disclaimerLabel')}</b> {t('captureModal.disclaimerText')}
-                  </span>
-                </div>
-
-                {!showFullEdit && (
-                  <div className="flex flex-col gap-2.5">
-                    {!showKoreksi ? (
-                      <button
-                        onClick={() => setShowKoreksi(true)}
-                        className="w-full h-12 rounded-md bg-brand-tint flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        <IconEdit size={16} color="var(--color-text-brand)" />
-                        <span className="text-sm font-semibold" style={{ color: 'var(--color-text-brand)' }}>{t('captureModal.correctResult')}</span>
-                      </button>
-                    ) : (
-                      <div className="bg-surface shadow-hairline rounded-lg p-4 mb-2.5">
-                        <div className="flex justify-between items-start mb-3">
-                          <div className="text-base font-semibold text-primary">{t('captureModal.correctResult')}</div>
-                          <button onClick={() => { setShowKoreksi(false); setKoreksiText('') }} className="text-xs text-secondary bg-muted px-2.5 py-1 rounded-sm cursor-pointer">{t('captureModal.cancelChipShort')}</button>
-                        </div>
-
-                        <div className="bg-sunken rounded-lg p-3.5 mb-2.5">
-                          <div className="mb-2.5">
-                            <div className="text-sm font-semibold text-primary">{t('captureModal.correctNameTitle')}</div>
-                            <div className="text-xs text-secondary">{t('captureModal.correctNameSubtitle')}</div>
-                          </div>
-                          <textarea
-                            value={koreksiText}
-                            onChange={e => setKoreksiText(e.target.value)}
-                            placeholder={t('captureModal.correctPlaceholder')}
-                            className="w-full box-border rounded-md bg-surface shadow-hairline border-none outline-none px-3 py-2.5 text-base text-primary resize-none mb-2.5"
-                            style={{ minHeight: 70 }}
-                          />
-                          {koreksiText.trim() && (
-                            <Button size="md" loading={reanalyzing} icon={<IconSearch size={16} color="#fff" />} onClick={analyzeWithCorrection}>
-                              {t('captureModal.reanalyze')}
-                            </Button>
-                          )}
-                        </div>
-
-                        <div className="bg-sunken rounded-lg p-3.5">
-                          <div className="mb-2.5">
-                            <div className="text-sm font-semibold text-primary">{t('captureModal.manualEditTitle')}</div>
-                            <div className="text-xs text-secondary">{t('captureModal.manualEditSubtitle')}</div>
-                          </div>
-                          <Button variant="outline" size="md" onClick={openFullEdit}>{t('captureModal.openManualEditor')}</Button>
-                        </div>
-                      </div>
-                    )}
-
-                    <Button variant="outline" onClick={closeOverlay}>{t('captureModal.anotherPhoto')}</Button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+          {correcting && (
+            <CorrectionSheet
+              busy={reanalyzing}
+              onClose={() => setCorrecting(false)}
+              onOpenEditor={() => { setCorrecting(false); setEditor({}) }}
+              onSubmit={analyzeWithCorrection}
+            />
+          )}
+          {editor && result && (
+            <MealEditor
+              dishes={result.dishes}
+              initialIndex={editor.index}
+              saving={patchingManual}
+              onCancel={() => setEditor(null)}
+              onSave={applyManualEdit}
+            />
+          )}
+          <Dialog open={retakeOpen} onClose={() => setRetakeOpen(false)} title={t('captureModal.retake')}>
+            <div className="flex flex-col gap-2.5 mt-3">
+              <Button onClick={() => retake('camera')}>{t('nav.takePhoto')}</Button>
+              <Button variant="outline" onClick={() => retake('gallery')}>{t('nav.pickGallery')}</Button>
+              <Button variant="outline" onClick={() => setRetakeOpen(false)}>{t('common.cancel')}</Button>
+            </div>
+          </Dialog>
         </div>
       )}
     </CaptureContext.Provider>

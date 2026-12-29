@@ -9,6 +9,7 @@
  * Unlinks the Telegram account from the authenticated web user.
  */
 
+import { randomInt } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { telegramLinkTokens, telegramUsers, users } from '@/drizzle/schema'
@@ -20,7 +21,7 @@ const TOKEN_TTL_MS = 15 * 60 * 1000 // 15 minutes
 
 function generateToken(): string {
   let t = ''
-  for (let i = 0; i < 6; i++) t += CHARS[Math.floor(Math.random() * CHARS.length)]
+  for (let i = 0; i < 6; i++) t += CHARS[randomInt(CHARS.length)]
   return t
 }
 

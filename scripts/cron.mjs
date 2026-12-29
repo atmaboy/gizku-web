@@ -26,7 +26,7 @@ const secret = process.env.CRON_SECRET
 
 const headers = {}
 if (secret) headers.authorization = `Bearer ${secret}`
-else console.error('PERINGATAN: CRON_SECRET kosong. Endpoint /api/cron/* bisa dipanggil siapa saja; isi env ini di Coolify.')
+else console.error('PERINGATAN: CRON_SECRET kosong. Endpoint /api/cron/* menolak semua panggilan (503); isi env ini di Coolify.')
 
 const started = Date.now()
 const stamp = () => new Date().toISOString()

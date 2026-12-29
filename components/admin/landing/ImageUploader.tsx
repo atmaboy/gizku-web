@@ -99,7 +99,7 @@ export default function ImageUploader({ value, onChange, folder, hint, previewCl
         </div>
         <input ref={input} type="file" accept={RULES[folder].accept} className="sr-only" tabIndex={-1} aria-hidden onChange={e => pick(e.target.files?.[0])} />
         {progress !== null && <Progress value={progress} />}
-        {error && <p className="text-sm text-rose-600" role="alert">{error}</p>}
+        {error && <p className="text-sm text-danger-text" role="alert">{error}</p>}
         {hint && !error && <p className="text-sm text-secondary leading-normal">{hint}</p>}
       </div>
     </div>

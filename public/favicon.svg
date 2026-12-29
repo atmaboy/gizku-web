@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 200 200">
   <!-- Rounded square badge — Gizku brand green -->
-  <rect x="20" y="20" width="160" height="160" rx="36" fill="#3d7833"/>
+  <rect x="20" y="20" width="160" height="160" rx="36" fill="#147a3d"/>
   <!-- Progress ring -->
   <path d="M136.8,130.9 A48,48 0 1,1 147.3,91.6" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
   <line x1="132.8" y1="108.8" x2="146.4" y2="112.42" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>

@@ -10,6 +10,7 @@
  *  - toggling a section's visibility counts toward that section
  *  - reordering sections counts once, under `order`
  */
+import { isText } from './text'
 import { SECTION_KEYS, type LandingContent, type SectionKey } from './schema'
 
 export type ChangeKey = keyof Omit<LandingContent, 'visibility'>
@@ -47,6 +48,7 @@ export function countDiff(a: unknown, b: unknown): number {
     for (let i = 0; i < len; i++) n += countDiff(a[i], b[i])
     return n
   }
+  if (isText(a) && isText(b)) return 1
   if (isPlainObject(a) && isPlainObject(b)) {
     const keys = new Set([...Object.keys(a), ...Object.keys(b)])
     let n = 0

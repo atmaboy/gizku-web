@@ -60,17 +60,17 @@ export default function UserListActions({
   const ToggleIcon = user.isActive ? UserX : UserCheck
 
   if (mobileCard) {
-    const cell = 'flex-1 flex items-center justify-center gap-1.5 min-h-12 text-[15px] font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500'
+    const cell = 'flex-1 flex items-center justify-center gap-1.5 min-h-12 text-[15px] font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600'
     return (
       <>
         <div className="flex w-full divide-x divide-border border-t border-border">
-          <TrackedLink href={riwayatHref} className={cn(cell, 'text-green-700')}>
+          <TrackedLink href={riwayatHref} className={cn(cell, 'text-link')}>
             <History size={16} aria-hidden />Riwayat
           </TrackedLink>
-          <TrackedLink href={`/admin/users/${user.id}`} className={cn(cell, 'text-bark-800')}>
+          <TrackedLink href={`/admin/users/${user.id}`} className={cn(cell, 'text-ink-900')}>
             <Eye size={16} aria-hidden />Detail
           </TrackedLink>
-          <button type="button" onClick={askToggleActive} className={cn(cell, user.isActive ? 'text-bark-800' : 'text-green-700')}>
+          <button type="button" onClick={askToggleActive} className={cn(cell, user.isActive ? 'text-ink-900' : 'text-green-700')}>
             <ToggleIcon size={16} aria-hidden />{toggleLabel}
           </button>
         </div>

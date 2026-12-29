@@ -2,11 +2,10 @@ import { SignJWT, jwtVerify, type JWTPayload } from 'jose'
 import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { users } from '@/drizzle/schema'
+import { getJwtSecret } from '@/lib/jwtSecret'
 
 const USER_TOKEN_SECONDS = 7 * 24 * 60 * 60
-
-const getSecret = () =>
-  new TextEncoder().encode(process.env.JWT_SECRET || 'fallback-change-in-production-32ch')
+export const ADMIN_SESSION_SINCE_KEY = 'admin_session_since'
 
 export async function signUserToken(p: { userId: string; username: string }) {
   const now = Date.now()
@@ -15,14 +14,14 @@ export async function signUserToken(p: { userId: string; username: string }) {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt(Math.floor(now / 1000))
     .setExpirationTime(Math.floor(now / 1000) + USER_TOKEN_SECONDS)
-    .sign(getSecret())
+    .sign(getJwtSecret())
 }
 
 export async function signAdminToken() {
-  return new SignJWT({ role: 'admin' })
+  return new SignJWT({ role: 'admin', issuedMs: Date.now() })
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('4h')
-    .sign(getSecret())
+    .sign(getJwtSecret())
 }
 
 /** Token yang terbit sebelum `issuedMs` ada tidak membawa waktu terbit sama sekali: hitung mundur dari `exp`. */
@@ -50,9 +49,15 @@ async function isRevoked(userId: string, payload: JWTPayload) {
 }
 
 export async function verifyToken(token: string) {
-  const { payload } = await jwtVerify(token, getSecret())
+  const { payload } = await jwtVerify(token, getJwtSecret())
   if (payload.role === 'user' && typeof payload.userId === 'string' && await isRevoked(payload.userId, payload))
     throw new Error('Token sudah dicabut')
+  // Token admin gugur saat password admin diganti.
+  if (payload.role === 'admin') {
+    const { getCfg } = await import('@/lib/admin')
+    const since = Number(await getCfg(ADMIN_SESSION_SINCE_KEY) ?? 0)
+    if (since && !(typeof payload.issuedMs === 'number' && payload.issuedMs >= since)) throw new Error('Token sudah dicabut')
+  }
   if (typeof payload.userId === 'string') {
     const { isDeletedAccount } = await import('@/lib/accountDeletion.server')
     if (await isDeletedAccount(payload.userId)) throw new Error('Akun sudah dihapus')

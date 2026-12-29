@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
   }
 
   if (action === 'save') {
-    const pwdError = await assertAdminPassword(body?.adminPassword)
+    const pwdError = await assertAdminPassword(body?.adminPassword, req)
     if (pwdError) return pwdError
     const platform = body?.platform
     if (platform !== 'android' && platform !== 'ios') return err('Platform tidak valid')

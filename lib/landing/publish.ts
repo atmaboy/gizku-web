@@ -11,9 +11,10 @@ import { landingPage, landingPageHistory } from '@/drizzle/schema'
 import { diffContent, type Changes } from './diff'
 import { applyMetrics, computeMetrics } from './metrics'
 import { validateForPublish, type PublishIssue } from './publish-rules'
-import { LANDING_CACHE_TAG, readRow } from './repo'
+import { LANDING_CACHE_TAG, readRow, ensureSeeded } from './repo'
 import { sanitizeFaqHtml } from './sanitize'
 import { sectionHasContent } from './render'
+import { cloneDefault } from './defaults'
 import {
   LandingContent, PATCH_PATHS, SCHEMA_VERSION, parseStoredContent,
   type Faq, type PatchPath,
@@ -35,13 +36,14 @@ export function purgeLandingCache() {
   revalidateTag('landing-content')
   revalidateTag('footer-content')
   revalidatePath('/')
+  revalidatePath('/en')
 }
 
 /** Server-side normalization applied to every write (defence in depth). */
 function normalize<P extends PatchPath>(path: P, value: unknown): unknown {
   if (path === 'faq') {
     const faq = value as Faq
-    return { ...faq, items: faq.items.map(it => ({ ...it, answerHtml: sanitizeFaqHtml(it.answerHtml) })) }
+    return { ...faq, items: faq.items.map(it => ({ ...it, answerHtml: { id: sanitizeFaqHtml(it.answerHtml.id), en: sanitizeFaqHtml(it.answerHtml.en) } })) }
   }
   return value
 }
@@ -150,4 +152,24 @@ export async function listHistory(limit = 10) {
     publishedBy: landingPageHistory.publishedBy,
     changeSummary: landingPageHistory.changeSummary,
   }).from(landingPageHistory).orderBy(desc(landingPageHistory.publishedAt)).limit(limit)
+}
+
+/**
+ * Timpa DRAF dengan konten desain 2.0 (dua bahasa). Versi tayang tidak
+ * disentuh; admin meninjau lalu menekan Terbitkan sendiri.
+ */
+export async function loadDesignDraft(by: string): Promise<void> {
+  await ensureSeeded({ by })
+  const row = await readRow('draft')
+  const current = row ? parseStoredContent(row.content, row.schemaVersion) : null
+  const content = cloneDefault()
+  if (current) {
+    content.settings.seo.ogImageUrl = current.settings.seo.ogImageUrl
+    content.settings.ctaUrlGuest = current.settings.ctaUrlGuest
+    content.settings.ctaUrlAuth = current.settings.ctaUrlAuth
+    content.header.logoUrl = current.header.logoUrl
+  }
+  await db.update(landingPage)
+    .set({ content, schemaVersion: SCHEMA_VERSION, revision: sql`${landingPage.revision} + 1`, updatedBy: by, updatedAt: new Date() })
+    .where(eq(landingPage.state, 'draft'))
 }

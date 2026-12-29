@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
   if (req.nextUrl.searchParams.get('action') !== 'update_config') return err('Action tidak dikenal')
 
   const body = await req.json().catch(() => null)
-  const pwdError = await assertAdminPassword(body?.adminPassword)
+  const pwdError = await assertAdminPassword(body?.adminPassword, req)
   if (pwdError) return pwdError
   const patch = body?.patch
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return err('Data tidak valid')

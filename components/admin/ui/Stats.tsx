@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils'
 
 const SMALLBOX_TONE = {
   brand:   'bg-brand text-white',
-  warning: 'bg-warning text-primary',
-  dark:    'bg-bark-700 text-white',
-  clay:    'bg-clay-600 text-white',
+  warning: 'bg-accent text-accent-on',
+  dark:    'bg-green-800 text-white',
+  clay:    'bg-green-100 text-ink-900',
 } as const
 
 export function SmallBox({ value, label, icon: Icon, tone = 'brand', href, footerLabel = 'Info lebih lanjut', className, valueClassName }: {
@@ -36,22 +36,22 @@ export function SmallBox({ value, label, icon: Icon, tone = 'brand', href, foote
 export const ICON_TONE = {
   brand:  'bg-brand text-white',
   green:  'bg-green-100 text-green-700',
-  honey:  'bg-honey-100 text-bark-800',
+  honey:  'bg-warning-tint text-ink-900',
   sand:   'bg-muted text-secondary',
-  danger: 'bg-rose-600 text-white',
+  danger: 'bg-danger text-white',
   telegram: 'bg-tgc-50 text-tgc-700',
 } as const
 export type IconTone = keyof typeof ICON_TONE
 
 const BAR_TONE: Record<IconTone, string> = {
-  brand: 'bg-brand', green: 'bg-green-500', honey: 'bg-honey-500', sand: 'bg-clay-500', danger: 'bg-rose-500', telegram: 'bg-tgc-500',
+  brand: 'bg-brand', green: 'bg-green-700', honey: 'bg-warning', sand: 'bg-ink-500', danger: 'bg-danger', telegram: 'bg-tgc-500',
 }
 
 export function Progress({ value, tone = 'brand', className, label, height = 4 }: {
   value: number; tone?: IconTone | 'rose' | 'clay'; className?: string; label?: string; height?: number
 }) {
   const v = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0))
-  const bar = tone === 'rose' ? 'bg-rose-500' : tone === 'clay' ? 'bg-clay-500' : BAR_TONE[tone]
+  const bar = tone === 'rose' ? 'bg-danger' : tone === 'clay' ? 'bg-ink-500' : BAR_TONE[tone]
   return (
     <div
       role="progressbar"

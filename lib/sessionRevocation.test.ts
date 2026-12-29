@@ -41,15 +41,15 @@ const oldFormatToken = (issuedSecondsAgo: number) =>
   new SignJWT({ userId: ID, username: 'budi', role: 'user' })
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime(Math.floor(Date.now() / 1000) - issuedSecondsAgo + WEEK)
-    .sign(new TextEncoder().encode(process.env.JWT_SECRET || 'fallback-change-in-production-32ch'))
+    .sign(new TextEncoder().encode(process.env.JWT_SECRET))
 const changedSecondsAgo = (s: number) => h.pg.exec(`update users set password_changed_at = now() - interval '${s} seconds'`)
 const tick = () => new Promise(r => setTimeout(r, 5))
 const pushActive = async () => (await h.pg.query<{ is_active: boolean }>('select is_active from push_tokens')).rows[0].is_active
 
 beforeAll(async () => {
   const { getTableConfig } = await import('drizzle-orm/pg-core')
-  const { users, pushTokens, telegramUsers, telegramLinkTokens } = await import('@/drizzle/schema')
-  for (const table of [users, pushTokens, telegramUsers, telegramLinkTokens]) {
+  const { users, adminConfig, pushTokens, telegramUsers, telegramLinkTokens } = await import('@/drizzle/schema')
+  for (const table of [users, adminConfig, pushTokens, telegramUsers, telegramLinkTokens]) {
     const { name, columns } = getTableConfig(table)
     // Default diisi seperlunya saja oleh test; yang dibutuhkan hanya nama dan tipe kolom.
     await h.pg.exec(`create table ${name} (${columns.map(c => `"${c.name}" ${c.getSQLType()}`).join(', ')})`)
@@ -131,7 +131,7 @@ describe('jalur ganti password mencabut sesi lama', () => {
   const verifyStatus = async (token: string) => (await post(authPost, '/api/auth?action=verify', undefined, token)).status
 
   it.each([
-    ['app & halaman wajib ganti password', authPost, '/api/auth?action=change_password', { username: 'budi', newPassword: 'rahasia2' }],
+    ['app & halaman wajib ganti password', authPost, '/api/auth?action=change_password', { username: 'budi', currentPassword: 'rahasia1', newPassword: 'rahasia2' }],
     ['Pengaturan web', userPost, '/api/user?action=change_password', { oldPassword: 'rahasia1', newPassword: 'rahasia2' }],
   ])('%s', async (_name, handler, url, body) => {
     const mine = await sign()

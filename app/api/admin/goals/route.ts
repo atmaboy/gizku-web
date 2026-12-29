@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
 
   if (action === 'update_config') {
     const body = await req.json().catch(() => null)
-    const pwdError = await assertAdminPassword(body?.adminPassword)
+    const pwdError = await assertAdminPassword(body?.adminPassword, req)
     if (pwdError) return pwdError
     const patch = body?.patch
     if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return err('Data tidak valid')
@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
   // Beri/cabut Premium satu user (QA & beta sebelum pembelian dibuka). Wajib password admin.
   if (action === 'set_premium') {
     const body = await req.json().catch(() => null)
-    const pwdError = await assertAdminPassword(body?.adminPassword)
+    const pwdError = await assertAdminPassword(body?.adminPassword, req)
     if (pwdError) return pwdError
     const userId = body?.userId
     if (typeof userId !== 'string' || !userId) return err('User tidak valid')

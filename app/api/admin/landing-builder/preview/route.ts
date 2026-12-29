@@ -3,7 +3,7 @@
  * GET /api/admin/landing-builder/preview?exit=1 → disable, redirect /
  *
  * `/` only honours draft mode when the admin cookie is also valid
- * (app/(landing)/page.tsx), so the bypass cookie alone reveals nothing.
+ * (app/(site)/page.tsx), so the bypass cookie alone reveals nothing.
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { draftMode } from 'next/headers'

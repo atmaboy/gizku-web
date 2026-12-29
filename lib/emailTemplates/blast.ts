@@ -1,153 +1,71 @@
-import { BlastSenderKey } from '@/lib/email'
+import type { BlastSenderKey } from '@/lib/email'
 import { parseBlastBody } from '@/lib/blastContent'
+import { textLines, type EmailBlock } from '@/lib/blastEmailBlocks'
+import { divider, escapeHtml, link, note, renderEmail, SUPPORT_ADDRESS, text } from './layout'
 
-// Email blast sent from the admin backoffice (app/admin/blast) via one of the
-// two BLAST_SENDERS identities. Structure mirrors reportReply.ts/verification.ts
-// (table-based inline-styled, Outlook/Gmail/dark-mode safe).
+const FONT = "Inter, -apple-system, 'Segoe UI', Roboto, Arial, Helvetica, sans-serif"
 const SENDER_META: Record<BlastSenderKey, { displayName: string; address: string }> = {
   support: { displayName: 'Gizku Support', address: 'support@gizku.com' },
   marketing: { displayName: 'Gizku Connect', address: 'connect@gizku.com' },
 }
-// The only inbox that receives email (lib/emailInbound.ts) — connect@ is
-// send-only, so the "hubungi kami" link always points here.
-const CONTACT_ADDRESS = 'support@gizku.com'
 
-export function buildBlastEmailHtml(opts: {
-  subject: string
-  bodyText: string
-  sender: BlastSenderKey
-}): string {
-  const { subject, bodyText, sender } = opts
-  const { displayName, address } = SENDER_META[sender]
-  const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://gizku.com'}/gizku-logo-email.jpg?v=2`
-  const bodyHtml = renderBodyHtml(bodyText)
-
-  return `<!DOCTYPE html>
-<html lang="id" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="color-scheme" content="light dark">
-<meta name="supported-color-schemes" content="light dark">
-<title>${escapeHtml(subject)}</title>
-<!--[if mso]>
-<noscript>
-<xml>
-<o:OfficeDocumentSettings>
-<o:PixelsPerInch>96</o:PixelsPerInch>
-</o:OfficeDocumentSettings>
-</xml>
-</noscript>
-<![endif]-->
-<style>
-  body, table, td { font-family: Arial, Helvetica, sans-serif; }
-  body { margin:0; padding:0; width:100% !important; background-color:#faf6ef; }
-  table { border-collapse: collapse; }
-  img { border:0; line-height:100%; outline:none; text-decoration:none; }
-  a.plain-link:hover { color:#254a20 !important; }
-  @media (prefers-color-scheme: dark) {
-    .bg-page { background-color:#241e19 !important; }
-    .bg-card { background-color:#332b25 !important; }
-    .text-primary { color:#f3ecdf !important; }
-    .text-secondary { color:#d5c5a8 !important; }
-    .border-card { border-color:#4a4038 !important; }
+/** blocks dari editor blok. Tanpa blocks (blast lama), isi dirender dari bodyText dan subjek jadi judul. */
+export function buildBlastEmailHtml(opts: { subject: string; bodyText: string; sender: BlastSenderKey; blocks?: EmailBlock[] | null }): string {
+  const { displayName, address } = SENDER_META[opts.sender]
+  const base = { lang: 'id' as const, subject: opts.subject, brand: displayName, footer: `${escapeHtml(displayName)} · ${address}` }
+  // connect@ hanya bisa mengirim, jadi kontaknya selalu support@.
+  const stop = divider() + note(`Tidak mau menerima email seperti ini lagi? Tulis ke ${link(`mailto:${SUPPORT_ADDRESS}`, SUPPORT_ADDRESS)}.`, true)
+  if (!opts.blocks?.length) {
+    const lines = parseBlastBody(opts.bodyText)
+    const first = lines.find(b => b.type === 'text' && b.text.trim())
+    return renderEmail({ ...base, heading: opts.subject, preheader: first?.type === 'text' ? preview(first.text) : opts.subject, body: renderLegacy(lines) + stop })
   }
-</style>
-</head>
-<body style="margin:0; padding:0; background-color:#faf6ef;">
-  <span style="display:none; font-size:1px; color:#faf6ef; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
-    ${escapeHtml(subject)}
-  </span>
-
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg-page" style="background-color:#faf6ef;">
-    <tr>
-      <td align="center" style="padding:40px 16px;">
-
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="bg-card border-card" style="width:600px; max-width:600px; background-color:#ffffff; border-radius:16px; border:1px solid #e7dcc7;">
-          <tr>
-            <td align="center" style="padding:36px 40px 20px 40px;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td align="center" valign="middle" style="width:44px; height:44px;">
-                    <img src="${logoUrl}" width="44" height="44" alt="Gizku" style="display:block; width:44px; height:44px; border-radius:12px;">
-                  </td>
-                  <td style="width:10px;">&nbsp;</td>
-                  <td valign="middle" style="font-family: Arial, Helvetica, sans-serif; font-size:20px; font-weight:600; color:#241e19; letter-spacing:-0.2px;" class="text-primary">
-                    ${escapeHtml(displayName)}
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <tr>
-            <td align="center" style="padding:8px 40px 0 40px;">
-              <p style="margin:0; font-family: Arial, Helvetica, sans-serif; font-size:20px; line-height:1.4; font-weight:600; color:#241e19;" class="text-primary">
-                ${escapeHtml(subject)}
-              </p>
-            </td>
-          </tr>
-
-          <tr>
-            <td style="padding:16px 40px 0 40px; font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#6b5c4a;" class="text-secondary">
-              ${bodyHtml}
-            </td>
-          </tr>
-
-          <tr>
-            <td style="padding:28px 40px 0 40px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr><td style="border-top:1px solid #e7dcc7; font-size:1px; line-height:1px;" class="border-card">&nbsp;</td></tr>
-              </table>
-            </td>
-          </tr>
-
-          <tr>
-            <td style="padding:20px 40px 36px 40px; font-family: Arial, Helvetica, sans-serif; font-size:13px; line-height:1.6; color:#b7a382;">
-              Butuh bantuan atau tidak ingin menerima email seperti ini lagi? Hubungi kami di <a href="mailto:${CONTACT_ADDRESS}" class="plain-link" style="color:#305f29; text-decoration:underline;">${CONTACT_ADDRESS}</a>.
-            </td>
-          </tr>
-        </table>
-
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:600px;">
-          <tr>
-            <td align="center" style="padding:24px 24px 0 24px; font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#b7a382;">
-              ${escapeHtml(displayName)} · ${address}
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:6px 24px 32px 24px; font-family: Arial, Helvetica, sans-serif; font-size:12px; line-height:1.6; color:#d5c5a8;">
-              © 2026 Gizku. All rights reserved.
-            </td>
-          </tr>
-        </table>
-
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`
+  const header = opts.blocks.find(b => b.type === 'header')
+  const first = opts.blocks.find(b => b.type === 'text')
+  return renderEmail({
+    ...base,
+    heading: header?.type === 'header' ? header.text : undefined,
+    preheader: first?.type === 'text' ? preview(first.text) : header?.type === 'header' ? header.text : opts.subject,
+    rows: opts.blocks.map((b, i) => renderBlock(b, i === 0)).join('\n'),
+    body: stop,
+  })
 }
 
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
-}
+const preview = (s: string) => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 110)
+const rich = (s: string) => escapeHtml(s).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+const row = (inner: string, attrs = '') => `<tr><td${attrs} class="px" style="padding:14px 36px;">${inner}</td></tr>`
 
-// Compose page (app/admin/blast/new) inserts uploaded images as
-// `![](https://…)` lines, or `[![](https://…)](https://tujuan)` when the admin
-// gave the image a click-through URL — see lib/blastContent.ts. Image lines
-// render as <img> (wrapped in <a> when linked); everything else is an escaped
-// paragraph. Only http(s) URLs match, so a typed line can't become a
-// javascript:/data: URI in the sent HTML.
-function renderBodyHtml(bodyText: string): string {
-  return parseBlastBody(bodyText).map(block => {
-    if (block.type === 'image') {
-      const img = `<img src="${escapeHtml(block.src)}" alt="" style="max-width:100%; height:auto; border-radius:8px; display:block; margin:0 0 12px 0; border:0;">`
-      return block.href
-        ? `<a href="${escapeHtml(block.href)}" target="_blank" rel="noopener" style="display:block; text-decoration:none;">${img}</a>`
-        : img
+// Isi sudah melewati readEmailBlocks, jadi semua tautan pasti http(s).
+function renderBlock(b: EmailBlock, isFirst: boolean): string {
+  switch (b.type) {
+    case 'header': return ''
+    case 'text': {
+      const lines = textLines(b.text)
+      if (b.format === 'paragraph') return row(lines.map((l, i) => text(rich(l), i === lines.length - 1)).join(''))
+      return row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${lines.map((l, i) =>
+        `<tr><td valign="top" class="gr" style="width:28px; padding:0 0 7px 0; font-family:${FONT}; font-size:16px; line-height:25px; font-weight:700; color:#147a3d;">${b.format === 'number' ? `${i + 1}.` : '•'}</td><td valign="top" class="t1" style="padding:0 0 7px 0; font-family:${FONT}; font-size:16px; line-height:25px; color:#1b1f1b;">${rich(l)}</td></tr>`).join('')}</table>`)
     }
-    return `<p style="margin:0 0 12px 0;">${escapeHtml(block.text) || '&nbsp;'}</p>`
+    case 'button': {
+      const margin = b.align === 'left' ? '0 auto 0 0' : b.align === 'right' ? '0 0 0 auto' : '0 auto'
+      // nowrap: di HP tombol melebar mengikuti tulisannya, bukan patah jadi dua baris.
+      return row(`<table role="presentation" width="${b.width}%" cellpadding="0" cellspacing="0" border="0" style="width:${b.width}%; margin:${margin};"><tr><td align="center" bgcolor="#147a3d" style="background-color:#147a3d; border-radius:14px;"><a href="${escapeHtml(b.url)}" target="_blank" rel="noopener" style="display:block; padding:15px 20px; font-family:${FONT}; font-size:16px; line-height:20px; font-weight:700; color:#ffffff; text-decoration:none; white-space:nowrap; border-radius:14px;">${escapeHtml(b.label)}</a></td></tr></table>`, ` align="${b.align}"`)
+    }
+    case 'image': {
+      const stretch = b.fit === 'stretch'
+      const w = stretch ? 560 : Math.min(b.width, 488)
+      const radius = stretch ? (isFirst ? '21px 21px 0 0' : '0') : '14px'
+      // Ukuran huruf di sini dipakai aplikasi email untuk menampilkan keterangan saat gambar diblokir.
+      const img = `<img src="${escapeHtml(b.src)}" width="${w}" alt="${escapeHtml(b.alt)}" class="t2" style="display:block; width:100%; max-width:${w}px; height:auto; margin:0 auto; border:0; border-radius:${radius}; font-family:${FONT}; font-size:14px; line-height:21px; color:#5a605a;">`
+      const inner = b.href ? `<a href="${escapeHtml(b.href)}" target="_blank" rel="noopener" style="display:block; text-decoration:none;">${img}</a>` : img
+      return stretch ? `<tr><td style="padding:0; font-size:0; line-height:0;">${inner}</td></tr>` : row(inner, ' align="center"')
+    }
+  }
+}
+
+function renderLegacy(blocks: ReturnType<typeof parseBlastBody>): string {
+  return blocks.map(b => {
+    if (b.type === 'text') return text(escapeHtml(b.text) || '&nbsp;')
+    const img = `<img src="${escapeHtml(b.src)}" alt="" style="max-width:100%; height:auto; border-radius:14px; display:block; margin:0 0 16px 0; border:0;">`
+    return b.href ? `<a href="${escapeHtml(b.href)}" target="_blank" rel="noopener" style="display:block; text-decoration:none;">${img}</a>` : img
   }).join('')
 }

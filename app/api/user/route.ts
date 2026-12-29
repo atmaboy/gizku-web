@@ -1,12 +1,16 @@
 import { NextRequest } from 'next/server'
-import { sendVerificationEmailInBackground, resendVerification } from '@/lib/emailVerification'
+import { sendVerificationEmailInBackground, resendVerification, cancelEmailChange } from '@/lib/emailVerification'
+import { requestLang } from '@/lib/emailLang.server'
 import { db } from '@/lib/db'
 import { users, meals, dailyUsage, telegramUsers, userGoals, premiumInterestEvents } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
 import { verifyToken, extractToken } from '@/lib/auth'
 import { revokeAccountAccess } from '@/lib/accountAccess.server'
+import { checkOwnPassword } from '@/lib/passwordGate'
+import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from '@/lib/passwordPolicy'
+import { sendEmailChangeNotice } from '@/lib/emailChangeNotice'
 import { deleteAccount } from '@/lib/accountDeletion.server'
-import { hashPassword, verifyPassword } from '@/lib/password.mjs'
+import { hashPassword } from '@/lib/password.mjs'
 import { getGlobalLimit } from '@/lib/admin'
 import { isFakeEmail } from '@/lib/emailDomain.server'
 import { EMAIL_NOT_ALLOWED_CODE, EMAIL_NOT_ALLOWED_MESSAGE } from '@/lib/emailDomain'
@@ -52,6 +56,7 @@ export async function GET(req: NextRequest) {
       dailyLimit:      users.dailyLimit,
       createdAt:       users.createdAt,
       emailVerifiedAt: users.emailVerifiedAt,
+      pendingEmail:    users.pendingEmail,
       gender:          users.gender,
       birthDate:       users.birthDate,
       statsSeenAt:     users.statsSeenAt,
@@ -116,13 +121,15 @@ export async function POST(req: NextRequest) {
   if (action === 'change_password') {
     const { oldPassword, newPassword } = await req.json()
     if (!oldPassword || !newPassword) return err('Password lama dan baru diperlukan')
-    if (newPassword.length < 6) return err('Password baru minimal 6 karakter')
+    if (newPassword.length < MIN_PASSWORD_LENGTH) return err(PASSWORD_TOO_SHORT)
 
     const [userData] = await db.select({ passwordHash: users.passwordHash })
       .from(users).where(eq(users.id, user.userId)).limit(1)
     if (!userData) return err('User tidak ditemukan', 404)
 
-    if (!(await verifyPassword(oldPassword, userData.passwordHash))) return err('Password lama salah', 401)
+    const check = await checkOwnPassword(user.userId, oldPassword, userData.passwordHash)
+    if (check === 'too_many') return err('Terlalu banyak percobaan. Coba lagi nanti.', 429)
+    if (check === 'wrong') return err('Password lama salah', 403, 'wrong_password')
 
     const newHash = await hashPassword(newPassword)
     await db.update(users).set({
@@ -145,14 +152,16 @@ export async function POST(req: NextRequest) {
       .from(users).where(eq(users.id, user.userId)).limit(1)
     if (!userData) return err('User tidak ditemukan', 404)
     // 403, bukan 401: app menganggap 401 sebagai sesi habis lalu logout.
-    if (!(await verifyPassword(password, userData.passwordHash))) return err('Password salah', 403, 'wrong_password')
+    const check = await checkOwnPassword(user.userId, password, userData.passwordHash)
+    if (check === 'too_many') return err('Terlalu banyak percobaan. Coba lagi nanti.', 429)
+    if (check === 'wrong') return err('Password salah', 403, 'wrong_password')
 
     await deleteAccount(user.userId)
     return ok({ message: 'Akun dihapus' })
   }
 
   if (action === 'update_email') {
-    const { email } = await req.json()
+    const { email, password } = await req.json()
     if (!email) return err('Email diperlukan')
     const trimmedEmail = email.trim().toLowerCase()
     if (!isValidEmail(trimmedEmail)) return err('Format email tidak valid')
@@ -163,27 +172,52 @@ export async function POST(req: NextRequest) {
     if (existing && existing.id !== user.userId) return err('Email sudah digunakan', 409)
 
     if (existing?.id === user.userId) {
-      // Email tidak benar-benar berubah — jangan reset status verifikasi.
+      // Email tidak benar-benar berubah — jangan reset status verifikasi. Mengisi alamat yang sekarang
+      // juga berarti batal pindah ke alamat yang menunggu.
+      await cancelEmailChange(user.userId)
       return ok({ message: 'Email berhasil disimpan' })
+    }
+
+    const [current] = await db.select({ email: users.email, emailVerifiedAt: users.emailVerifiedAt, passwordHash: users.passwordHash })
+      .from(users).where(eq(users.id, user.userId)).limit(1)
+    if (!current) return err('User tidak ditemukan', 404)
+    // Email dipakai untuk lupa password, jadi menggantinya butuh bukti lebih dari token.
+    if (typeof password !== 'string' || !password)
+      return err('Perbarui aplikasi Gizku ke versi terbaru, atau ganti email lewat gizku.com.', 400, 'password_required')
+    const check = await checkOwnPassword(user.userId, password, current.passwordHash)
+    if (check === 'too_many') return err('Terlalu banyak percobaan. Coba lagi nanti.', 429)
+    if (check === 'wrong') return err('Password salah', 403, 'wrong_password')
+    if (current.email) sendEmailChangeNotice({ userId: user.userId, to: current.email, newEmail: trimmedEmail, username: user.username, lang: requestLang(req) })
+    if (current.emailVerifiedAt) {
+      // Email terverifikasi tetap aktif (termasuk untuk lupa password) sampai alamat baru dibuktikan.
+      await db.update(users).set({ pendingEmail: trimmedEmail, pendingEmailAt: new Date(), updatedAt: new Date() })
+        .where(eq(users.id, user.userId))
+      sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username, lang: requestLang(req) })
+      return ok({ message: 'Tautan verifikasi dikirim ke email baru', pendingEmail: trimmedEmail })
     }
 
     // Email benar-benar berubah → selalu reset status verifikasi & kirim ulang
     // link verifikasi ke email yang baru, terlepas email lama sudah terverifikasi
     // atau belum.
-    await db.update(users).set({ email: trimmedEmail, emailVerifiedAt: null, updatedAt: new Date() })
+    await db.update(users).set({ email: trimmedEmail, emailVerifiedAt: null, pendingEmail: null, pendingEmailAt: null, updatedAt: new Date() })
       .where(eq(users.id, user.userId))
-    sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username })
+    sendVerificationEmailInBackground({ userId: user.userId, email: trimmedEmail, username: user.username, lang: requestLang(req) })
 
     return ok({ message: 'Email berhasil disimpan' })
   }
 
   if (action === 'resend_verification') {
-    const result = await resendVerification(user.userId)
+    const result = await resendVerification(user.userId, requestLang(req))
     if (!result.ok && result.code === 'already_verified') return err('Email sudah terverifikasi', 409)
     if (!result.ok && result.code === 'rate_limited')
       return err('Batas 3x pengiriman dalam 24 jam tercapai, coba lagi nanti', 429)
 
     return ok({ message: 'Email verifikasi telah dikirim ulang' })
+  }
+
+  if (action === 'cancel_email_change') {
+    await cancelEmailChange(user.userId)
+    return ok({ message: 'Perubahan email dibatalkan' })
   }
 
   if (action === 'update_profile') {

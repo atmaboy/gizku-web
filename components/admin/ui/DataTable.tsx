@@ -11,15 +11,17 @@ export type Column<R> = {
 
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' } as const
 
-export default function DataTable<R>({ columns, rows, rowKey, striped, compact, emptyState, loading, className, rowClassName, caption, minWidth }: {
+export default function DataTable<R>({ columns, rows, rowKey, striped, compact, emptyState, loading, className, rowClassName, caption, minWidth, stickyLast }: {
   columns: Column<R>[]; rows: R[]; rowKey: (r: R, i: number) => string; striped?: boolean; compact?: boolean
   emptyState?: React.ReactNode; loading?: boolean; className?: string; rowClassName?: (r: R, i: number) => string | undefined
   caption?: string; minWidth?: number
+  /** Kolom terakhir (aksi) menempel di kanan saat tabel digeser. */
+  stickyLast?: boolean
 }) {
   const py = compact ? 'py-2' : 'py-2.5'
   return (
     <div className={cn('overflow-x-auto', className)}>
-      <table className="w-full border-collapse" style={minWidth ? { minWidth } : undefined}>
+      <table className={cn('w-full border-collapse', stickyLast && 'tabel-aksi')} style={minWidth ? { minWidth } : undefined}>
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr>

@@ -24,6 +24,7 @@ import {
 import { getActiveTier, computeUserLedger, getApprovedPeriods, computeEffectiveLimit } from '@/lib/limitLedger'
 import { getGlobalLimit } from '@/lib/admin'
 import { eq, and, desc, ne } from 'drizzle-orm'
+import { checkImageDataUrl } from '@/lib/imageUpload'
 
 function jsonErr(msg: string, status = 500) {
   const h = new Headers(); setCors(h)
@@ -236,6 +237,8 @@ async function handlePost(req: NextRequest, userId: string) {
     if (!tierId) return err('tierId diperlukan')
     if (!Number.isInteger(uniqueCode) || uniqueCode < 100 || uniqueCode > 999) return err('Kode unik tidak valid')
     if (!proofImageUrl) return err('Bukti transfer diperlukan')
+    const badProof = checkImageDataUrl(proofImageUrl)
+    if (badProof) return err(badProof)
     if (!senderAccountHolder) return err('Nama rekening pengirim diperlukan')
     if (!senderAccountNumber) return err('Nomor rekening pengirim diperlukan')
     if (!senderBankName) return err('Nama bank pengirim diperlukan')

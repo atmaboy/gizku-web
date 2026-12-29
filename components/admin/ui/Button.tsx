@@ -11,15 +11,15 @@ export type ButtonSize = 'sm' | 'md'
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:           'bg-brand text-white hover:bg-brand-hover border border-transparent',
-  secondary:         'bg-clay-600 text-white hover:bg-bark-700 border border-transparent',
-  danger:            'bg-rose-600 text-white hover:brightness-95 border border-transparent',
+  secondary:         'bg-ink-600 text-white hover:bg-ink-900 border border-transparent',
+  danger:            'bg-danger text-white hover:brightness-95 border border-transparent',
   warning:           'bg-warning text-primary hover:brightness-95 border border-transparent',
-  outline:           'bg-surface border border-border-strong text-bark-800 hover:bg-muted',
-  'outline-primary': 'bg-surface border border-green-500 text-green-700 hover:bg-green-50',
-  'outline-danger':  'bg-surface border border-rose-500 text-rose-600 hover:bg-rose-50',
-  'outline-warning': 'bg-surface border border-honey-500 text-bark-800 hover:bg-honey-50',
-  light:             'bg-muted text-bark-800 hover:bg-sand-200 border border-transparent',
-  link:              'bg-transparent text-link hover:text-green-800 hover:underline border border-transparent',
+  outline:           'bg-surface border border-border-strong text-ink-900 hover:bg-muted',
+  'outline-primary': 'bg-surface border border-green-700 text-green-700 hover:bg-green-100',
+  'outline-danger':  'bg-surface border border-danger text-danger-text hover:bg-danger-tint',
+  'outline-warning': 'bg-surface border border-warning text-ink-900 hover:bg-warning-tint',
+  light:             'bg-muted text-ink-900 hover:bg-grey-200 border border-transparent',
+  link:              'bg-transparent text-link hover:text-blue-700 hover:underline border border-transparent',
   tool:              'bg-transparent text-secondary hover:bg-muted hover:text-primary border border-transparent',
 }
 
@@ -31,7 +31,7 @@ const SIZES: Record<ButtonSize, string> = {
 export const buttonClass = (variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra?: string) =>
   cn(
     'inline-flex items-center justify-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-colors select-none',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2',
     'disabled:opacity-50 disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:pointer-events-none',
     VARIANTS[variant], SIZES[size], extra,
   )

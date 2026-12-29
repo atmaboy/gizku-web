@@ -74,7 +74,7 @@ export default function UserPicker({ audience, userIds, usernames, onAudience, o
           options={[{ value: 'all', label: 'Semua', icon: Users }, { value: 'some', label: 'Tertentu', icon: UserCheck }]} />
         {audience === 'some' && (
           <button type="button" aria-expanded={expanded} aria-label={`Daftar user update, ${count} dari ${MAX_UPDATE_USERS}`} onClick={() => setOpen(!expanded)}
-            className={cn('inline-flex items-center gap-1.5 min-h-8 max-lg:min-h-11 px-1 text-sm font-semibold tabular-nums rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500', full ? 'text-rose-600' : 'text-secondary')}>
+            className={cn('inline-flex items-center gap-1.5 min-h-8 max-lg:min-h-11 px-1 text-sm font-semibold tabular-nums rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600', full ? 'text-danger-text' : 'text-secondary')}>
             {count}/{MAX_UPDATE_USERS}<ChevronDown size={16} aria-hidden className={cn('transition-transform', expanded && 'rotate-180')} />
           </button>
         )}
@@ -86,15 +86,15 @@ export default function UserPicker({ audience, userIds, usernames, onAudience, o
             <div className="flex gap-2 items-start">
               <Textarea aria-label="Tambah user update" rows={text.includes('\n') ? 4 : 1} value={text} onChange={e => setText(e.target.value)} placeholder="Tempel username / email" />
               <button type="button" aria-label="Tambah ke daftar update" title="Tambah" onClick={add} disabled={!text.trim() || busy}
-                className="flex-none w-11 min-h-[38px] max-lg:min-h-11 rounded-sm border border-green-500 bg-surface text-green-700 flex items-center justify-center hover:bg-green-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+                className="flex-none w-11 min-h-[38px] max-lg:min-h-11 rounded-sm border border-green-700 bg-surface text-green-700 flex items-center justify-center hover:bg-green-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
                 <Plus size={18} aria-hidden />
               </button>
             </div>
           )}
           {bad.map(b => (
-            <div key={b.title} role="status" className="mt-2.5 flex flex-wrap items-center gap-1.5 text-sm text-rose-600">
+            <div key={b.title} role="status" className="mt-2.5 flex flex-wrap items-center gap-1.5 text-sm text-danger-text">
               <span className="font-semibold">{b.title}</span>
-              {b.names.slice(0, SHOWN_BAD).map(n => <span key={n} className="px-2 py-1 rounded-sm border border-dashed border-rose-300 break-all">{n}</span>)}
+              {b.names.slice(0, SHOWN_BAD).map(n => <span key={n} className="px-2 py-1 rounded-sm border border-dashed border-danger-border break-all">{n}</span>)}
               {b.names.length > SHOWN_BAD && <span>+{b.names.length - SHOWN_BAD}</span>}
             </div>
           ))}
@@ -105,14 +105,14 @@ export default function UserPicker({ audience, userIds, usernames, onAudience, o
                   <span key={id} className="inline-flex items-center pl-2.5 rounded-sm bg-muted text-sm font-medium text-primary">
                     {usernames[id] ?? '…'}
                     <button type="button" aria-label={`Hapus ${usernames[id] ?? 'user'}`} onClick={() => onChange(ids => ids.filter(x => x !== id))}
-                      className="size-8 max-lg:size-11 flex items-center justify-center rounded-sm text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+                      className="size-8 max-lg:size-11 flex items-center justify-center rounded-sm text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
                       <X size={14} aria-hidden />
                     </button>
                   </span>
                 ))}
               </div>
               <button type="button" onClick={() => { onChange(() => []); setBad([]) }}
-                className="mt-1 inline-flex items-center gap-1.5 min-h-8 max-lg:min-h-11 text-sm font-medium text-rose-600 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500">
+                className="mt-1 inline-flex items-center gap-1.5 min-h-8 max-lg:min-h-11 text-sm font-medium text-danger-text rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
                 <Trash2 size={15} aria-hidden />Hapus semua
               </button>
             </>

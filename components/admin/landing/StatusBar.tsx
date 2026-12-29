@@ -21,16 +21,16 @@ const issueHref = (s: IssueSection) => (s === 'settings' ? '/admin/landing/setti
 export function StatusChip({ className }: { className?: string }) {
   const { total, saveState, conflict } = useBuilder()
   const base = 'inline-flex items-center gap-2 px-3.5 min-h-9 rounded-pill text-sm font-semibold'
-  if (conflict) return <span role="status" className={cn(base, 'bg-rose-50 text-rose-600', className)}><AlertTriangle size={15} aria-hidden />Diubah admin lain</span>
-  if (saveState === 'error') return <span role="status" className={cn(base, 'bg-rose-50 text-rose-600', className)}><span aria-hidden className="w-2 h-2 rounded-full bg-rose-500" />Belum tersimpan</span>
+  if (conflict) return <span role="status" className={cn(base, 'bg-danger-tint text-danger-text', className)}><AlertTriangle size={15} aria-hidden />Diubah admin lain</span>
+  if (saveState === 'error') return <span role="status" className={cn(base, 'bg-danger-tint text-danger-text', className)}><span aria-hidden className="w-2 h-2 rounded-full bg-danger" />Belum tersimpan</span>
   if (total > 0) {
     return (
-      <span role="status" className={cn(base, 'bg-honey-50 text-bark-800', className)}>
-        <span aria-hidden className="w-2 h-2 rounded-full bg-honey-500" />Draf · {total} perubahan belum diterbitkan
+      <span role="status" className={cn(base, 'bg-warning-tint text-ink-900', className)}>
+        <span aria-hidden className="w-2 h-2 rounded-full bg-warning" />Draf · {total} perubahan belum diterbitkan
       </span>
     )
   }
-  return <span role="status" className={cn(base, 'bg-green-50 text-green-800', className)}><span aria-hidden className="w-2 h-2 rounded-full bg-green-600" />Tayang · tidak ada perubahan</span>
+  return <span role="status" className={cn(base, 'bg-green-100 text-success', className)}><span aria-hidden className="w-2 h-2 rounded-full bg-green-700" />Tayang · tidak ada perubahan</span>
 }
 
 function IssueList({ issues, tone }: { issues: PublishIssue[]; tone: 'error' | 'warning' }) {
@@ -39,9 +39,9 @@ function IssueList({ issues, tone }: { issues: PublishIssue[]; tone: 'error' | '
   return (
     <ul className="m-0 p-0 list-none flex flex-col gap-2">
       {[...bySection.entries()].map(([s, list]) => (
-        <li key={s} className={cn('rounded-md border px-3 py-2.5', tone === 'error' ? 'border-rose-300 bg-rose-50' : 'border-honey-300 bg-honey-50')}>
+        <li key={s} className={cn('rounded-md border px-3 py-2.5', tone === 'error' ? 'border-danger-border bg-danger-tint' : 'border-warning-border bg-warning-tint')}>
           <TrackedLink href={issueHref(s)} className="text-base font-semibold text-link hover:underline">{ISSUE_LABEL(s)}</TrackedLink>
-          <ul className="mt-1 mb-0 pl-5 list-disc text-sm text-bark-800">
+          <ul className="mt-1 mb-0 pl-5 list-disc text-sm text-ink-900">
             {list.map((i, n) => <li key={n}>{i.message}</li>)}
           </ul>
         </li>
@@ -73,7 +73,7 @@ export function PublishModal({ open, onClose }: { open: boolean; onClose: () => 
     const r = await publish()
     setBusy(false)
     if (r.ok) {
-      toast.success('Landing page diterbitkan — pengunjung melihat versi baru.')
+      toast.success('Landing page diterbitkan, pengunjung melihat versi baru.')
       r.warnings.forEach(w => toast.message(w.message))
       setServerErrors(null)
       onClose()
@@ -135,7 +135,7 @@ export function DiscardModal({ open, onClose }: { open: boolean; onClose: () => 
     setBusy(true)
     const ok = await discard()
     setBusy(false)
-    if (ok) { toast.success('Draf dibuang — kembali sama dengan versi tayang.'); onClose() }
+    if (ok) { toast.success('Draf dibuang, kembali sama dengan versi tayang.'); onClose() }
   }
   return (
     <Modal
@@ -169,7 +169,7 @@ export default function StatusBar() {
           title="Diubah admin lain, muat ulang."
           action={<Button size="sm" variant="outline" icon={RefreshCw} onClick={() => void reload()}>Muat ulang</Button>}
         >
-          Draf ini baru saja disimpan dari tab/admin lain. Muat ulang untuk melihat versi terbaru — perubahan terakhirmu yang belum tersimpan tidak ditimpa diam-diam.
+          Draf ini baru saja disimpan dari tab/admin lain. Muat ulang untuk melihat versi terbaru, perubahan terakhirmu yang belum tersimpan tidak ditimpa diam-diam.
         </Alert>
       )}
       <div className="hidden lg:flex items-center justify-end gap-2 flex-wrap">

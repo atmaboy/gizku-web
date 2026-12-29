@@ -51,7 +51,7 @@ export default function LegalConsentCheckbox({
   const parts = template.split(/(\{\{terms\}\}|\{\{privacy\}\})/g)
 
   return (
-    <div className="flex items-start gap-2.5 mb-[18px]">
+    <div className="gz-consent flex items-start gap-2.5 mb-[18px]">
       <button
         type="button"
         role="checkbox"

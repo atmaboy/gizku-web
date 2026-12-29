@@ -11,7 +11,7 @@
 import { NextRequest } from 'next/server'
 import { verifyToken, extractToken } from '@/lib/auth'
 import { ok, err, setCors } from '@/lib/utils'
-import { listInbox, getInboxItem, unreadCount, setRead, readAll, validIds, INBOX_PAGE_DEFAULT } from '@/lib/inbox'
+import { listInbox, getInboxItem, getInboxBlocks, unreadCount, setRead, readAll, validIds, INBOX_PAGE_DEFAULT } from '@/lib/inbox'
 import { getWhitelistEntries } from '@/lib/linkWhitelist'
 
 export const runtime = 'nodejs'
@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
 
     if (action === 'detail') {
       const item = await getInboxItem(user.userId, sp.get('id') ?? '')
-      return item ? ok({ item }) : err('Notifikasi tidak ditemukan', 404)
+      return item ? ok({ item, blocks: await getInboxBlocks(user.userId, item.id) }) : err('Notifikasi tidak ditemukan', 404)
     }
 
     if (action === 'whitelist') {

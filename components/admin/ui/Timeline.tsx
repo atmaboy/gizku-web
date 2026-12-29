@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 export function Timeline({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={cn('relative', className)}>
-      <div aria-hidden className="absolute top-0 bottom-0 left-[29px] max-lg:left-[14px] w-[3px] bg-sand-200 rounded-pill" />
+      <div aria-hidden className="absolute top-0 bottom-0 left-[29px] max-lg:left-[14px] w-[3px] bg-grey-200 rounded-pill" />
       <ol className="relative flex flex-col gap-4 list-none m-0 p-0">{children}</ol>
     </div>
   )

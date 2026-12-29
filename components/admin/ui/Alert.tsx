@@ -4,9 +4,9 @@ import { cn } from '@/lib/utils'
 export type AlertVariant = 'info' | 'warning' | 'danger' | 'light'
 
 const V: Record<AlertVariant, { box: string; icon: string; Icon: LucideIcon }> = {
-  info:    { box: 'bg-green-50 border-green-200',  icon: 'text-brand',     Icon: Info },
-  warning: { box: 'bg-honey-50 border-honey-300',  icon: 'text-honey-500', Icon: AlertTriangle },
-  danger:  { box: 'bg-rose-50 border-rose-300',    icon: 'text-rose-500',  Icon: AlertOctagon },
+  info:    { box: 'bg-green-100 border-grey-200',  icon: 'text-brand',     Icon: Info },
+  warning: { box: 'bg-warning-tint border-warning-border',  icon: 'text-warning-text', Icon: AlertTriangle },
+  danger:  { box: 'bg-danger-tint border-danger-border',    icon: 'text-danger-text',  Icon: AlertOctagon },
   light:   { box: 'bg-sunken border-border',       icon: 'text-secondary', Icon: Info },
 }
 

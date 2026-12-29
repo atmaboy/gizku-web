@@ -1,25 +1,23 @@
 import type { RenderModel } from '@/lib/landing/render'
 import { SECTION_LABELS, type BuilderSection, type SectionKey } from '@/lib/landing/schema'
-import CtaDownload from './CtaDownload'
-import Faq from './Faq'
+import { Footer, Header } from '../v2/Chrome'
+import { landingFonts } from '../v2/fonts'
+import { PlateProvider } from '../v2/Plate'
+import { CtaSection, DailyLogSection, FaqSection, HeroSection, HowSection, StatsSection } from '../v2/Sections'
+import '../v2/landing.css'
 import Features from './Features'
-import Hero from './Hero'
-import HowItWorks from './HowItWorks'
-import SiteFooter from './SiteFooter'
-import SiteHeader from './SiteHeader'
-import StatsBand from './StatsBand'
 import Testimonials from './Testimonials'
 
 function renderSection(k: SectionKey, model: RenderModel) {
-  const c = model.content
   switch (k) {
-    case 'hero': return <Hero model={model} />
-    case 'stats': return <StatsBand model={model} />
-    case 'howItWorks': return <HowItWorks model={model} />
+    case 'hero': return <HeroSection model={model} />
+    case 'dailyLog': return <DailyLogSection model={model} />
+    case 'howItWorks': return <HowSection model={model} />
+    case 'stats': return <StatsSection model={model} />
+    case 'faq': return <FaqSection model={model} />
+    case 'cta': return <CtaSection model={model} />
     case 'features': return <Features model={model} />
-    case 'testimonials': return <Testimonials data={c.testimonials} />
-    case 'faq': return <Faq data={c.faq} settings={c.settings} />
-    case 'cta': return <CtaDownload model={model} />
+    case 'testimonials': return <Testimonials data={model.content.testimonials} />
   }
 }
 
@@ -42,14 +40,16 @@ function Editing({ on, section, children }: { on: boolean; section: BuilderSecti
  */
 export default function SectionRenderer({ model, highlight }: { model: RenderModel; highlight?: BuilderSection | null }) {
   return (
-    <div className="bg-page overflow-x-clip font-sans text-primary pt-[var(--staging-banner-h,0px)]">
-      <Editing on={highlight === 'header'} section="header"><SiteHeader model={model} /></Editing>
-      <main>
-        {model.sections.map(k => (
-          <Editing key={k} on={highlight === k} section={k}>{renderSection(k, model)}</Editing>
-        ))}
-      </main>
-      <Editing on={highlight === 'footer'} section="footer"><SiteFooter model={model} /></Editing>
+    <div lang={model.lang} className={`lp ${landingFonts}`}>
+      <Editing on={highlight === 'header'} section="header"><Header model={model} /></Editing>
+      <PlateProvider hero={model.content.hero} lang={model.lang}>
+        <main>
+          {model.sections.map(k => (
+            <Editing key={k} on={highlight === k} section={k}>{renderSection(k, model)}</Editing>
+          ))}
+        </main>
+      </PlateProvider>
+      <Editing on={highlight === 'footer'} section="footer"><Footer model={model} /></Editing>
     </div>
   )
 }

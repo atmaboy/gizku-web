@@ -103,3 +103,8 @@ export const ok = (data: unknown) =>
 
 export const err = (msg: string, status = 400, code?: string) =>
   Response.json(code ? { error: msg, code } : { error: msg }, { status, headers: corsHeaders() })
+
+export const isDateISO = (v: unknown): v is string =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(wibDayStart(v).getTime())
+export const isUuid = (v: unknown): v is string =>
+  typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)

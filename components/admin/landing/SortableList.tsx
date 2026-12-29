@@ -23,7 +23,7 @@ export function DragHandle({ label, className, ...props }: HandleProps & { label
       title="Seret untuk mengubah urutan"
       className={cn(
         'inline-flex items-center justify-center w-7 h-9 max-lg:w-9 max-lg:h-11 rounded-sm text-tertiary hover:text-secondary hover:bg-muted cursor-grab active:cursor-grabbing touch-none shrink-0',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600',
         className,
       )}
       {...props}
