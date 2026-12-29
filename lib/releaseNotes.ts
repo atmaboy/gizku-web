@@ -174,7 +174,6 @@ export const RELEASES: Record<Platform, Release[]> = {
       note: 'Sebelum deploy, pastikan env JWT_SECRET, CRON_SECRET, dan TELEGRAM_WEBHOOK_SECRET terisi (kalau kosong, fiturnya sekarang ditolak). Admin harus login ulang bila password admin diganti. Opsional: ADMIN_TELEGRAM_CHAT_ID, APP_GA_MEASUREMENT_ID, APP_GA_API_SECRET.',
       changes: [
         { type: 'improve', text: 'Pengamanan akun, backoffice, dan server diperketat.' },
-        { type: 'fix', text: 'Di balik Cloudflare, batas percobaan dan notifikasi login admin memakai IP pengunjung, bukan IP Cloudflare.' },
         { type: 'improve', text: 'Ganti password dan email sekarang meminta password akun. App mobile lama diarahkan untuk update atau memakai gizku.com.' },
         { type: 'improve', text: 'Password baru minimal 8 karakter, foto maksimal 5 MB, dan percobaan login yang berulang dibatasi.' },
         { type: 'fix', text: 'Kuota analisa dihitung saat analisa dimulai dan dikembalikan bila AI gagal. Foto bukan makanan tidak memotong kuota maksimal 5 kali sehari.' },
@@ -191,7 +190,7 @@ export const RELEASES: Record<Platform, Release[]> = {
         { type: 'feat', text: 'Kuota habis dibedakan dari AI sibuk; layar menganalisa menampilkan persen dan tombol Batal.' },
         { type: 'feat', text: 'API: ringkasan per hari, Riwayat 10 hari, penggantian meal (replacesId), dan kode KUOTA_HABIS / AI_SIBUK. App lama tetap jalan.' },
         { type: 'feat', text: 'Landing dua bahasa (Indonesia dan English di /en) dengan piring interaktif; builder bisa mengisi kedua bahasa.' },
-        { type: 'feat', text: 'Landing menawarkan versi Inggris lewat banner kepada pengunjung dari luar Indonesia (kode negara dari Cloudflare).' },
+        { type: 'feat', text: 'Landing menawarkan versi Inggris lewat banner kepada pengunjung yang zona waktu perangkatnya di luar Indonesia.' },
         { type: 'feat', text: 'Backoffice: cari user berdasarkan username atau email.' },
         { type: 'improve', text: 'Backoffice: detail user dalam satu halaman, Buat blast per langkah, Pengaturan dikelompokkan, dashboard tetap tampil bila sebagian data gagal dimuat, tabel tidak terpotong.' },
       ],

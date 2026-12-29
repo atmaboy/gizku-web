@@ -1,24 +1,19 @@
-import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
-import { GET } from '@/app/api/geo/route'
 import { shouldOfferEnglish } from '@/components/landing/v2/langChoice'
 
-const country = async (code?: string) => {
-  const req = new NextRequest('http://x/api/geo', code ? { headers: { 'cf-ipcountry': code } } : {})
-  return (await GET(req).json()).country
-}
-
 describe('tawaran bahasa Inggris', () => {
-  it('hanya untuk pengunjung luar Indonesia yang belum memilih', () => {
-    expect(shouldOfferEnglish('SG', null)).toBe(true)
-    expect(shouldOfferEnglish('ID', null)).toBe(false)
-    expect(shouldOfferEnglish(null, null)).toBe(false)
-    expect(shouldOfferEnglish('SG', 'id')).toBe(false)
+  it('tidak muncul di ketiga zona waktu Indonesia', () => {
+    for (const z of ['Asia/Jakarta', 'Asia/Pontianak', 'Asia/Makassar', 'Asia/Ujung_Pandang', 'Asia/Jayapura']) {
+      expect(shouldOfferEnglish(z, null), z).toBe(false)
+    }
   })
-  it('membaca negara dari header Cloudflare', async () => {
-    expect(await country('sg')).toBe('SG')
-    expect(await country('XX')).toBeNull()
-    expect(await country('T1')).toBeNull()
-    expect(await country()).toBeNull()
+  it('muncul di luar Indonesia, termasuk yang jamnya sama', () => {
+    for (const z of ['Asia/Singapore', 'Asia/Bangkok', 'Asia/Tokyo', 'Europe/London']) {
+      expect(shouldOfferEnglish(z, null), z).toBe(true)
+    }
+  })
+  it('tidak muncul kalau sudah memilih atau zonanya tidak diketahui', () => {
+    expect(shouldOfferEnglish('Europe/London', 'id')).toBe(false)
+    for (const z of [undefined, '', 'UTC', 'Etc/GMT-7']) expect(shouldOfferEnglish(z, null)).toBe(false)
   })
 })
