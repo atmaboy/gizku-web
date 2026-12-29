@@ -169,6 +169,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '2.1.1',
+      date: '2026-12-29',
+      changes: [
+        { type: 'improve', text: 'Layar Ubah Password punya link "Lupa password?" yang mengirim tautan reset ke email akun tanpa perlu keluar dulu.' },
+      ],
+    },
+    {
       version: '2.1.0',
       date: '2026-12-26',
       note: 'Sebelum deploy, pastikan env JWT_SECRET, CRON_SECRET, dan TELEGRAM_WEBHOOK_SECRET terisi (kalau kosong, fiturnya sekarang ditolak). Admin harus login ulang bila password admin diganti. Opsional: ADMIN_TELEGRAM_CHAT_ID, APP_GA_MEASUREMENT_ID, APP_GA_API_SECRET.',
@@ -673,6 +680,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       changes: [
         { type: 'improve', text: 'Ganti password meminta password saat ini, dan ganti email meminta password akun. Butuh backend web ≥ 2.1.0.' },
         { type: 'fix', text: 'Draft foto sekarang terpisah per akun di HP yang sama.' },
+        { type: 'improve', text: 'Layar Ubah Password punya link "Lupa password?" yang mengirim tautan reset ke email akun.' },
         { type: 'improve', text: 'Password baru minimal 8 karakter. Data penggunaan dikirim lewat server Gizku.' },
       ],
     },

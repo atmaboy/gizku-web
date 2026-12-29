@@ -23,6 +23,36 @@ export default function ChangePasswordPage() {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<{ current?: string; next?: string; confirm?: string }>({})
 
+  const [sending, setSending] = useState(false)
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null)
+
+  // Kirim tautan reset ke email akun tanpa logout. Sesi baru gugur setelah password benar-benar diganti.
+  async function forgotPassword() {
+    setSending(true)
+    setNotice(null)
+    const fail = (key: string) => setNotice({ ok: false, text: t(key) })
+    try {
+      const username: string = JSON.parse(localStorage.getItem('nl_user') ?? '{}').username ?? ''
+      if (!username) { router.replace('/login'); return }
+      const res = await fetch('/api/auth?action=request_password_reset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: username }),
+      })
+      if (res.status === 429) return fail('login.errors.tooManyAttempts')
+      if (!res.ok) return fail('login.errors.linkSendFailed')
+      const data: { status: string; maskedEmail?: string } = await res.json()
+      if (data.status === 'no_email') return fail('login.errors.resetNoEmailAccount')
+      if (data.status !== 'sent' && data.status !== 'limited') return fail('login.errors.linkSendFailed')
+      const key = data.status === 'sent' ? 'changePassword.resetLinkSentTo' : 'login.resetLinkLimited'
+      setNotice({ ok: true, text: t(key, { email: data.maskedEmail ?? '' }) })
+    } catch {
+      fail('common.connectFailed')
+    } finally {
+      setSending(false)
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     const nextErrors: typeof errors = {}
@@ -75,6 +105,14 @@ export default function ChangePasswordPage() {
             placeholder={t('changePassword.currentPasswordPlaceholder')}
             errorText={errors.current}
           />
+          <div className="flex justify-end -mt-2 mb-2">
+            <button type="button" onClick={forgotPassword} disabled={sending} className="min-h-[44px] text-sm font-semibold text-link cursor-pointer disabled:text-secondary disabled:cursor-not-allowed">
+              {t('login.forgotPassword')}
+            </button>
+          </div>
+          {notice && (
+            <div role={notice.ok ? 'status' : 'alert'} className={`rounded-md px-3.5 py-2.5 text-sm mb-3.5 ${notice.ok ? 'bg-brand-tint text-success' : 'bg-danger-tint text-danger-text'}`}>{notice.text}</div>
+          )}
           <TextField
             label={t('changePassword.newPasswordLabel')}
             isPassword
