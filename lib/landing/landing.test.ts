@@ -10,6 +10,7 @@ import { sanitizeFaqHtml, safeHref } from './sanitize'
 import { LandingContent, PATCH_PATHS, parseStoredContent } from './schema'
 import { applyMetrics } from './stats'
 import { tx } from './text'
+import { DEFAULT_AFTER_TRY, DEFAULT_SCREEN_IMAGE } from './fallbacks'
 
 const at = new Date('2026-01-01T00:00:00Z')
 const row = (id: number, section: string, slug: string, title: string, subtitle: string | null, meta: Record<string, unknown> | null = null, sortOrder = 0, isActive = true): LegacyRow =>
@@ -217,8 +218,24 @@ describe('publish rules', () => {
   })
   it('external links must be https', () => {
     const c = cloneDefault()
-    c.cta.link = { label: tx('X', 'X'), target: { kind: 'external', url: 'http://insecure.test' } }
-    expect(validateForPublish(c).errors.map(e => e.section)).toContain('cta')
+    c.header.button = { label: tx('X', 'X'), target: { kind: 'external', url: 'http://insecure.test' } }
+    expect(validateForPublish(c).errors.map(e => e.section)).toContain('header')
+  })
+  it('judul baris 1 dan 2 digabung maksimal 20 huruf, dicek saat terbit', () => {
+    const c = cloneDefault()
+    c.hero.wordLeft = tx('Kenali semua', 'Know your')
+    c.hero.wordRight = tx('piringmu', 'plate')
+    expect(LandingContent.safeParse(c).success).toBe(true)
+    expect(validateForPublish(c).errors.map(e => e.message).join()).toContain('digabung maksimal 20')
+  })
+  it('dokumen versi 2 tanpa afterTry dan screenImage tetap terbaca', () => {
+    const c = cloneDefault() as unknown as { hero: Record<string, unknown>; howItWorks: { cards: Record<string, unknown>[] } }
+    delete c.hero.afterTry
+    c.howItWorks.cards.forEach(card => delete card.screenImage)
+    const doc = parseStoredContent(c, 2)
+    expect(doc.hero.afterTry).toEqual(DEFAULT_AFTER_TRY)
+    expect(doc.howItWorks.cards[0].screenImage).toEqual(DEFAULT_SCREEN_IMAGE)
+    expect(validateForPublish(doc).errors).toEqual([])
   })
   it('title required for visible sections only', () => {
     const c = cloneDefault()

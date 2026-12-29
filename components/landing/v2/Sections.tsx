@@ -3,18 +3,20 @@ import { ChevronDown } from 'lucide-react'
 import type { RenderModel } from '@/lib/landing/render'
 import { sanitizeFaqHtml } from '@/lib/landing/sanitize'
 import { SECTION_ANCHORS } from '@/lib/landing/schema'
-import { fill } from '@/lib/landing/ui'
-import CmsLink from '../sections/CmsLink'
+import { fill, UI } from '@/lib/landing/ui'
+import AuthAwareLink from '../AuthAwareLink'
 import StoreBadges from '../sections/StoreBadges'
+import { ctaButton } from './cta'
 import { MacroBars, PlateStage, Receipt, Remaining } from './Plate'
 import { Sticker } from './Sticker'
 import { GizkuMark, SCALLOP } from './shapes'
+import { DEFAULT_SCREEN_IMAGE } from '@/lib/landing/fallbacks'
 
 export function HeroSection({ model }: { model: RenderModel }) {
   const x = model.content.hero
   return (
     <section id={SECTION_ANCHORS.hero} className="lp-green">
-      <PlateStage>
+      <PlateStage cta={ctaButton(model)}>
         <h1><span className="lp-word lp-w1">{x.wordLeft}</span> <span className="lp-word lp-w2">{x.wordRight}</span></h1>
         <p className="lp-tagm">{x.tagline}</p>
         <div className="lp-side lp-s1">
@@ -56,16 +58,6 @@ export function HowSection({ model }: { model: RenderModel }) {
             const [before, after] = c.description.split('{bot}')
             return (
               <article key={c.id} className={`lp-tile lp-tile-${c.kind}`}>
-                {c.kind === 'photo' && (
-                  <div className="lp-finder" aria-hidden>
-                    <div>
-                      {c.sticker && <Sticker name={c.sticker} size={196} />}
-                      <svg viewBox="0 0 270 270" fill="none" stroke="#1b1f1b" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M6 58V28a22 22 0 0 1 22-22h30M212 6h30a22 22 0 0 1 22 22v30M264 212v30a22 22 0 0 1-22 22h-30M58 264H28a22 22 0 0 1-22-22v-30" />
-                      </svg>
-                    </div>
-                  </div>
-                )}
                 {c.kind === 'correction' && (
                   <div className="lp-chat" aria-hidden>
                     <span>{c.userMessage}</span>
@@ -82,6 +74,14 @@ export function HowSection({ model }: { model: RenderModel }) {
                     )}
                   </p>
                 </div>
+                {c.kind === 'photo' && c.screenImage && (
+                  <div className="lp-shot">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={c.screenImage} width={780} height={1760} loading="lazy"
+                      alt={c.screenImage === DEFAULT_SCREEN_IMAGE[model.lang] ? UI[model.lang].shotAlt : UI[model.lang].shotAltCustom} />
+                    <i aria-hidden />
+                  </div>
+                )}
               </article>
             )
           })}
@@ -143,12 +143,13 @@ export function FaqSection({ model }: { model: RenderModel }) {
 
 export function CtaSection({ model }: { model: RenderModel }) {
   const x = model.content.cta
+  const button = ctaButton(model)
   return (
     <section id={SECTION_ANCHORS.cta} className="lp-end">
       <div className="lp-wrap lp-end-text">
         <h2>{x.title}</h2>
+        {button.label.trim() && <AuthAwareLink guestHref={button.guestHref} authHref={button.authHref} className="lp-btn lp-end-btn">{button.label}</AuthAwareLink>}
         {x.showBadges && <StoreBadges stores={model.stores} lang={model.lang} tone="lemon" />}
-        {x.link.label.trim() && <CmsLink link={x.link} settings={model.content.settings} className="lp-end-link" />}
       </div>
       <div className="lp-end-plate" aria-hidden />
       <div className="lp-end-food" aria-hidden>

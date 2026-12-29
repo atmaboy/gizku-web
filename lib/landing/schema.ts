@@ -14,6 +14,7 @@
  * copywriting limits.
  */
 import { z } from 'zod'
+import { DEFAULT_AFTER_TRY, DEFAULT_SCREEN_IMAGE } from './fallbacks'
 import { upgradeV1 } from './upgrade'
 
 export const SCHEMA_VERSION = 2
@@ -184,6 +185,8 @@ export const Hero = z.object({
   }),
   labels: z.object({ thinking: txt(), shuffle: txt(), clear: txt() }),
   showStoreBadges: z.boolean(),
+  /** Ajakan di samping tombol, setelah pengunjung mengubah isi piring. */
+  afterTry: txt().default(DEFAULT_AFTER_TRY),
 })
 export type Hero = z.infer<typeof Hero>
 
@@ -223,6 +226,8 @@ export const HowCard = z.object({
   title: txt(),
   description: txt(CAP.text),
   sticker: StickerKey.nullable(),
+  /** Hanya dipakai kartu `photo`: gambar layar app, satu per bahasa. */
+  screenImage: txt().default(DEFAULT_SCREEN_IMAGE),
   /** Hanya dipakai kartu `correction`. */
   userMessage: txt(),
   reply: txt(),

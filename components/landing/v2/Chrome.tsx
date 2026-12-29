@@ -27,8 +27,8 @@ export function Header({ model }: { model: RenderModel }) {
   const t = UI[model.lang]
   const button = resolveTarget(header.button.target, settings)
   return (
-    <header className="lp-green">
-      <div className="lp-wrap lp-head" data-sticky={header.sticky || undefined}>
+    <header className="lp-green lp-header" data-sticky={header.sticky || undefined}>
+      <div className="lp-wrap lp-head">
         <Brand name={header.brandName} logoUrl={header.logoUrl} />
         <nav className="lp-navl" aria-label={t.nav}>
           {header.nav.filter(n => n.active && n.label.trim() && isTargetVisible(n.target, visibility, model.rendered)).map(n => (

@@ -8,6 +8,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { ViewContent } from '@/lib/landing/render'
 import type { Lang } from '@/lib/landing/text'
 import { fill, fmt, UI } from '@/lib/landing/ui'
+import AuthAwareLink from '../AuthAwareLink'
+import type { CtaButton } from './cta'
 import { Sticker } from './Sticker'
 import { GizkuMark, SCALLOP } from './shapes'
 
@@ -25,6 +27,8 @@ function usePlateState(hero: Hero) {
   const [wiggle, setWiggle] = useState<string | null>(null)
   const [invite, setInvite] = useState(false)
   const [touched, setTouched] = useState(false)
+  /** Pengunjung sendiri sudah mengubah isi piring (contoh pembuka tidak dihitung). */
+  const [changed, setChanged] = useState(false)
   const [thinking, setThinking] = useState(false)
   const [last, setLast] = useState<Last>(null)
   const timers = useRef<number[]>([])
@@ -78,17 +82,20 @@ function usePlateState(hero: Hero) {
   const actions = useMemo(() => ({
     put(id: string) {
       touch()
+      setChanged(true)
       change(cur => cur.includes(id) ? cur : [...(cur.length >= hero.maxItems ? cur.slice(1) : cur), id])
     },
     take(id: string) {
       touch()
+      setChanged(true)
       change(cur => cur.filter(x => x !== id), { kind: 'removed', name: hero.foods.find(f => f.id === id)?.name ?? '' })
     },
     shuffle() {
       touch()
+      setChanged(true)
       change(() => [...hero.foods].sort(() => Math.random() - .5).slice(0, Math.min(5, hero.maxItems)).map(f => f.id))
     },
-    clear() { touch(); change(() => []) },
+    clear() { touch(); setChanged(true); change(() => []) },
     touch,
   }), [hero.foods, hero.maxItems, change, touch])
 
@@ -96,7 +103,7 @@ function usePlateState(hero: Hero) {
   const sum = (k: 'kcal' | 'p' | 'c' | 'f') => items.reduce((a, f) => a + f[k], 0)
   const total = { kcal: sum('kcal'), p: sum('p'), c: sum('c'), f: sum('f') }
 
-  return { hero, on: items.map(f => f.id), items, total, left: hero.dailyTarget - total.kcal, wiggle, invite, touched, thinking, last, ...actions }
+  return { hero, on: items.map(f => f.id), items, total, left: hero.dailyTarget - total.kcal, wiggle, invite, touched, changed, thinking, last, ...actions }
 }
 
 type PlateState = ReturnType<typeof usePlateState> & { lang: Lang }
@@ -131,7 +138,7 @@ function Arc({ color, length, offset }: { color: string; length: number; offset:
   return <circle className="lp-arc" cx="260" cy="260" r="232" stroke={color} strokeDasharray={`${length.toFixed(1)} 1458`} strokeDashoffset={(-offset).toFixed(1)} />
 }
 
-export function PlateStage({ children }: { children: React.ReactNode }) {
+export function PlateStage({ cta, children }: { cta: CtaButton; children: React.ReactNode }) {
   const s = usePlate()
   const t = UI[s.lang]
   const plate = useRef<HTMLDivElement>(null)
@@ -174,6 +181,7 @@ export function PlateStage({ children }: { children: React.ReactNode }) {
 
   const t4 = Math.max(1, s.total.p * 4 + s.total.c * 4 + s.total.f * 9)
   const share = Math.min(1, s.total.kcal / s.hero.dailyTarget) * RING
+  const afterTry = s.changed && s.items.length > 0 && !!cta.label.trim()
   const arc = [s.total.p * 4, s.total.c * 4, s.total.f * 9].map(v => v / t4 * share)
 
   return (
@@ -228,7 +236,7 @@ export function PlateStage({ children }: { children: React.ReactNode }) {
               onClick={() => onClick(f.id)}
               style={{
                 '--k': k, '--n': Math.max(1, off.length), '--hr': `${TILT[i % TILT.length]}deg`,
-                '--col': i % 5 + .5, '--my': i < 5 ? '710px' : '796px',
+                '--col': i % 5 + .5, '--my': i < 5 ? '732px' : '818px',
                 '--ux': (Math.cos(angle) * .295).toFixed(4), '--uy': (Math.sin(angle) * .295).toFixed(4),
                 '--pr': `${(i * 37) % 24 - 12}deg`,
                 ...(pulled ? { '--gx': `${drag.x}px`, '--gy': `${drag.y}px` } : {}),
@@ -245,7 +253,7 @@ export function PlateStage({ children }: { children: React.ReactNode }) {
         })}
       </div>
 
-      <div className="lp-side lp-s2">
+      <div className="lp-side lp-s2" data-try={afterTry || undefined}>
         <div className="lp-say">
           <span className="lp-face">
             {s.thinking ? <span className="lp-spin" aria-hidden /> : <GizkuMark size={44} round />}
@@ -264,6 +272,12 @@ export function PlateStage({ children }: { children: React.ReactNode }) {
             <span key={label}><i style={{ background: color }} />{label} {fmt(v, s.lang)} g</span>
           ))}
         </div>
+        {afterTry && (
+          <div className="lp-try">
+            <p>{s.hero.afterTry}</p>
+            <AuthAwareLink guestHref={cta.guestHref} authHref={cta.authHref} className="lp-btn lp-try-btn">{cta.label}</AuthAwareLink>
+          </div>
+        )}
       </div>
 
       <div className="lp-ctl">

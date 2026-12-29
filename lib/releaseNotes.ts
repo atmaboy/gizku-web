@@ -174,6 +174,8 @@ export const RELEASES: Record<Platform, Release[]> = {
       note: 'Sebelum deploy, pastikan env JWT_SECRET, CRON_SECRET, dan TELEGRAM_WEBHOOK_SECRET terisi (kalau kosong, fiturnya sekarang ditolak). Admin harus login ulang bila password admin diganti. Opsional: ADMIN_TELEGRAM_CHAT_ID, APP_GA_MEASUREMENT_ID, APP_GA_API_SECRET.',
       changes: [
         { type: 'improve', text: 'Pengamanan akun, backoffice, dan server diperketat.' },
+        { type: 'feat', text: 'Landing: tombol ajakan muncul setelah piring dicoba dan di penutup, kartu foto menampilkan layar app, dan halaman di HP lebih pendek.' },
+        { type: 'fix', text: 'Landing: header menempel saat digulir sesuai setelan, serta jarak penutup dan posisi tombol toko di HP dirapikan.' },
         { type: 'improve', text: 'Ganti password dan email sekarang meminta password akun. App mobile lama diarahkan untuk update atau memakai gizku.com.' },
         { type: 'improve', text: 'Password baru minimal 8 karakter, foto maksimal 5 MB, dan percobaan login yang berulang dibatasi.' },
         { type: 'fix', text: 'Kuota analisa dihitung saat analisa dimulai dan dikembalikan bila AI gagal. Foto bukan makanan tidak memotong kuota maksimal 5 kali sehari.' },

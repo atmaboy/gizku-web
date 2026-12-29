@@ -6,6 +6,7 @@
  * tampilan cadangan kalau database tidak bisa dihubungi.
  */
 // Hanya impor tipe dari schema: schema → upgrade → file ini (hindari siklus).
+import { DEFAULT_AFTER_TRY, DEFAULT_SCREEN_IMAGE } from './fallbacks'
 import type { Food, HowCard, LandingContent, StickerKey } from './schema'
 import { tx } from './text'
 
@@ -15,7 +16,7 @@ const food = (sticker: StickerKey, id: string, en: string, kcal: number, p: numb
   ({ id: sticker, sticker, name: tx(id, en), kcal, p, c, f, initial })
 
 const card = (kind: HowCard['kind'], title: [string, string], description: [string, string], sticker: StickerKey | null = null): HowCard =>
-  ({ id: `card_${kind}`, kind, title: tx(...title), description: tx(...description), sticker, userMessage: tx(''), reply: tx('') })
+  ({ id: `card_${kind}`, kind, title: tx(...title), description: tx(...description), sticker, screenImage: { ...DEFAULT_SCREEN_IMAGE }, userMessage: tx(''), reply: tx('') })
 
 const faq = (id: string, q: [string, string], a: [string, string], openDefault = false) =>
   ({ id, question: tx(...q), answerHtml: tx(`<p>${a[0]}</p>`, `<p>${a[1]}</p>`), openDefault, status: 'live' as const })
@@ -93,6 +94,7 @@ export const DEFAULT_CONTENT: LandingContent = {
       clear: tx('Kosongkan', 'Clear plate'),
     },
     showStoreBadges: true,
+    afterTry: { ...DEFAULT_AFTER_TRY },
   },
   dailyLog: {
     title: tx('Kamu yang makan, Gizku yang ingat.', 'You eat, Gizku remembers.'),
@@ -105,7 +107,7 @@ export const DEFAULT_CONTENT: LandingContent = {
     title: tx('Nemenin kamu, dari foto pertama.', 'With you from the first photo.'),
     cards: [
       card('photo', ['Kamu foto, Gizku kenali', 'You snap, Gizku recognizes'],
-        ['Dari kamera atau galeri. Kalori, protein, karbo, dan lemaknya langsung keluar.', 'From your camera or gallery. Calories, protein, carbs and fat show up right away.'], 'bakso-sapi'),
+        ['Dari kamera atau galeri. Kalori, protein, karbo, dan lemaknya langsung keluar.', 'From your camera or gallery. Calories, protein, carbs and fat show up right away.']),
       {
         ...card('correction', ['Kurang pas? Bilang aja', 'Not quite right? Just say so'],
           ['Tulis koreksinya, Gizku hitung ulang.', 'Type a correction and Gizku recalculates.']),
