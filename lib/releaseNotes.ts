@@ -41,6 +41,8 @@ export type FeatureItem = {
    * Hapus penanda ini saat rilisnya berubah jadi 'released' — `releaseNotes.test.ts` memeriksanya.
    */
   unreleasedIn?: string
+  /** Fitur khusus satu store: `unreleasedIn` boleh tetap ada sampai versi itu tayang di store tersebut. */
+  onlyOn?: StorePlatform
 }
 
 export type FeatureGroup = { group: string; items: FeatureItem[] }
@@ -109,15 +111,15 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Akun & Keamanan',
       items: [
-        { name: 'Tampilan Gizku 2.0', description: 'Kartu ring harian, strip minggu, layar menganalisa dengan Batal, Foto ulang, dan perayaan 7 hari.', unreleasedIn: '2.0.0' },
+        { name: 'Tampilan Gizku 2.0', description: 'Kartu ring harian, strip minggu, layar menganalisa dengan Batal, Foto ulang, dan perayaan 7 hari.', unreleasedIn: '2.1.0' },
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
         { name: 'Ubah password, lupa password', description: 'Ubah password dari Pengaturan; lupa password dari layar login atau dari layar Ubah Password, lewat tautan ke email akun.' },
-        { name: 'Hapus akun', description: 'Dari halaman Pengaturan, dengan konfirmasi password. Data pribadi dihapus permanen; catatan pembayaran disimpan.', unreleasedIn: '1.5.0' },
-        { name: 'Izin analisa AI (iOS)', description: 'Sebelum analisa pertama, user diberi tahu data yang dikirim ke Anthropic dan harus menyetujui.', unreleasedIn: '1.5.0' },
+        { name: 'Hapus akun', description: 'Dari halaman Pengaturan, dengan konfirmasi password. Data pribadi dihapus permanen; catatan pembayaran disimpan.' },
+        { name: 'Izin analisa AI (iOS)', description: 'Sebelum analisa pertama, user diberi tahu data yang dikirim ke Anthropic dan harus menyetujui.', unreleasedIn: '1.5.0', onlyOn: 'ios' },
         { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.' },
         { name: 'Foto aman saat sesi habis', description: 'Jika sesi login habis saat memotret/menganalisa, foto otomatis disimpan sebagai draft dan menunggu setelah login ulang.' },
         { name: 'Maintenance mode', description: 'Akses diblokir total saat backoffice mengaktifkan mode pemeliharaan.' },
-        { name: 'Force & soft update', description: 'Diatur dari backoffice Update Aplikasi: layar penuh untuk versi yang sudah tidak bisa dipakai, atau ajakan di Riwayat yang bisa ditunda.', unreleasedIn: '1.5.0' },
+        { name: 'Force & soft update', description: 'Diatur dari backoffice Update Aplikasi: layar penuh untuk versi yang sudah tidak bisa dipakai, atau ajakan di Riwayat yang bisa ditunda.' },
       ],
     },
     {
@@ -168,6 +170,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '2.2.1',
+      date: '2026-12-30',
+      changes: [
+        { type: 'chore', text: 'Catatan rilis mobile diperbarui: 1.5.0 tayang di Google Play, 2.0.0 ikut rilis di 2.1.0.' },
+      ],
+    },
     {
       version: '2.2.0',
       date: '2026-12-30',
@@ -696,7 +705,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       version: '2.0.0',
       date: '2026-12-25',
       status: 'unreleased',
-      note: 'Gizku 2.0. Butuh backend web ≥ 2.0.0 (jalankan sql/032 sampai sql/036 sebelum deploy web).',
+      note: 'Tidak dirilis sendiri: isinya ikut rilis di 2.1.0. Gizku 2.0. Butuh backend web ≥ 2.0.0 (jalankan sql/032 sampai sql/036 sebelum deploy web).',
       changes: [
         { type: 'feat', text: 'Detail notifikasi bisa menampilkan header, teks, gambar, dan tombol yang disusun dari backoffice, mengikuti bahasa app (butuh backend web ≥ 2.0.0).' },
         { type: 'feat', text: 'Tampilan baru di seluruh app, termasuk ikon dan layar pembuka.' },
@@ -715,9 +724,10 @@ export const RELEASES: Record<Platform, Release[]> = {
     },
     {
       version: '1.5.0',
-      date: '2026-12-22',
-      status: 'unreleased',
-      note: 'Persiapan rilis iOS pertama. Hapus akun butuh backend web ≥ 1.27.0 (jalankan sql/029 sebelum deploy).',
+      date: '2026-12-24',
+      status: 'released',
+      stores: { android: '2026-12-24' },
+      note: 'Tayang di Google Play; belum di App Store. Persiapan rilis iOS pertama. Hapus akun butuh backend web ≥ 1.27.0 (jalankan sql/029 sebelum deploy).',
       changes: [
         { type: 'fix', text: 'Jumlah notifikasi di ikon lonceng kini diperbarui setiap kembali ke Riwayat atau Progres, tidak lagi kadang hilang.' },
         { type: 'feat', text: 'Gizku memberi tahu saat ada versi baru. Untuk versi yang sudah tidak bisa dipakai, app meminta update dulu (butuh backend web ≥ 1.29.0).' },

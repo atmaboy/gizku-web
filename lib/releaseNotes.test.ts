@@ -42,6 +42,8 @@ describe.each(platforms)('release notes (%s)', platform => {
         if (!it.unreleasedIn) continue
         const r = releases.find(x => x.version === it.unreleasedIn)
         expect(r, `${it.name}: no release ${it.unreleasedIn}`).toBeDefined()
+        // Fitur khusus satu store tetap 'belum rilis' sampai versinya tayang di store itu.
+        if (it.onlyOn && !r?.stores?.[it.onlyOn]) continue
         expect(r?.status, `${it.name}: release ${it.unreleasedIn} is no longer unreleased`).toBe('unreleased')
       }
     }
