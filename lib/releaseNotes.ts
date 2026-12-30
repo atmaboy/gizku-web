@@ -81,7 +81,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Permintaan Paket', description: 'Menu Pengguna → Permintaan Paket: daftar permintaan paket persetujuan (Trial) dengan tab status, aktivitas 30 hari, durasi per permintaan atau massal, Setujui/Tolak/Akhiri, ringkasan rating, dan setelan feedback & notifikasi. Persetujuan mengirim push, inbox, dan email.' },
         { name: 'Paket Premium & pembayaran', description: 'Daftar Paket memuat paket berbayar dan paket persetujuan (Trial) dengan kolom Cara aktif dan Durasi. Menu Pengguna → Paket Premium: status pembelian (Segera hadir / Tester saja / Dibuka), platform, daftar paket + harga (1 / 3 / 12 bulan, sekali bayar), dan pengaturan pembayaran (switch halaman pembayaran, kesiapan, URL, biaya, batas waktu, kuota analisa Premium). Pesanan dikendalikan server dengan pengaman sebelum pesanan dibuat; Premium hanya aktif dari webhook Payment Gateway yang terverifikasi. Setiap simpan wajib password admin.' },
         { name: 'Goals & Tracker', description: 'Menu Pengguna → Goals & Tracker: aktif/nonaktifkan fitur tanpa rilis ulang app, akses Gratis/Premium per fitur, target harian default, makro default, teks sheet Premium, ringkasan minat Premium, dan waitlist "Ingatkan saya" (Export CSV). Setiap simpan wajib password admin.' },
-        { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, satu kartu per perangkat (versi app, status push, terakhir terlihat), gender & tanggal lahir (disamarkan, ikon mata untuk membuka), serta kartu Progres & Premium (target harian, status Premium, minat Premium), dengan tombol Beri/Cabut Premium manual (wajib password admin).' },
+        { name: 'Manajemen user', description: 'CRUD, aktif/nonaktif, ubah daily limit, reset password (audit trail). Daftar menampilkan platform + versi app, bahasa, dan aktivitas terakhir; detail user menampilkan versi app (terakhir terlihat), riwayat versi, device dan browser saat mencatat lewat web, satu kartu per perangkat (versi app, status push, terakhir terlihat), gender & tanggal lahir (disamarkan, ikon mata untuk membuka), serta kartu Progres & Premium (target harian, status Premium, minat Premium), dengan tombol Beri/Cabut Premium manual (wajib password admin).' },
         { name: 'Riwayat analisa user', description: 'Lihat riwayat makanan per user, termasuk entri yang dihapus user (bertanda "Dihapus user", tidak dihitung di total). Entri terhapus disimpan 90 hari. Analisa dari screenshot, foto layar, atau gambar cetak diberi tanda kuning beserta alasannya.' },
         { name: 'Landing Builder', description: 'Atur 9 section landing + pengaturan global tanpa deploy; drag urutan, pratinjau desktop/mobile, alur Draf → Terbitkan, riwayat terbitan.' },
         { name: 'Dokumen legal', description: 'Rich text editor dwibahasa untuk Syarat & Ketentuan, Kebijakan Privasi, dan tipe custom.' },
@@ -168,6 +168,14 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '2.2.0',
+      date: '2026-12-30',
+      note: 'Jalankan sql/037_meals_web_client.sql sebelum deploy.',
+      changes: [
+        { type: 'feat', text: 'Detail user menampilkan device dan browser yang dipakai saat mencatat makanan lewat web.' },
+      ],
+    },
     {
       version: '2.1.1',
       date: '2026-12-29',

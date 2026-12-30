@@ -19,15 +19,15 @@ export type DeviceView = {
 }
 export type ClientView = { key: string; label: string; build: string | null; used: string }
 
-export default function DevicesCard({ username, devices, clients, mealPlatforms }: {
-  username: string; devices: DeviceView[]; clients: ClientView[]; mealPlatforms: string[]
+export default function DevicesCard({ username, devices, clients, mealPlatforms, web }: {
+  username: string; devices: DeviceView[]; clients: ClientView[]; mealPlatforms: string[]; web: string[]
 }) {
   const active = devices.filter(d => d.active)
   const list = active.length ? active : devices.slice(0, 1)
   const [picked, setPicked] = useState(list[0]?.deviceId ?? '')
   const [history, setHistory] = useState(false)
   const d = list.find(x => x.deviceId === picked) ?? list[0]
-  const nothing = !d && clients.length === 0 && mealPlatforms.length === 0
+  const nothing = !d && clients.length === 0 && mealPlatforms.length === 0 && web.length === 0
 
   return (
     <Card
@@ -40,7 +40,7 @@ export default function DevicesCard({ username, devices, clients, mealPlatforms 
       </>}
     >
       {nothing ? (
-        <EmptyState icon={Smartphone} title="Belum ada perangkat" description="User belum pernah membuka app." />
+        <EmptyState icon={Smartphone} title="Belum ada perangkat" description="Belum ada app atau catatan makanan lewat web yang tercatat." />
       ) : d ? (
         <KeyValue
           dense
@@ -56,14 +56,16 @@ export default function DevicesCard({ username, devices, clients, mealPlatforms 
             { label: 'Pertama terlihat', value: d.firstSeen },
             { label: 'Terakhir terlihat', value: d.lastSeen },
             { label: 'ID perangkat', value: <MaskedId key={d.deviceId} value={d.deviceId} label="" /> },
+            ...(web.length ? [{ label: 'Juga lewat web', value: web.join(', ') }] : []),
           ]}
         />
       ) : (
         <KeyValue
           dense
           items={[
-            { label: 'Platform', value: mealPlatforms.join(', ') || clients[0]?.label || '—' },
-            { label: 'Versi app', value: clients[0]?.label ?? <span className="text-secondary font-normal">Belum melapor, app perlu diperbarui</span> },
+            { label: 'Platform', value: [...mealPlatforms, ...web].join(', ') || clients[0]?.label || '—' },
+            // User web saja tidak punya versi app.
+            ...(mealPlatforms.length || clients.length ? [{ label: 'Versi app', value: clients[0]?.label ?? <span className="text-secondary font-normal">Belum melapor, app perlu diperbarui</span> }] : []),
           ]}
         />
       )}
