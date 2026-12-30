@@ -112,7 +112,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Akun & Keamanan',
       items: [
-        { name: 'Tampilan Gizku 2.0', description: 'Kartu ring harian, strip minggu, layar menganalisa dengan Batal, Foto ulang, dan perayaan 7 hari.', unreleasedIn: '2.1.0' },
+        { name: 'Tampilan Gizku 2.0', description: 'Kartu ring harian, strip minggu, layar menganalisa dengan Batal, Foto ulang, dan perayaan 7 hari.' },
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
         { name: 'Ubah password, lupa password', description: 'Ubah password dari Pengaturan; lupa password dari layar login atau dari layar Ubah Password, lewat tautan ke email akun.' },
         { name: 'Hapus akun', description: 'Dari halaman Pengaturan, dengan konfirmasi password. Data pribadi dihapus permanen; catatan pembayaran disimpan.' },
@@ -701,8 +701,10 @@ export const RELEASES: Record<Platform, Release[]> = {
   mobile: [
     {
       version: '2.1.0',
-      date: '2026-12-26',
-      status: 'unreleased',
+      date: '2026-12-30',
+      status: 'released',
+      stores: { android: '2026-12-30' },
+      note: 'Tayang di Google Play; belum di App Store. Termasuk isi 2.0.0.',
       changes: [
         { type: 'improve', text: 'Ganti password meminta password saat ini, dan ganti email meminta password akun. Butuh backend web ≥ 2.1.0.' },
         { type: 'fix', text: 'Draft foto sekarang terpisah per akun di HP yang sama.' },
