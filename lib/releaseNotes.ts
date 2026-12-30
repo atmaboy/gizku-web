@@ -172,6 +172,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
     {
+      version: '2.3.1',
+      date: '2026-12-30',
+      changes: [
+        { type: 'chore', text: 'Catatan rilis mobile diperbarui: 2.1.0 tayang di Google Play.' },
+      ],
+    },
+    {
       version: '2.3.0',
       date: '2026-12-30',
       note: 'Verifikasi 2 langkah admin mati secara default. Sebelum menyalakannya, isi env ADMIN_TELEGRAM_CHAT_ID dan tekan Start di bot Gizku. Darurat: env ADMIN_2FA_DISABLED=true.',
