@@ -5,7 +5,7 @@ import { db } from '@/lib/db'
 import { users, meals, reports, reportMessages, reportAttachments, dailyUsage, maintenanceConfig, pushTokens } from '@/drizzle/schema'
 import { liveMeal } from '@/lib/mealQuery'
 import { checkAdminPassword, setAdminPwd, getCfg, setCfg, getGlobalLimit, getMaintenance, requireAdmin, assertAdminPassword } from '@/lib/admin'
-import { signAdminToken } from '@/lib/auth'
+import { signAdminToken, ADMIN_SESSION_SINCE_KEY } from '@/lib/auth'
 import { ok, err, setCors, todayISO, wibDayStart, wibDayEnd } from '@/lib/utils'
 import { invalidateMaintenanceCache } from '@/lib/maintenance'
 import { sendVerificationEmailInBackground, clampExpiryHours, getVerificationExpiryHours } from '@/lib/emailVerification'
@@ -13,6 +13,7 @@ import { sendReportReplyEmail } from '@/lib/reportReplyEmail'
 import { buildReplySubject } from '@/lib/reportTicket'
 import { eq, desc, count, and, gte, lte, inArray, sql } from 'drizzle-orm'
 import { decodeJwt } from 'jose'
+import { clearChallenges, createChallenge, disableTwoFactor, enableTwoFactor, isTwoFactorRequired, telegramReady, twoFactorStatus, verifyChallenge } from '@/lib/adminTwoFactor'
 import { notifyAdminLogin } from '@/lib/adminLoginNotify'
 import { clientIp } from '@/lib/requestIp'
 import { MIN_PASSWORD_LENGTH, PASSWORD_TOO_SHORT } from '@/lib/passwordPolicy'
@@ -35,6 +36,31 @@ function jsonErr(msg: string, status = 500) {
   return Response.json({ error: msg }, { status, headers: h })
 }
 
+function jsonOk(body: unknown, setCookie?: string) {
+  const h = new Headers()
+  setCors(h)
+  h.set('Content-Type', 'application/json')
+  if (setCookie) h.set('Set-Cookie', setCookie)
+  return new Response(JSON.stringify(body), { status: 200, headers: h })
+}
+
+async function adminCookie() {
+  return `nl_admin_token=${await signAdminToken()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=14400${SECURE}`
+}
+
+async function adminSession(req: NextRequest) {
+  notifyAdminLogin(clientIp(req))
+  return jsonOk({ message: 'Login berhasil' }, await adminCookie())
+}
+
+/** 400, bukan 401: halaman backoffice menganggap 401 sebagai password salah atau sesi habis. */
+function twoFactorError(result: Awaited<ReturnType<typeof verifyChallenge>>) {
+  if (result === 'ok') return null
+  if (result === 'limited') return err('Terlalu banyak kode salah. Coba lagi nanti.', 429)
+  if (result === 'expired') return jsonErr('Kode sudah tidak berlaku. Ulangi dari awal.', 410)
+  return err('Kode salah', 400)
+}
+
 export async function OPTIONS() {
   const h = new Headers()
   setCors(h)
@@ -52,14 +78,42 @@ export async function POST(req: NextRequest) {
       if (!password) return err('Password diperlukan')
       const denied = await checkAdminPassword(String(password), req)
       if (denied) return denied
-      notifyAdminLogin(clientIp(req))
-      const token = await signAdminToken()
-      const h = new Headers()
-      setCors(h)
-      h.set('Content-Type', 'application/json')
-      h.set('Set-Cookie',
-        `nl_admin_token=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=14400${SECURE}`)
-      return new Response(JSON.stringify({ message: 'Login berhasil' }), { status: 200, headers: h })
+      if (await isTwoFactorRequired()) {
+        return jsonOk({ twoFactorRequired: true, ...await createChallenge('login', clientIp(req)) })
+      }
+      return adminSession(req)
+    }
+
+    if (action === 'login_verify') {
+      const { challengeId, code } = await req.json()
+      const failed = twoFactorError(await verifyChallenge(challengeId, code, 'login'))
+      return failed ?? adminSession(req)
+    }
+
+    if (action === '2fa_start_enable' || action === '2fa_confirm_enable' || action === '2fa_disable') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
+      const { adminPassword, challengeId, code } = await req.json()
+
+      if (action === '2fa_confirm_enable') {
+        const failed = twoFactorError(await verifyChallenge(challengeId, code, 'enable'))
+        if (failed) return failed
+        const backupCodes = await enableTwoFactor()
+        // Sesi lain yang masuk hanya dengan password ikut gugur; sesi ini diberi token baru.
+        await setCfg(ADMIN_SESSION_SINCE_KEY, String(Date.now()))
+        return jsonOk({ backupCodes }, await adminCookie())
+      }
+
+      const pwdError = await assertAdminPassword(adminPassword, req)
+      if (pwdError) return pwdError
+      if (action === '2fa_disable') {
+        await disableTwoFactor()
+        return ok({ message: 'Verifikasi 2 langkah dimatikan' })
+      }
+      if (!telegramReady()) return err('Isi env TELEGRAM_BOT_TOKEN dan ADMIN_TELEGRAM_CHAT_ID dulu')
+      const challenge = await createChallenge('enable', clientIp(req))
+      if (!challenge.sent) return err('Kode gagal dikirim. Pastikan chat ID benar dan bot sudah di-Start, lalu coba lagi beberapa menit.', 502)
+      return jsonOk(challenge)
     }
 
     if (action === 'logout') {
@@ -78,6 +132,7 @@ export async function POST(req: NextRequest) {
       if (pwdError) return pwdError
       if (!newPassword || newPassword.length < 8) return err('Password minimal 8 karakter')
       await setAdminPwd(newPassword)
+      clearChallenges()
       return ok({ message: 'Password berhasil diubah' })
     }
 
@@ -506,6 +561,12 @@ export async function GET(req: NextRequest) {
         expoIos: pushRows.filter(r => r.provider !== 'fcm' && r.platform === 'ios').reduce((a, r) => a + r.n, 0),
       }
       return ok({ globalLimit, apiKey: apiKey ? '••••••••' : '', anthropicModel, maintenance, emailVerificationExpiryHours, expoAndroidPushEnabled, fcmConfigured: isFcmConfigured(), pushStats })
+    }
+
+    if (action === '2fa_status') {
+      const authError = await requireAdmin(req)
+      if (authError) return authError
+      return ok(await twoFactorStatus())
     }
 
     // ── sidebar/bell badge counts (AdminShell refreshes these on navigation) ──

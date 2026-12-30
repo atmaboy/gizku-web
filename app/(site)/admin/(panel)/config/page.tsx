@@ -5,6 +5,7 @@ import {
   AlertTriangle, Bell, Camera, Cpu, Eye, EyeOff, KeyRound, Lock, Mail, Pencil, Plus, Shield, Smartphone, X,
 } from 'lucide-react'
 import AdminPage from '@/components/admin/shell/AdminPage'
+import TwoFactorCard from '@/components/admin/TwoFactorCard'
 import UpdateSummaryCard from '@/components/admin/app-update/UpdateSummaryCard'
 import ConfirmPasswordModal, { type ConfirmRequest } from '@/components/admin/ConfirmPasswordModal'
 import {
@@ -252,7 +253,7 @@ export default function ConfigPage() {
               >Ubah</Button>,
             )}
           >
-            <FormField label="Password baru" htmlFor="cfg-pwd" help="Min. 8 karakter. Semua sesi admin lain tetap berlaku sampai masa 4 jamnya habis.">
+            <FormField label="Password baru" htmlFor="cfg-pwd" help="Min. 8 karakter. Setelah diganti, semua sesi admin langsung keluar.">
               <Input id="cfg-pwd" type="password" value={newPwd} onChange={e => setNewPwd(e.target.value)} placeholder="Min. 8 karakter" autoComplete="new-password" />
             </FormField>
           </Card>
@@ -330,6 +331,7 @@ export default function ConfigPage() {
             </FormField>
           </Card>
         </div>
+        <TwoFactorCard />
         <UpdateSummaryCard />
         </>
       )}
