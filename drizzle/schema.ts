@@ -59,6 +59,9 @@ export const meals = pgTable('meals', {
   imageHash:     text('image_hash'), // sha256 of the analyzed image, for duplicate-submission dedup
   rawAnalysis:   jsonb('raw_analysis'),
   source:        text('source').notNull().default('web'), // 'web' | 'telegram' | 'app-ios' | 'app-android'
+  // sql/037: hanya untuk source='web' (lib/webClient.ts)
+  webOs:         text('web_os'),      // 'ios' | 'android' | 'desktop'
+  webBrowser:    text('web_browser'),
   loggedAt:      timestamp('logged_at', { withTimezone: true }).defaultNow().notNull(),
   // Waktu scan asli; tidak pernah diubah. logged_at bisa dipindah user (maks. 24 jam setelah scan, lihat lib/mealDate.ts).
   scannedAt:     timestamp('scanned_at', { withTimezone: true }).defaultNow().notNull(),

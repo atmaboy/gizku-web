@@ -7,6 +7,7 @@ import { eq, and, count, sql } from 'drizzle-orm'
 import { notFound } from 'next/navigation'
 import { History } from 'lucide-react'
 import { getDeviceInfo, deviceLabel, lastActivity, activeToken, platformName, emptyInfo, appClientLabel } from '@/lib/userDevices'
+import { webClientLabel } from '@/lib/webClient'
 import MaskedValue from '@/components/admin/MaskedValue'
 import PremiumControls from '@/components/admin/PremiumControls'
 import AccountSettings from '@/components/admin/user-detail/AccountSettings'
@@ -176,7 +177,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ use
           </details>
         </Card>
 
-        <DevicesCard username={user.username} devices={devices} clients={clients} mealPlatforms={devInfo.mealPlatforms.map(platformName)} />
+        <DevicesCard username={user.username} devices={devices} clients={clients} mealPlatforms={devInfo.mealPlatforms.map(platformName)} web={devInfo.webClients.map(w => webClientLabel(w.os, w.browser))} />
 
         <Card title="Premium" tools={premium ? <Badge variant="honeysoft" size="sm">Aktif</Badge> : <Badge variant="light" size="sm">Belum Premium</Badge>}>
           {premium && user.premiumUntil && <p className="text-xl font-bold text-primary mb-2">s/d {fmtDateTime(user.premiumUntil)}</p>}
