@@ -16,6 +16,7 @@ import { carryImageSource } from '@/lib/analysisPrompt'
 import { resolveGoal } from '@/lib/goals.server'
 import { weekStart } from '@/lib/statsCalc'
 import { dayWindow, groupByWibDay, sumMeals, DAYS_PER_PAGE, isRetakeable } from '@/lib/historyDays'
+import { parseWebClient } from '@/lib/webClient'
 
 type MealDish = { name: string }
 
@@ -257,6 +258,12 @@ export async function POST(req: NextRequest) {
   }
   if (ALLOWED_CLIENT_SOURCES.has(source)) {
     values.source = source
+  } else {
+    const web = parseWebClient(req.headers.get('user-agent'))
+    if (web) {
+      values.webOs      = web.os
+      values.webBrowser = web.browser
+    }
   }
   if (explicitLoggedAt) {
     const parsed = new Date(loggedAt)

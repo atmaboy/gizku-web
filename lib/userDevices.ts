@@ -1,6 +1,6 @@
 import { db } from '@/lib/db'
 import { pushTokens, meals, userAppClients, userDevices } from '@/drizzle/schema'
-import { and, eq, inArray, max, desc } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull, max, desc } from 'drizzle-orm'
 
 export type DeviceRow = {
   /** Token push; dipakai untuk menautkan ke perangkat. */
@@ -43,10 +43,12 @@ export type UserDeviceInfo = {
   appClients: AppClientRow[]
   /** Platform app dari riwayat makanan (meals.source app-android / app-ios), untuk user tanpa push token. */
   mealPlatforms: ('android' | 'ios')[]
+  /** Device dan browser saat menyimpan makanan lewat web (sql/037), terbaru dulu. */
+  webClients: { os: string; browser: string | null; lastAt: Date }[]
   lastMealAt: Date | null
 }
 
-export const emptyInfo = (): UserDeviceInfo => ({ devices: [], deviceGroups: [], appClients: [], mealPlatforms: [], lastMealAt: null })
+export const emptyInfo = (): UserDeviceInfo => ({ devices: [], deviceGroups: [], appClients: [], mealPlatforms: [], webClients: [], lastMealAt: null })
 
 /** Info perangkat + platform + aktivitas makanan terakhir untuk sekumpulan user (satu query per sumber). */
 export async function getDeviceInfo(userIds: string[]): Promise<Map<string, UserDeviceInfo>> {
@@ -95,7 +97,7 @@ async function loadDeviceInfo(userIds: string[]): Promise<Map<string, UserDevice
   const out = new Map<string, UserDeviceInfo>(userIds.map(id => [id, emptyInfo()]))
   if (userIds.length === 0) return out
 
-  const [tokens, sources, last, clients, tokenDevices, devices] = await Promise.all([
+  const [tokens, sources, last, clients, tokenDevices, devices, web] = await Promise.all([
     db.select({
       userId: pushTokens.userId, token: pushTokens.token, platform: pushTokens.platform, provider: pushTokens.provider, language: pushTokens.language,
       isActive: pushTokens.isActive, createdAt: pushTokens.createdAt, lastSeenAt: pushTokens.lastSeenAt,
@@ -120,7 +122,14 @@ async function loadDeviceInfo(userIds: string[]): Promise<Map<string, UserDevice
       appBuild: userDevices.appBuild, firstSeenAt: userDevices.firstSeenAt, lastSeenAt: userDevices.lastSeenAt,
     }).from(userDevices).where(inArray(userDevices.userId, userIds)).orderBy(desc(userDevices.lastSeenAt))
       .catch(e => { console.error('[userDevices] user_devices', e); return [] as DeviceGroupSource[] }),
+    db.select({ userId: meals.userId, os: meals.webOs, browser: meals.webBrowser, at: max(meals.loggedAt) }).from(meals)
+      .where(and(inArray(meals.userId, userIds), isNotNull(meals.webOs)))
+      .groupBy(meals.userId, meals.webOs, meals.webBrowser)
+      // Migrasi 037 belum jalan: info web saja yang kosong.
+      .catch(e => { console.error('[userDevices] meals.web_os', e); return [] as { userId: string; os: string | null; browser: string | null; at: Date | null }[] }),
   ])
+  for (const w of web) if (w.os && w.at) out.get(w.userId)?.webClients.push({ os: w.os, browser: w.browser, lastAt: w.at })
+  for (const info of out.values()) info.webClients.sort((a, b) => b.lastAt.getTime() - a.lastAt.getTime())
 
   for (const t of tokens) out.get(t.userId)?.devices.push(t)
   for (const s of sources) {
