@@ -202,6 +202,7 @@ const id: Dict = {
     linkSent: 'Link verifikasi dikirim ke email baru',
   },
   changePassword: {
+    resetLinkSentTo: 'Tautan reset password sudah dikirim ke {{email}}. Buka tautan itu untuk membuat password baru, lalu masuk lagi. Cek juga folder spam.',
     title: 'Ubah Password',
     subtitle: 'Gunakan password baru yang kuat dan belum pernah dipakai sebelumnya.',
     currentPasswordLabel: 'Password saat ini',
@@ -775,6 +776,7 @@ const en: Dict = {
     linkSent: 'Verification link sent to your new email',
   },
   changePassword: {
+    resetLinkSentTo: 'A password reset link has been sent to {{email}}. Open it to set a new password, then sign in again. Check your spam folder too.',
     title: 'Change Password',
     subtitle: 'Use a strong new password you have not used before.',
     currentPasswordLabel: 'Current password',

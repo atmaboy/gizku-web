@@ -63,7 +63,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Tab Progres (info)', description: 'Tab Progres di nav web membuka /main/progres: isi Progres (Gratis/Premium) dan cara membukanya di aplikasi. Premium tidak dijual di web.' },
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
-        { name: 'Reset & ubah password, ubah email', description: 'Lupa password lewat tautan email dari halaman login; ubah password dan email dari Settings; admin bisa reset password user (user dipaksa ganti password di login berikutnya).' },
+        { name: 'Reset & ubah password, ubah email', description: 'Lupa password lewat tautan email dari halaman login atau layar Ubah Password; ubah password dan email dari Settings; admin bisa reset password user (user dipaksa ganti password di login berikutnya).' },
         { name: 'Dwibahasa (Indonesia/English)', description: 'UI, hasil analisa AI, dan konten legal dalam dua bahasa.' },
         { name: 'Request Kenaikan Limit Analisa', description: 'Ajukan tambahan kuota harian via transfer bank manual (tier, kode unik, bukti transfer) + ledger penggunaan.' },
         { name: 'Integrasi Telegram Bot', description: 'Hubungkan akun via OTP 6 digit, kirim foto ke bot untuk dianalisa dan tercatat ke riwayat.' },
@@ -111,7 +111,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
       items: [
         { name: 'Tampilan Gizku 2.0', description: 'Kartu ring harian, strip minggu, layar menganalisa dengan Batal, Foto ulang, dan perayaan 7 hari.', unreleasedIn: '2.0.0' },
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
-        { name: 'Ubah password, lupa password', description: 'Ubah password dari Pengaturan; lupa password dari layar login, lewat tautan ke email akun.' },
+        { name: 'Ubah password, lupa password', description: 'Ubah password dari Pengaturan; lupa password dari layar login atau dari layar Ubah Password, lewat tautan ke email akun.' },
         { name: 'Hapus akun', description: 'Dari halaman Pengaturan, dengan konfirmasi password. Data pribadi dihapus permanen; catatan pembayaran disimpan.', unreleasedIn: '1.5.0' },
         { name: 'Izin analisa AI (iOS)', description: 'Sebelum analisa pertama, user diberi tahu data yang dikirim ke Anthropic dan harus menyetujui.', unreleasedIn: '1.5.0' },
         { name: 'Profil', description: 'Halaman Profil dari kartu profil di Pengaturan: ubah email (alur verifikasi tetap), gender, dan tanggal lahir dalam satu form. Gender dan tanggal lahir dipakai untuk rata-rata kalori terbakar.' },
@@ -168,6 +168,13 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '2.1.1',
+      date: '2026-12-29',
+      changes: [
+        { type: 'improve', text: 'Layar Ubah Password punya link "Lupa password?" yang mengirim tautan reset ke email akun tanpa perlu keluar dulu.' },
+      ],
+    },
     {
       version: '2.1.0',
       date: '2026-12-26',
@@ -673,6 +680,7 @@ export const RELEASES: Record<Platform, Release[]> = {
       changes: [
         { type: 'improve', text: 'Ganti password meminta password saat ini, dan ganti email meminta password akun. Butuh backend web ≥ 2.1.0.' },
         { type: 'fix', text: 'Draft foto sekarang terpisah per akun di HP yang sama.' },
+        { type: 'improve', text: 'Layar Ubah Password punya link "Lupa password?" yang mengirim tautan reset ke email akun.' },
         { type: 'improve', text: 'Password baru minimal 8 karakter. Data penggunaan dikirim lewat server Gizku.' },
       ],
     },
