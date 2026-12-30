@@ -66,6 +66,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
         { name: 'Riwayat & statistik', description: 'Rekap harian/mingguan, ringkasan nutrisi per hari, edit hasil analisa. Filter per tanggal atau jendela N hari terakhir.' },
         { name: 'Autentikasi', description: 'Login/register JWT custom; wajib setuju Syarat & Ketentuan + Kebijakan Privasi saat register; email palsu/sementara (example.com, mailinator, dll.) ditolak saat daftar & ganti email.' },
         { name: 'Reset & ubah password, ubah email', description: 'Lupa password lewat tautan email dari halaman login atau layar Ubah Password; ubah password dan email dari Settings; admin bisa reset password user (user dipaksa ganti password di login berikutnya).' },
+        { name: 'Verifikasi 2 langkah admin', description: 'Opsional, dinyalakan di Pengaturan: login backoffice meminta kode dari Telegram atau kode cadangan.' },
         { name: 'Dwibahasa (Indonesia/English)', description: 'UI, hasil analisa AI, dan konten legal dalam dua bahasa.' },
         { name: 'Request Kenaikan Limit Analisa', description: 'Ajukan tambahan kuota harian via transfer bank manual (tier, kode unik, bukti transfer) + ledger penggunaan.' },
         { name: 'Integrasi Telegram Bot', description: 'Hubungkan akun via OTP 6 digit, kirim foto ke bot untuk dianalisa dan tercatat ke riwayat.' },
@@ -111,7 +112,7 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
     {
       group: 'Akun & Keamanan',
       items: [
-        { name: 'Tampilan Gizku 2.0', description: 'Kartu ring harian, strip minggu, layar menganalisa dengan Batal, Foto ulang, dan perayaan 7 hari.', unreleasedIn: '2.1.0' },
+        { name: 'Tampilan Gizku 2.0', description: 'Kartu ring harian, strip minggu, layar menganalisa dengan Batal, Foto ulang, dan perayaan 7 hari.' },
         { name: 'Registrasi / Login / Logout', description: 'Sama seperti web, termasuk checkbox wajib persetujuan Syarat & Ketentuan + Kebijakan Privasi.' },
         { name: 'Ubah password, lupa password', description: 'Ubah password dari Pengaturan; lupa password dari layar login atau dari layar Ubah Password, lewat tautan ke email akun.' },
         { name: 'Hapus akun', description: 'Dari halaman Pengaturan, dengan konfirmasi password. Data pribadi dihapus permanen; catatan pembayaran disimpan.' },
@@ -170,6 +171,21 @@ export const FEATURES: Record<Platform, FeatureGroup[]> = {
 
 export const RELEASES: Record<Platform, Release[]> = {
   web: [
+    {
+      version: '2.3.1',
+      date: '2026-12-30',
+      changes: [
+        { type: 'chore', text: 'Catatan rilis mobile diperbarui: 2.1.0 tayang di Google Play.' },
+      ],
+    },
+    {
+      version: '2.3.0',
+      date: '2026-12-30',
+      note: 'Verifikasi 2 langkah admin mati secara default. Sebelum menyalakannya, isi env ADMIN_TELEGRAM_CHAT_ID dan tekan Start di bot Gizku. Darurat: env ADMIN_2FA_DISABLED=true.',
+      changes: [
+        { type: 'feat', text: 'Backoffice: verifikasi 2 langkah opsional saat login admin, lewat kode Telegram dengan kode cadangan sekali pakai.' },
+      ],
+    },
     {
       version: '2.2.1',
       date: '2026-12-30',
@@ -692,8 +708,10 @@ export const RELEASES: Record<Platform, Release[]> = {
   mobile: [
     {
       version: '2.1.0',
-      date: '2026-12-26',
-      status: 'unreleased',
+      date: '2026-12-30',
+      status: 'released',
+      stores: { android: '2026-12-30' },
+      note: 'Tayang di Google Play; belum di App Store. Termasuk isi 2.0.0.',
       changes: [
         { type: 'improve', text: 'Ganti password meminta password saat ini, dan ganti email meminta password akun. Butuh backend web ≥ 2.1.0.' },
         { type: 'fix', text: 'Draft foto sekarang terpisah per akun di HP yang sama.' },
