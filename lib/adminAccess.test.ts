@@ -9,13 +9,14 @@ vi.mock('@/lib/db', () => ({
 import { DELETE, GET, POST } from '@/app/api/admin/route'
 
 const src = await import('node:fs').then(fs => fs.readFileSync('app/api/admin/route.ts', 'utf8'))
-const PUBLIC = ['login', 'logout']
+// login_verify = langkah kedua login: belum punya sesi, dijaga oleh challenge dari langkah password.
+const PUBLIC = ['login', 'login_verify', 'logout']
 const id = '00000000-0000-0000-0000-000000000000'
 
 /** Aksi dibaca dari kodenya, supaya aksi baru yang lupa dijaga langsung ketahuan. */
 function actionsOf(method: string) {
   const body = src.split(`export async function ${method}(`)[1].split('export async function ')[0]
-  return [...body.matchAll(/action === '([a-z_]+)'/g)].map(m => m[1]).filter(a => !PUBLIC.includes(a))
+  return [...body.matchAll(/action === '([a-z0-9_]+)'/g)].map(m => m[1]).filter(a => !PUBLIC.includes(a))
 }
 
 beforeEach(() => { state.dbTouched = false })
